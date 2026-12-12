@@ -83,6 +83,7 @@ here only to describe the supported hardware.
 
 - (patricknitsch) New web component "Washer" card for the admin dashboard: shows status, values and the writable settings of an appliance
 - (patricknitsch) States are now organised in group folders (Sensors, Configuration, Control, Diagnostics) below each device for a clearer object tree
+- (patricknitsch) On start, the flat states from before the group folders are removed, so no orphaned objects remain after the update
 - (patricknitsch) Device Manager: each appliance appears as a card in the admin with its connection status, live values and a dialog per writable setting
 - (patricknitsch) New debug option "Log all device resources": writes the raw OCF resources of each device to the log once after connecting, to help report unsupported devices
 

@@ -442,6 +442,35 @@ class SmartthingsLocal extends utils.Adapter {
 			},
 			native: {},
 		});
+		await this.cleanupLegacyChannels(dev);
+	}
+
+	/**
+	 * Remove the flat resource channels of older versions. Resources used to live
+	 * directly under the device (e.g. `<device>.washer`); they now sit under a
+	 * group folder (`<device>.config.washer`). Any direct child of the device
+	 * that is neither the info channel nor a known group folder is such a leftover
+	 * and is removed, so the object tree does not keep orphaned states.
+	 *
+	 * @param {Device} dev - The device.
+	 */
+	async cleanupLegacyChannels(dev) {
+		const base = `${this.namespace}.${dev.id}`;
+		let objs;
+		try {
+			objs = await this.getForeignObjectsAsync(`${base}.*`, null);
+		} catch (error) {
+			this.log.debug(`[${dev.id}] could not list objects for cleanup: ${this.errMsg(error)}`);
+			return;
+		}
+		for (const segment of deviceTypes.legacyChannelSegments(base, Object.keys(objs || {}))) {
+			try {
+				await this.delObjectAsync(`${base}.${segment}`, { recursive: true });
+				this.log.info(`[${dev.id}] removed legacy channel "${segment}" (states moved under group folders)`);
+			} catch (error) {
+				this.log.debug(`[${dev.id}] could not remove legacy channel "${segment}": ${this.errMsg(error)}`);
+			}
+		}
 	}
 
 	/**
