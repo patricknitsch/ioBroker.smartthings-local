@@ -4,7 +4,7 @@
 
 1. [Funktionsweise](#1-funktionsweise)
 2. [Voraussetzungen](#2-voraussetzungen)
-3. [IP-Adresse des Geräts ermitteln](#3-ip-adresse-des-geräts-ermitteln)
+3. [Geräteadresse ermitteln](#3-geräteadresse-ermitteln)
 4. [Konfiguration](#4-konfiguration)
 5. [Objekte und States](#5-objekte-und-states)
 6. [Live-Aktualisierungen](#6-live-aktualisierungen)
@@ -35,6 +35,9 @@ kodiert. Der Adapter
 Sobald das Gerät im WLAN ist, werden für diesen Adapter weder eine
 Internetverbindung noch ein SmartThings-Konto benötigt.
 
+Eine einzige Adapter-Instanz kann mehrere Geräte gleichzeitig verwalten: Du legst
+sie als Liste von Geräten in den Einstellungen an.
+
 ---
 
 ## 2. Voraussetzungen
@@ -47,50 +50,67 @@ Internetverbindung noch ein SmartThings-Konto benötigt.
 
 ---
 
-## 3. IP-Adresse des Geräts ermitteln
+## 3. Geräteadresse ermitteln
 
-Der Adapter benötigt die IP-Adresse des Geräts:
+Der Adapter benötigt die Adresse jedes Geräts. Du kannst eine **IP-Adresse** oder
+einen **Hostnamen** verwenden:
 
 - in der Geräteliste des Routers nach dem Samsung-Gerät suchen, oder
 - die SmartThings-App bzw. einen Netzwerk-Scanner verwenden, um die IP zu finden.
 
 Es wird dringend empfohlen, dem Gerät im Router eine **feste IP / DHCP-Reservierung**
-zuzuweisen, damit sich die Adresse nach einem Neustart nicht ändert.
+zuzuweisen (oder einen stabilen Hostnamen zu nutzen), damit sich die Adresse nach
+einem Neustart nicht ändert.
 
 ---
 
 ## 4. Konfiguration
 
-Instanz-Einstellungen des Adapters öffnen:
+Instanz-Einstellungen des Adapters öffnen. Unter **Geräte** verwaltest du eine
+Liste von Geräten; mit dem **+**-Button fügst du je Gerät eine Zeile hinzu:
 
-| Einstellung                        | Beschreibung                                                                                                 |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| **IP-Adresse des Geräts**          | IP-Adresse des Geräts im lokalen Netzwerk.                                                                   |
-| **Port**                           | OCF-TLS-Port des Geräts. Standard `49154`.                                                                   |
-| **Wiederverbindungsintervall (s)** | Wartezeit in Sekunden vor dem erneuten Verbinden nach einem Verbindungsverlust.                              |
-| **OCF-Client-UUID** (erweitert)    | Identität, die dem Gerät im Client-Zertifikat gesendet wird. Nur ändern, wenn es einen konkreten Grund gibt. |
+| Spalte                     | Beschreibung                                                                                                     |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Aktiv**                  | Ob dieses Gerät verbunden werden soll. Standard an.                                                              |
+| **Name**                   | Anzeigename. Er wird auch zur Objekt-ID dieses Geräts (siehe unten). Bleibt er leer, wird der Host verwendet.    |
+| **IP-Adresse oder Hostname** | Adresse des Geräts im lokalen Netzwerk.                                                                        |
+| **Port**                   | OCF-TLS-Port des Geräts. Standard `49154`.                                                                       |
+
+Folgende Einstellungen gelten für alle Geräte:
+
+| Einstellung                        | Beschreibung                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Wiederverbindungsintervall (s)** | Wartezeit in Sekunden vor dem erneuten Verbinden nach einem Verbindungsverlust.                               |
+| **OCF-Client-UUID** (erweitert)    | Identität, die den Geräten im Client-Zertifikat gesendet wird. Nur ändern, wenn es einen konkreten Grund gibt. |
 
 Speichern und Instanz starten. Der grün/rote Verbindungsindikator
-(`info.connection`) zeigt, ob der Adapter verbunden ist.
+(`info.connection`) ist an, solange mindestens ein Gerät verbunden ist; jedes
+Gerät hat zusätzlich sein eigenes `<gerät>.info.connection`.
 
 ---
 
 ## 5. Objekte und States
 
-Der Adapter legt einen Kanal `info` mit Geräteinformationen an
+Jedes konfigurierte Gerät erhält ein eigenes Objekt unter der Instanz, dessen
+ID aus dem **Namen** abgeleitet wird (oder aus dem Host, falls kein Name gesetzt
+ist). Darunter legt der Adapter einen Kanal `info` mit Geräteinformationen an
 (`deviceName`, `deviceId`, `model`, `manufacturer`, `firmwareVersion`) sowie den
-Verbindungsindikator `info.connection`.
+Verbindungsindikator `<gerät>.info.connection`.
 
-Jede funktionale Ressource des Geräts wird zu einem eigenen Kanal mit den
-darunterliegenden Werten. Für eine Waschmaschine zum Beispiel:
+Zusätzlich gibt es auf Instanz-Ebene einen Gesamt-Indikator `info.connection`,
+der an ist, solange mindestens ein Gerät verbunden ist.
 
-| Kanal                   | Beispiel-States                                             |
-| ----------------------- | ----------------------------------------------------------- |
-| `operationalState`      | `state`, `progress`, `progressPercentage`, `remainingTime`  |
-| `washer`                | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar) |
-| `kidsLock`              | `kidsLock`                                                  |
-| `power`                 | `power`                                                     |
-| `course`, `information` | rohe Course-/Informationsdaten                              |
+Jede funktionale Ressource eines Geräts wird zu einem eigenen Kanal unter dem
+Gerät mit den darunterliegenden Werten. Für eine Waschmaschine zum Beispiel
+(`<gerät>` steht für die aus dem Namen abgeleitete ID):
+
+| Kanal                             | Beispiel-States                                             |
+| --------------------------------- | ----------------------------------------------------------- |
+| `<gerät>.operationalState`        | `state`, `progress`, `progressPercentage`, `remainingTime`  |
+| `<gerät>.washer`                  | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar) |
+| `<gerät>.kidsLock`                | `kidsLock`                                                  |
+| `<gerät>.power`                   | `power`                                                     |
+| `<gerät>.course`, `.information`  | rohe Course-/Informationsdaten                              |
 
 States, für die der Adapter keine spezifischen Metadaten hat, werden trotzdem
 schreibgeschützt angelegt: einfache Werte als Rolle `text`, strukturierte Daten
@@ -173,8 +193,10 @@ wiederverwendet.
 
 ## 11. Fehlersuche
 
-- **`info.connection` bleibt rot / „No device IP address configured":** IP-Adresse
-  und Port prüfen und sicherstellen, dass das Gerät im Netzwerk erreichbar ist.
+- **„No devices configured":** Es ist kein Gerät angelegt. Unter **Geräte**
+  mindestens eine Zeile mit IP-Adresse oder Hostname hinzufügen.
+- **`<gerät>.info.connection` bleibt rot:** Adresse und Port des Geräts prüfen und
+  sicherstellen, dass das Gerät im Netzwerk erreichbar ist.
 - **Verbindet, aber es erscheinen nur `info`-States:** der Gerätetyp wird noch
   nicht unterstützt (siehe [Abschnitt 8](#8-unterstützte-geräte)); bitte das
   Gerät melden.

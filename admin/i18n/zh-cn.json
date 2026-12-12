@@ -1,8 +1,9 @@
 {
 	"smartthings-local adapter settings": "smartthings-local的适配器设置",
-	"Connection": "连接",
-	"Device IP address": "设备 IP 地址",
-	"IP address of the Samsung appliance on your local network": "Samsung 设备在本地网络中的 IP 地址",
+	"Devices": "设备",
+	"Name": "名称",
+	"IP address or hostname": "IP 地址或主机名",
+	"Active": "启用",
 	"Port": "端口",
 	"Reconnect interval (s)": "重新连接间隔（秒）",
 	"Seconds to wait before reconnecting after a connection loss": "连接丢失后重新连接前的等待秒数",

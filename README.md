@@ -1,4 +1,4 @@
-![Logo](admin/smartthings-local.png)
+<img src="admin/smartthings-local.png" width="140" />
 
 # ioBroker.smartthings-local
 
@@ -78,6 +78,10 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) A single instance can now manage several appliances: add each device (IP address or hostname) as a row in the new Devices table
+
 ### 0.1.0 (2026-12-12)
 
 - (patricknitsch) Initial version: local reading, live updates and writing for Samsung washers via OCF (no cloud)

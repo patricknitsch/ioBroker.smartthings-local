@@ -1,8 +1,9 @@
 {
 	"smartthings-local adapter settings": "Impostazioni dell'adattatore per smartthings-local",
-	"Connection": "Connessione",
-	"Device IP address": "Indirizzo IP del dispositivo",
-	"IP address of the Samsung appliance on your local network": "Indirizzo IP dell’elettrodomestico Samsung nella rete locale",
+	"Devices": "Dispositivi",
+	"Name": "Nome",
+	"IP address or hostname": "Indirizzo IP o nome host",
+	"Active": "Attivo",
 	"Port": "Porta",
 	"Reconnect interval (s)": "Intervallo di riconnessione (s)",
 	"Seconds to wait before reconnecting after a connection loss": "Secondi di attesa prima di riconnettersi dopo una perdita di connessione",

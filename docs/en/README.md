@@ -4,7 +4,7 @@
 
 1. [How it works](#1-how-it-works)
 2. [Requirements](#2-requirements)
-3. [Finding the device IP address](#3-finding-the-device-ip-address)
+3. [Finding the device address](#3-finding-the-device-address)
 4. [Configuration](#4-configuration)
 5. [Objects and states](#5-objects-and-states)
 6. [Live updates](#6-live-updates)
@@ -33,6 +33,9 @@ is authenticated by a client certificate. Values are encoded as CBOR. The adapte
 Once the appliance is on your Wi-Fi, no internet connection and no SmartThings
 account are needed for this adapter to work.
 
+A single adapter instance can manage several appliances at once: you add them as
+a list of devices in the settings.
+
 ---
 
 ## 2. Requirements
@@ -45,42 +48,59 @@ account are needed for this adapter to work.
 
 ---
 
-## 3. Finding the device IP address
+## 3. Finding the device address
 
-The adapter needs the IP address of the appliance:
+The adapter needs the address of each appliance. You can use an **IP address** or
+a **hostname**:
 
 - Open your router's device list and look for the Samsung appliance, or
 - use the SmartThings app, or a network scanner, to find its IP.
 
 It is strongly recommended to give the appliance a **static IP / DHCP
-reservation** in your router, so the address does not change after a reboot.
+reservation** in your router (or use a stable hostname), so the address does not
+change after a reboot.
 
 ---
 
 ## 4. Configuration
 
-Open the adapter instance settings:
+Open the adapter instance settings. Under **Devices** you manage a list of
+appliances; use the **+** button to add a row for each device:
+
+| Column                     | Description                                                     |
+| -------------------------- | -------------------------------------------------------------- |
+| **Active**                 | Whether this device should be connected. Default on.           |
+| **Name**                   | Friendly name. It also becomes the object id for this device (see below). If left empty, the host is used. |
+| **IP address or hostname** | Address of the appliance on your local network.                |
+| **Port**                   | OCF TLS port of the device. Default `49154`.                   |
+
+The following settings apply to all devices:
 
 | Setting                        | Description                                                                                                                              |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Device IP address**          | IP address of the appliance on your local network.                                                                                       |
-| **Port**                       | OCF TLS port of the device. Default `49154`.                                                                                             |
 | **Reconnect interval (s)**     | Seconds to wait before reconnecting after a connection loss.                                                                             |
-| **OCF client UUID** (advanced) | Identity that is sent to the device in the client certificate. Leave this at the default unless you have a specific reason to change it. |
+| **OCF client UUID** (advanced) | Identity that is sent to the devices in the client certificate. Leave this at the default unless you have a specific reason to change it. |
 
 Save and start the instance. The green/red connection indicator
-(`info.connection`) shows whether the adapter is connected.
+(`info.connection`) is on while at least one device is connected; each device
+also has its own `<device>.info.connection`.
 
 ---
 
 ## 5. Objects and states
 
-The adapter creates a channel `info` with device information
-(`deviceName`, `deviceId`, `model`, `manufacturer`, `firmwareVersion`) and the
-connection indicator `info.connection`.
+Each device gets its own object tree below a node named after the device
+(the **Name** from the settings, sanitized to a valid id; the host is used when
+no name is given). Under that node:
 
-Each functional resource of the appliance becomes its own channel with the
-values below it. For a washer, for example:
+- `info` – device information (`deviceName`, `deviceId`, `model`, `manufacturer`,
+  `firmwareVersion`) and the per-device `info.connection` indicator,
+- one channel per functional resource of the appliance.
+
+At instance level, `info.connection` is on while at least one device is
+connected.
+
+For a washer, for example, the channels below `<device>` are:
 
 | Channel                 | Example states                                             |
 | ----------------------- | ---------------------------------------------------------- |
@@ -89,6 +109,8 @@ values below it. For a washer, for example:
 | `kidsLock`              | `kidsLock`                                                 |
 | `power`                 | `power`                                                    |
 | `course`, `information` | raw course / information data                              |
+
+So a writable state is addressed as `<device>.washer.waterTemperature`.
 
 States that the adapter does not have specific metadata for are still created
 read-only: plain values as role `text`, structured data as role `json`.
@@ -165,9 +187,10 @@ from the settings. The certificate is reused on later starts.
 
 ## 11. Troubleshooting
 
-- **`info.connection` stays red / "No device IP address configured":** check the
-  IP address and port, and that the appliance is reachable on the network.
-- **Connects, but only `info` states appear:** the device type is not yet
+- **`info.connection` stays red / "No devices configured":** add at least one
+  device and check its address and port, and that the appliance is reachable on
+  the network.
+- **Connects, but a device shows only `info` states:** the device type is not yet
   supported (see [section 8](#8-supported-devices)); please report the device.
 - **A write has no effect:** the appliance may not accept that value in its
   current state (e.g. while a program is running). Check the adapter log.
