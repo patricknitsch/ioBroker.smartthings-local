@@ -1,0 +1,108 @@
+{
+	"common": {
+		"name": "smartthings-local",
+		"version": "0.0.1",
+		"news": {
+			"0.0.1": {
+				"en": "initial release",
+				"de": "Erstveröffentlichung",
+				"ru": "Начальная версия",
+				"pt": "lançamento inicial",
+				"nl": "Eerste uitgave",
+				"fr": "Première version",
+				"it": "Versione iniziale",
+				"es": "Versión inicial",
+				"pl": "Pierwsze wydanie",
+				"uk": "Початкова версія",
+				"zh-cn": "首次出版"
+			}
+		},
+		"titleLang": {
+			"en": "SmartThings Local",
+			"de": "SmartThings Local",
+			"ru": "SmartThings Local",
+			"pt": "SmartThings Local",
+			"nl": "SmartThings Local",
+			"fr": "SmartThings Local",
+			"it": "SmartThings Local",
+			"es": "SmartThings Local",
+			"pl": "SmartThings Local",
+			"uk": "SmartThings Local",
+			"zh-cn": "SmartThings Local"
+		},
+		"desc": {
+			"en": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"de": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"ru": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"pt": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"nl": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"fr": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"it": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"es": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"pl": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"uk": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"zh-cn": "Local control of Samsung SmartThings home appliances via OCF (no cloud)"
+		},
+		"authors": ["patricknitsch <patricknitsch@web.de>"],
+		"keywords": ["samsung", "smartthings", "ocf", "local", "appliance"],
+		"licenseInformation": {
+			"type": "free",
+			"license": "MIT"
+		},
+		"platform": "Javascript/Node.js",
+		"icon": "smartthings-local.png",
+		"enabled": true,
+		"extIcon": "https://raw.githubusercontent.com/patricknitsch/ioBroker.smartthings-local/main/admin/smartthings-local.png",
+		"readme": "https://github.com/patricknitsch/ioBroker.smartthings-local/blob/main/README.md",
+		"loglevel": "info",
+		"tier": 3,
+		"mode": "daemon",
+		"type": "household",
+		"compact": true,
+		"connectionType": "local",
+		"dataSource": "push",
+		"adminUI": {
+			"config": "json"
+		},
+		"dependencies": [
+			{
+				"js-controller": ">=6.0.11"
+			}
+		],
+		"globalDependencies": [
+			{
+				"admin": ">=7.0.23"
+			}
+		]
+	},
+	"native": {
+		"host": "",
+		"port": 49154,
+		"uuid": "ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9",
+		"reconnectInterval": 15
+	},
+	"objects": [],
+	"instanceObjects": [
+		{
+			"_id": "info",
+			"type": "channel",
+			"common": {
+				"name": "Information"
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.connection",
+			"type": "state",
+			"common": {
+				"role": "indicator.connected",
+				"name": "Device or service connected",
+				"type": "boolean",
+				"read": true,
+				"write": false,
+				"def": false
+			},
+			"native": {}
+		}
+	]
+}

@@ -1,0 +1,98 @@
+![Logo](admin/smartthings-local.png)
+# ioBroker.smartthings-local
+
+[![NPM version](https://img.shields.io/npm/v/iobroker.smartthings-local.svg)](https://www.npmjs.com/package/iobroker.smartthings-local)
+[![Downloads](https://img.shields.io/npm/dm/iobroker.smartthings-local.svg)](https://www.npmjs.com/package/iobroker.smartthings-local)
+![Number of Installations](https://iobroker.live/badges/smartthings-local-installed.svg)
+![Current version in stable repository](https://iobroker.live/badges/smartthings-local-stable.svg)
+
+[![NPM](https://nodei.co/npm/iobroker.smartthings-local.png?downloads=true)](https://nodei.co/npm/iobroker.smartthings-local/)
+
+**Tests:** ![Test and Release](https://github.com/patricknitsch/ioBroker.smartthings-local/workflows/Test%20and%20Release/badge.svg)
+
+## smartthings-local adapter for ioBroker
+
+Local control of Samsung SmartThings home appliances via OCF – without the SmartThings cloud.
+
+This adapter talks to the appliance directly on your local network over its OCF
+interface (CoAP over TLS, authenticated by a client certificate). It reads the
+appliance state, receives live updates via OCF Observe (push, no polling), and
+can write selected settings back to the device. No SmartThings account, no cloud
+connection and no internet access are required once the adapter runs.
+
+### Supported devices
+
+The adapter needs a resource map for each appliance family. Currently supported:
+
+| Device type | Notes |
+|---|---|
+| Washer (`oic.d.washer`) | state, progress, remaining time, water temperature, spin level, rinse cycles, kids lock, power |
+
+Other Samsung appliances that expose the same local OCF interface can be added.
+If your device is not recognized, the adapter still exposes its device
+information; please open an issue so a resource map can be added.
+
+### Requirements
+
+* The appliance must be on the same local network as ioBroker and reachable on
+  its OCF TLS port (default `49154`).
+* The device must already be connected to Wi-Fi (via the SmartThings app). After
+  that the cloud is no longer needed for this adapter.
+
+### Configuration
+
+| Setting | Description |
+|---|---|
+| Device IP address | IP address of the appliance on your local network (give it a static lease in your router). |
+| Port | OCF TLS port of the device, default `49154`. |
+| Reconnect interval | Seconds to wait before reconnecting after a connection loss. |
+| OCF client UUID (advanced) | Identity sent to the device in the client certificate. Leave at the default unless you have a reason to change it. |
+
+On first start the adapter generates a self-signed client certificate and stores
+it in its instance data directory; the device accepts this certificate and
+grants local access.
+
+### A note on AI-assisted development
+
+Parts of this adapter were developed with the help of AI tools (Claude). All code
+was reviewed and tested by the maintainer against real hardware before release.
+
+## Disclaimer
+
+"Samsung" and "SmartThings" are trademarks of Samsung Electronics Co., Ltd. This
+adapter is an independent, community project and is not affiliated with,
+endorsed by or supported by Samsung. All product names, trademarks and
+registered trademarks are the property of their respective owners and are used
+here only to describe the supported hardware.
+
+## Changelog
+<!--
+	Placeholder for the next version (at the beginning of the line):
+	### **WORK IN PROGRESS**
+-->
+
+### **WORK IN PROGRESS**
+* (patricknitsch) Initial version: local reading, live updates and writing for Samsung washers via OCF (no cloud)
+
+## License
+MIT License
+
+Copyright (c) 2026 patricknitsch <patricknitsch@web.de>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

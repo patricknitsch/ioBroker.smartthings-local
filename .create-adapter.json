@@ -1,0 +1,47 @@
+{
+	"cli": true,
+	"target": "directory",
+	"adapterName": "smartthings-local",
+	"title": "SmartThings Local",
+	"description": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+	"keywords": [
+		"samsung",
+		"smartthings",
+		"ocf",
+		"local",
+		"appliance"
+	],
+	"expert": "yes",
+	"features": [
+		"adapter"
+	],
+	"adminFeatures": [],
+	"adminUi": "json",
+	"type": "household",
+	"startMode": "daemon",
+	"connectionType": "local",
+	"dataSource": "push",
+	"connectionIndicator": "yes",
+	"language": "JavaScript",
+	"tools": [
+		"ESLint",
+		"type checking"
+	],
+	"releaseScript": "yes",
+	"devServer": "no",
+	"indentation": "Tab",
+	"quotes": "single",
+	"es6class": "yes",
+	"authorName": "patricknitsch",
+	"authorGithub": "patricknitsch",
+	"authorEmail": "patricknitsch@web.de",
+	"gitRemoteProtocol": "HTTPS",
+	"gitCommit": "no",
+	"defaultBranch": "main",
+	"license": "MIT License",
+	"dependabot": "no",
+	"creatorVersion": "3.1.5",
+	"replay": "/tmp/claude-0/s/514137674590/scratchpad/gen/.create-adapter.json",
+	"nodeVersion": "20",
+	"eslintConfig": "official"
+}

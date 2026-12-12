@@ -1,0 +1,12 @@
+{
+	"smartthings-local adapter settings": "Adapter settings for smartthings-local",
+	"Connection": "Connection",
+	"Device IP address": "Device IP address",
+	"IP address of the Samsung appliance on your local network": "IP address of the Samsung appliance on your local network",
+	"Port": "Port",
+	"Reconnect interval (s)": "Reconnect interval (s)",
+	"Seconds to wait before reconnecting after a connection loss": "Seconds to wait before reconnecting after a connection loss",
+	"Advanced": "Advanced",
+	"OCF client UUID": "OCF client UUID",
+	"Identity sent to the device in the client certificate. Only change this if you know what you are doing.": "Identity sent to the device in the client certificate. Only change this if you know what you are doing."
+}
