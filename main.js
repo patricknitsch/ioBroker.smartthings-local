@@ -17,6 +17,7 @@ const { normalizeDevices, assignIds } = require('./lib/devices');
 const { getAdapterHelp } = require('./lib/help');
 const { collectDumpPaths } = require('./lib/resourceDump');
 const { SmartthingsDeviceManagement } = require('./lib/deviceManagement');
+const { getWasherOptions } = require('./lib/webComponents');
 
 const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
 
@@ -81,6 +82,16 @@ class SmartthingsLocal extends utils.Adapter {
 					obj.callback,
 				);
 			}
+			return;
+		}
+		if (obj?.command === 'getWashers') {
+			// settings of the web component (selectSendTo)
+			getWasherOptions(this)
+				.catch(error => {
+					this.log.warn(`Listing appliances failed: ${this.errMsg(error)}`);
+					return [];
+				})
+				.then(options => obj.callback && this.sendTo(obj.from, obj.command, options, obj.callback));
 			return;
 		}
 		// Device Manager messages (dm:*)

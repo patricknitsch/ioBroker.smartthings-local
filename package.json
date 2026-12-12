@@ -38,6 +38,8 @@
     "@iobroker/adapter-dev": "^1.5.0",
     "@iobroker/eslint-config": "^2.3.4",
     "@iobroker/testing": "^6.3.4",
+    "@iobroker/web-components": "^0.8.0",
+    "esbuild": "^0.28.2",
     "@tsconfig/node22": "^22.0.7",
     "@types/iobroker": "npm:@iobroker/types@^8.0.0",
     "@types/node": "^22.20.7",
@@ -55,11 +57,12 @@
     "main.js"
   ],
   "scripts": {
+    "build": "node scripts/build-webcomponents.mjs",
     "test:js": "mocha --config test/mocharc.custom.json \"{!(node_modules|test)/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}\"",
     "test:package": "mocha test/package --exit",
     "test:integration": "mocha test/integration --exit",
     "test": "npm run test:js && npm run test:package",
-    "check": "tsc --noEmit -p tsconfig.check.json",
+    "check": "tsc --noEmit -p tsconfig.check.json && tsc --noEmit -p tsconfig.webcomponents.json",
     "lint": "eslint -c eslint.config.mjs .",
     "translate": "translate-adapter",
     "release": "release-script"

@@ -90,6 +90,10 @@
 		"adminUI": {
 			"config": "json"
 		},
+		"webComponents": [
+			"webcomponents/washer-card.json"
+		],
+		"messagebox": true,
 		"supportedMessages": {
 			"help": true,
 			"deviceManager": true

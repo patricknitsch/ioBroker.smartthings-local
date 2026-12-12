@@ -15,6 +15,7 @@
 11. [Troubleshooting](#11-troubleshooting)
 12. [MCP and agent help](#12-mcp-and-agent-help)
 13. [Device Manager](#13-device-manager)
+14. [Dashboard card (web component)](#14-dashboard-card-web-component)
 
 ---
 
@@ -239,3 +240,22 @@ tab. Each configured appliance appears as a compact card with:
 The cards follow the device live, because the indicators read the states
 directly. Writing a setting here is the same as setting the corresponding state
 with `ack: false`.
+
+---
+
+## 14. Dashboard card (web component)
+
+The adapter ships a **Washer** web component that can be placed as a card in the
+Admin dashboard (and other hosts that embed web components). It shows the same as
+the Device Manager card:
+
+- a header with the name and **status icons** (connection, power, child lock),
+- the current **values** (state, power, remaining time, progress, water
+  temperature, spin level),
+- an **icon per writable setting** with a small select dialog, plus a **Rename**
+  action,
+- an **Info** button with all device information.
+
+In the card settings, choose the **Instance**; the **Appliance** may be left
+empty, in which case the first appliance of the instance is shown. The writing
+actions are disabled while the appliance is disconnected.

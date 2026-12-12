@@ -15,6 +15,7 @@
 11. [Fehlersuche](#11-fehlersuche)
 12. [MCP- und Agenten-Hilfe](#12-mcp--und-agenten-hilfe)
 13. [Gerätemanager](#13-gerätemanager)
+14. [Dashboard-Karte (Web-Komponente)](#14-dashboard-karte-web-komponente)
 
 ---
 
@@ -248,3 +249,22 @@ wechseln. Jedes konfigurierte Gerät erscheint als kompakte Karte mit:
 Die Karten folgen dem Gerät live, da die Anzeigen die States direkt lesen. Eine
 Einstellung hier zu schreiben ist dasselbe wie den entsprechenden State mit
 `ack: false` zu setzen.
+
+---
+
+## 14. Dashboard-Karte (Web-Komponente)
+
+Der Adapter bringt eine Web-Komponente **Waschmaschine** mit, die sich als Karte
+in das Admin-Dashboard (und andere Hosts, die Web-Komponenten einbinden) einfügen
+lässt. Sie zeigt dasselbe wie die Gerätemanager-Karte:
+
+- Kopfzeile mit Name und **Status-Icons** (Verbindung, Betrieb, Kindersicherung),
+- die aktuellen **Werte** (Zustand, Betrieb, Restzeit, Fortschritt,
+  Waschtemperatur, Schleuderdrehzahl),
+- ein **Icon je schreibbarer Einstellung** mit einem kleinen Auswahldialog sowie
+  eine **Umbenennen**-Aktion,
+- eine **Info**-Schaltfläche mit allen Geräteinformationen.
+
+In den Einstellungen der Karte die **Instanz** wählen; das **Gerät** kann leer
+bleiben, dann wird das erste Gerät der Instanz angezeigt. Schreibende Aktionen
+sind gesperrt, solange das Gerät getrennt ist.
