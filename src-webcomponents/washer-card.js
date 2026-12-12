@@ -25,6 +25,7 @@ const STATES = [
 	'sensors.operationalState.progress',
 	'sensors.operationalState.progressPercentage',
 	'sensors.power.power',
+	'sensors.energy.instantaneousPower',
 	'sensors.kidsLock.kidsLock',
 	'config.washer.waterTemperature',
 	'config.washer.spinLevel',
@@ -38,8 +39,9 @@ const SAMPLE = {
 	'sensors.operationalState.remainingTime': '01:12',
 	'sensors.operationalState.progress': 'washing',
 	'sensors.operationalState.progressPercentage': 42,
-	'sensors.power.power': 'on',
-	'sensors.kidsLock.kidsLock': 'unlocked',
+	'sensors.power.power': 'On',
+	'sensors.energy.instantaneousPower': 500,
+	'sensors.kidsLock.kidsLock': 'Ready',
 	'config.washer.waterTemperature': '40',
 	'config.washer.spinLevel': '1200',
 	'config.washer.rinseCycles': '2',
@@ -57,6 +59,8 @@ const T = {
 	power: { en: 'Power', de: 'Betrieb' },
 	remainingTime: { en: 'Remaining time', de: 'Restzeit' },
 	progress: { en: 'Progress', de: 'Fortschritt' },
+	currentPower: { en: 'Power draw', de: 'Leistung' },
+	energyTotal: { en: 'Energy total', de: 'Energie gesamt' },
 	waterTemperature: { en: 'Water temperature', de: 'Waschtemperatur' },
 	spinLevel: { en: 'Spin level', de: 'Schleuderdrehzahl' },
 	rinseCycles: { en: 'Rinse cycles', de: 'Spülgänge' },
@@ -82,6 +86,7 @@ const T = {
  * @type {{action: string, state: string, icon: Parameters<typeof svg>[0], label: {en: string, de: string}}[]}
  */
 const SETTINGS = [
+	{ action: 'power', state: 'sensors.power.power', icon: 'power', label: T.power },
 	{
 		action: 'waterTemperature',
 		state: 'config.washer.waterTemperature',
@@ -107,6 +112,8 @@ const INFO_ROWS = [
 	{ state: 'sensors.operationalState.progressPercentage', label: T.progress },
 	{ state: 'sensors.operationalState.remainingTime', label: T.remainingTime },
 	{ state: 'sensors.power.power', label: T.power },
+	{ state: 'sensors.energy.instantaneousPower', label: T.currentPower },
+	{ state: 'sensors.energy.cumulativePower', label: T.energyTotal, sub: true },
 	{ state: 'sensors.kidsLock.kidsLock', label: T.childLock },
 	{ state: 'config.washer.waterTemperature', label: T.waterTemperature },
 	{ state: 'config.washer.spinLevel', label: T.spinLevel },
@@ -393,11 +400,13 @@ class WasherCard extends IobWebComponent {
 	/** @returns {string} the values of the card: small, dimmed rows */
 	#values() {
 		const percent = this.#val('sensors.operationalState.progressPercentage');
+		const watts = this.#val('sensors.energy.instantaneousPower');
 		const rows = [
 			[T.state, this.#val('sensors.operationalState.state')],
 			[T.power, this.#val('sensors.power.power')],
 			[T.remainingTime, this.#val('sensors.operationalState.remainingTime')],
 			[T.progress, percent === null || percent === undefined || percent === '' ? '' : `${percent} %`],
+			[T.currentPower, watts === null || watts === undefined || watts === '' ? '' : `${watts} W`],
 			[T.waterTemperature, this.#val('config.washer.waterTemperature')],
 			[T.spinLevel, this.#val('config.washer.spinLevel')],
 		];

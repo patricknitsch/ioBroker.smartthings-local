@@ -115,7 +115,8 @@ Namen abgeleitete ID):
 | `<gerät>.sensors.operationalState`             | `state`, `progress`, `progressPercentage`, `remainingTime`  |
 | `<gerät>.config.washer`                        | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar) |
 | `<gerät>.sensors.kidsLock`                     | `kidsLock`                                                  |
-| `<gerät>.sensors.power`                        | `power`                                                     |
+| `<gerät>.sensors.power`                        | `power` (`On`/`Off`, schreibbar)                            |
+| `<gerät>.sensors.energy`                       | `instantaneousPower` (W), `cumulativePower` (Wh)            |
 | `<gerät>.diagnostics.course`, `.information`   | rohe Course-/Informationsdaten                              |
 
 States, für die der Adapter keine spezifischen Metadaten hat, werden trotzdem
@@ -139,10 +140,11 @@ neu gelesen und neu beobachtet werden.
 
 ## 7. Werte schreiben
 
-Schreibbare States (bei einer Waschmaschine: `waterTemperature`, `spinLevel`,
-`rinseCycles`) lassen sich wie jeder andere ioBroker-State setzen. Wird ein
-solcher State gesetzt, sendet der Adapter den neuen Wert an das Gerät (CoAP
-POST); bei Erfolg wird der State mit `ack = true` bestätigt.
+Schreibbare States (bei einer Waschmaschine: `power` mit `On`/`Off` zum Ein-
+und Ausschalten sowie `waterTemperature`, `spinLevel`, `rinseCycles`) lassen sich
+wie jeder andere ioBroker-State setzen. Wird ein solcher State gesetzt, sendet
+der Adapter den neuen Wert an das Gerät (CoAP POST); bei Erfolg wird der State
+mit `ack = true` bestätigt.
 
 Für Einstellungen mit einer festen Menge erlaubter Werte füllt der Adapter die
 `states`-Liste des States aus der geräteeigenen Ressource der „unterstützten

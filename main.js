@@ -377,10 +377,16 @@ class SmartthingsLocal extends utils.Adapter {
 				if (meta && meta.unit) {
 					common.unit = meta.unit;
 				}
-				if (meta && meta.write && meta.supported && Array.isArray(data[meta.supported])) {
+				const allowed =
+					meta && meta.supported && Array.isArray(data[meta.supported])
+						? data[meta.supported]
+						: meta && meta.states
+							? meta.states
+							: undefined;
+				if (meta && meta.write && allowed) {
 					/** @type {Record<string, string>} */
 					const states = {};
-					for (const v of data[meta.supported]) {
+					for (const v of allowed) {
 						states[String(v)] = String(v);
 					}
 					common.states = states;

@@ -113,7 +113,8 @@ For a washer, for example, the channels below `<device>` are:
 | `sensors.operationalState`            | `state`, `progress`, `progressPercentage`, `remainingTime` |
 | `config.washer`                       | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)  |
 | `sensors.kidsLock`                    | `kidsLock`                                                 |
-| `sensors.power`                       | `power`                                                    |
+| `sensors.power`                       | `power` (`On`/`Off`, writable)                             |
+| `sensors.energy`                      | `instantaneousPower` (W), `cumulativePower` (Wh)           |
 | `diagnostics.course`, `.information`  | raw course / information data                              |
 
 So a writable state is addressed as `<device>.config.washer.waterTemperature`.
@@ -137,10 +138,11 @@ and connects again, re-reading and re-observing all resources.
 
 ## 7. Writing values
 
-Writable states (for a washer: `waterTemperature`, `spinLevel`, `rinseCycles`)
-can be set like any other ioBroker state. When you set such a state, the adapter
-sends the new value to the appliance (CoAP POST); on success it confirms the
-state with `ack = true`.
+Writable states (for a washer: `power` with `On`/`Off` to switch the appliance
+on or off, plus `waterTemperature`, `spinLevel`, `rinseCycles`) can be set like
+any other ioBroker state. When you set such a state, the adapter sends the new
+value to the appliance (CoAP POST); on success it confirms the state with
+`ack = true`.
 
 For settings with a fixed set of allowed values, the adapter fills the state's
 `states` list from the appliance's own "supported values" resource, so clients
