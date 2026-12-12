@@ -103,17 +103,19 @@ no name is given). Under that node:
 At instance level, `info.connection` is on while at least one device is
 connected.
 
+Each channel sits under a group folder (`sensors`, `config`, `control`,
+`diagnostics`), so states are addressed as `<device>.<group>.<channel>.<state>`.
 For a washer, for example, the channels below `<device>` are:
 
-| Channel                 | Example states                                             |
-| ----------------------- | ---------------------------------------------------------- |
-| `operationalState`      | `state`, `progress`, `progressPercentage`, `remainingTime` |
-| `washer`                | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)  |
-| `kidsLock`              | `kidsLock`                                                 |
-| `power`                 | `power`                                                    |
-| `course`, `information` | raw course / information data                              |
+| Channel                               | Example states                                             |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `sensors.operationalState`            | `state`, `progress`, `progressPercentage`, `remainingTime` |
+| `config.washer`                       | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)  |
+| `sensors.kidsLock`                    | `kidsLock`                                                 |
+| `sensors.power`                       | `power`                                                    |
+| `diagnostics.course`, `.information`  | raw course / information data                              |
 
-So a writable state is addressed as `<device>.washer.waterTemperature`.
+So a writable state is addressed as `<device>.config.washer.waterTemperature`.
 
 States that the adapter does not have specific metadata for are still created
 read-only: plain values as role `text`, structured data as role `json`.
@@ -216,7 +218,7 @@ sendTo('smartthings-local.0', 'help', {}, response => log(response.help));
 
 The answer contains the text `help` and the list `commands` with
 `{ command: 'help', write: false }`. The appliances are controlled through their
-writable states (e.g. `<device>.washer.waterTemperature`) with `ack: false`.
+writable states (e.g. `<device>.config.washer.waterTemperature`) with `ack: false`.
 
 ---
 

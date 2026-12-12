@@ -300,7 +300,8 @@ class SmartthingsLocal extends utils.Adapter {
 				continue;
 			}
 			conn.resourceByPath.set(res.path, res);
-			await this.ensureChannel(`${conn.dev.id}.${res.channel}`, res.channel);
+			await this.ensureFolder(`${conn.dev.id}.${res.group}`, deviceTypes.GROUPS[res.group] || res.group);
+			await this.ensureChannel(`${conn.dev.id}.${res.group}.${res.channel}`, res.channel);
 			await this.applyResource(conn, res, /** @type {Record<string, any>} */ (r.data), true);
 			try {
 				await conn.client.observe(res.path);
@@ -342,7 +343,7 @@ class SmartthingsLocal extends utils.Adapter {
 			}
 			const meta = res.props ? res.props[key] : undefined;
 			const leaf = meta ? meta.id : this.sanitizeLeaf(key);
-			const stateId = `${conn.dev.id}.${res.channel}.${leaf}`;
+			const stateId = `${conn.dev.id}.${res.group}.${res.channel}.${leaf}`;
 			const isObject = value !== null && typeof value === 'object';
 
 			if (createObjects) {
@@ -441,6 +442,20 @@ class SmartthingsLocal extends utils.Adapter {
 	async ensureChannel(id, name) {
 		await this.setObjectNotExistsAsync(id, {
 			type: 'channel',
+			common: { name },
+			native: {},
+		});
+	}
+
+	/**
+	 * Ensure a folder object exists (used for the groups above the channels).
+	 *
+	 * @param {string} id - Folder id.
+	 * @param {ioBroker.StringOrTranslated} name - Folder name.
+	 */
+	async ensureFolder(id, name) {
+		await this.setObjectNotExistsAsync(id, {
+			type: 'folder',
 			common: { name },
 			native: {},
 		});

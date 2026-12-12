@@ -81,6 +81,7 @@ here only to describe the supported hardware.
 
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) States are now organised in group folders (Sensors, Configuration, Control, Diagnostics) below each device for a clearer object tree
 - (patricknitsch) Device Manager: each appliance appears as a card in the admin with its connection status, live values and a dialog per writable setting
 - (patricknitsch) New debug option "Log all device resources": writes the raw OCF resources of each device to the log once after connecting, to help report unsupported devices
 

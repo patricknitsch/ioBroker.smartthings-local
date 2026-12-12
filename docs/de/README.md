@@ -103,17 +103,19 @@ Verbindungsindikator `<gerät>.info.connection`.
 Zusätzlich gibt es auf Instanz-Ebene einen Gesamt-Indikator `info.connection`,
 der an ist, solange mindestens ein Gerät verbunden ist.
 
-Jede funktionale Ressource eines Geräts wird zu einem eigenen Kanal unter dem
-Gerät mit den darunterliegenden Werten. Für eine Waschmaschine zum Beispiel
-(`<gerät>` steht für die aus dem Namen abgeleitete ID):
+Jede funktionale Ressource eines Geräts wird zu einem eigenen Kanal, und die
+Kanäle liegen unter einem Gruppen-Ordner (`sensors`, `config`, `control`,
+`diagnostics`). Die States sind also als `<gerät>.<gruppe>.<kanal>.<state>`
+erreichbar. Für eine Waschmaschine zum Beispiel (`<gerät>` steht für die aus dem
+Namen abgeleitete ID):
 
-| Kanal                            | Beispiel-States                                             |
-| -------------------------------- | ----------------------------------------------------------- |
-| `<gerät>.operationalState`       | `state`, `progress`, `progressPercentage`, `remainingTime`  |
-| `<gerät>.washer`                 | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar) |
-| `<gerät>.kidsLock`               | `kidsLock`                                                  |
-| `<gerät>.power`                  | `power`                                                     |
-| `<gerät>.course`, `.information` | rohe Course-/Informationsdaten                              |
+| Kanal                                          | Beispiel-States                                             |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| `<gerät>.sensors.operationalState`             | `state`, `progress`, `progressPercentage`, `remainingTime`  |
+| `<gerät>.config.washer`                        | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar) |
+| `<gerät>.sensors.kidsLock`                     | `kidsLock`                                                  |
+| `<gerät>.sensors.power`                        | `power`                                                     |
+| `<gerät>.diagnostics.course`, `.information`   | rohe Course-/Informationsdaten                              |
 
 States, für die der Adapter keine spezifischen Metadaten hat, werden trotzdem
 schreibgeschützt angelegt: einfache Werte als Rolle `text`, strukturierte Daten
@@ -225,7 +227,7 @@ sendTo('smartthings-local.0', 'help', {}, response => log(response.help));
 
 Die Antwort enthält den Text `help` und die Liste `commands` mit
 `{ command: 'help', write: false }`. Die Geräte werden über ihre schreibbaren
-States (z. B. `<gerät>.washer.waterTemperature`) mit `ack: false` gesteuert.
+States (z. B. `<gerät>.config.washer.waterTemperature`) mit `ack: false` gesteuert.
 
 ---
 
