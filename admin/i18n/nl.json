@@ -1,8 +1,9 @@
 {
 	"smartthings-local adapter settings": "Adapterinstellingen voor smartthings-local",
-	"Connection": "Verbinding",
-	"Device IP address": "IP-adres van apparaat",
-	"IP address of the Samsung appliance on your local network": "IP-adres van het Samsung-apparaat in uw lokale netwerk",
+	"Devices": "Apparaten",
+	"Name": "Naam",
+	"IP address or hostname": "IP-adres of hostnaam",
+	"Active": "Actief",
 	"Port": "Poort",
 	"Reconnect interval (s)": "Herverbindingsinterval (s)",
 	"Seconds to wait before reconnecting after a connection loss": "Aantal seconden wachten voor opnieuw verbinden na verbindingsverlies",

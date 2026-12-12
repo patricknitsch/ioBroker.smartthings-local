@@ -3,16 +3,32 @@
 /*
  * ioBroker adapter: smartthings-local
  * Local control of Samsung SmartThings home appliances via OCF (CoAP over
- * TLS/TCP), without the SmartThings cloud. See lib/ocfTcpClient.js for the
- * protocol and lib/deviceTypes.js for the per-device resource maps.
+ * TLS/TCP), without the SmartThings cloud. One instance handles any number of
+ * devices (configured as a list of IP addresses / hostnames). See
+ * lib/ocfTcpClient.js for the protocol and lib/deviceTypes.js for the per-device
+ * resource maps.
  */
 
 const utils = require('@iobroker/adapter-core');
 const { OcfTcpClient, RESPONSE_2_05, RESPONSE_2_04, codeToString } = require('./lib/ocfTcpClient');
 const cert = require('./lib/cert');
 const deviceTypes = require('./lib/deviceTypes');
+const { normalizeDevices, assignIds } = require('./lib/devices');
 
 const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
+
+/**
+ * @typedef {import('./lib/devices').DeviceConfig & { id: string }} Device
+ */
+
+/**
+ * @typedef {object} Conn
+ * @property {Device} dev - Device configuration (with its object id).
+ * @property {OcfTcpClient | null} client - Active client or null.
+ * @property {ioBroker.Timeout | undefined} reconnectTimer - Pending reconnect.
+ * @property {Map<string, import('./lib/deviceTypes').ResourceDef>} resourceByPath - Observed resources.
+ * @property {import('./lib/deviceTypes').DeviceTypeDef | null} deviceType - Resolved device type.
+ */
 
 class SmartthingsLocal extends utils.Adapter {
 	/**
@@ -24,22 +40,18 @@ class SmartthingsLocal extends utils.Adapter {
 			name: 'smartthings-local',
 		});
 
-		/** @type {OcfTcpClient | null} */
-		this.client = null;
-		/** @type {ioBroker.Timeout | undefined} */
-		this.reconnectTimer = undefined;
 		this.closing = false;
 		/** @type {Buffer | null} */
 		this.clientCert = null;
 		/** @type {Buffer | null} */
 		this.clientKey = null;
-		/** @type {import('./lib/deviceTypes').DeviceTypeDef | null} */
-		this.deviceType = null;
 
-		/** stateId (with namespace) -> { path, key } for writable states */
+		/** @type {Map<string, Conn>} device id -> connection state */
+		this.conns = new Map();
+		/** stateId (with namespace) -> { deviceId, path, key } for writable states */
 		this.writeMap = new Map();
-		/** resource path -> resource definition, for observe notifications */
-		this.resourceByPath = new Map();
+		/** @type {Set<string>} ids of currently connected devices */
+		this.connectedDevices = new Set();
 
 		this.on('ready', this.onReady.bind(this));
 		this.on('stateChange', this.onStateChange.bind(this));
@@ -52,14 +64,16 @@ class SmartthingsLocal extends utils.Adapter {
 	async onReady() {
 		await this.setState('info.connection', false, true);
 
-		const host = (this.config.host || '').trim();
 		const uuid = (this.config.uuid || '').trim() || DEFAULT_UUID;
-		if (!host) {
-			this.log.error('No device IP address configured. Please set the host in the instance settings.');
+		const devices = assignIds(normalizeDevices(/** @type {any} */ (this.config)));
+		if (!devices.length) {
+			this.log.error(
+				'No devices configured. Please add at least one device (IP address or hostname) in the instance settings.',
+			);
 			return;
 		}
 
-		// Prepare (or generate once) the self-signed client certificate.
+		// Prepare (or generate once) the self-signed client certificate (shared by all devices).
 		const dataDir = utils.getAbsoluteInstanceDataDir(this);
 		try {
 			const c = cert.loadOrCreate(dataDir, uuid);
@@ -74,21 +88,41 @@ class SmartthingsLocal extends utils.Adapter {
 		}
 
 		this.subscribeStates('*');
-		this.connect();
+
+		let active = 0;
+		for (const dev of devices) {
+			await this.ensureDeviceObject(dev);
+			if (!dev.enabled) {
+				this.log.info(`Device "${dev.id}" (${dev.host}) is disabled, skipping`);
+				await this.setDeviceConnection(dev.id, false);
+				continue;
+			}
+			/** @type {Conn} */
+			const conn = { dev, client: null, reconnectTimer: undefined, resourceByPath: new Map(), deviceType: null };
+			this.conns.set(dev.id, conn);
+			this.connectDevice(conn);
+			active++;
+		}
+		if (!active) {
+			this.log.warn('All configured devices are disabled.');
+		}
 	}
 
-	/** Open a connection to the appliance. */
-	connect() {
+	/**
+	 * Open a connection to one appliance.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 */
+	connectDevice(conn) {
 		if (this.closing) {
 			return;
 		}
-		const host = (this.config.host || '').trim();
-		const port = this.config.port || 49154;
-		this.log.info(`Connecting to ${host}:${port} ...`);
+		const { dev } = conn;
+		this.log.info(`[${dev.id}] connecting to ${dev.host}:${dev.port} ...`);
 
 		const client = new OcfTcpClient({
-			host,
-			port,
+			host: dev.host,
+			port: dev.port,
 			cert: /** @type {Buffer} */ (this.clientCert),
 			key: /** @type {Buffer} */ (this.clientKey),
 			// Use the adapter's managed timers so pending request/observe
@@ -96,106 +130,114 @@ class SmartthingsLocal extends utils.Adapter {
 			setTimeout: (cb, ms) => this.setTimeout(cb, ms),
 			clearTimeout: handle => this.clearTimeout(handle),
 		});
-		this.client = client;
+		conn.client = client;
 
 		client.on('ready', () => {
-			this.onConnected().catch(error => {
-				this.log.warn(`Setup after connect failed: ${this.errMsg(error)}`);
-				this.scheduleReconnect();
+			this.onConnected(conn).catch(error => {
+				this.log.warn(`[${dev.id}] setup after connect failed: ${this.errMsg(error)}`);
+				this.scheduleReconnect(conn);
 			});
 		});
-		client.on('notify', (path, data) => this.onNotify(path, data));
+		client.on('notify', (path, data) => this.onNotify(conn, path, data));
 		client.on('error', error => {
-			this.log.warn(`Connection error: ${this.errMsg(error)}`);
-			this.scheduleReconnect();
+			this.log.warn(`[${dev.id}] connection error: ${this.errMsg(error)}`);
+			this.scheduleReconnect(conn);
 		});
 		client.on('close', () => {
-			this.log.warn('Connection closed');
-			this.setState('info.connection', false, true);
-			this.scheduleReconnect();
+			this.log.warn(`[${dev.id}] connection closed`);
+			this.scheduleReconnect(conn);
 		});
 
 		client.connect();
 	}
 
-	/** Tear down the current connection and schedule a reconnect. */
-	scheduleReconnect() {
-		if (this.closing) {
-			return;
+	/**
+	 * Tear down one device connection and schedule a reconnect.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 */
+	scheduleReconnect(conn) {
+		if (conn.client) {
+			conn.client.close();
+			conn.client = null;
 		}
-		if (this.client) {
-			this.client.close();
-			this.client = null;
-		}
-		if (this.reconnectTimer) {
+		this.setDeviceConnection(conn.dev.id, false);
+		if (this.closing || conn.reconnectTimer) {
 			return;
 		}
 		const seconds = this.config.reconnectInterval || 15;
-		this.reconnectTimer = this.setTimeout(() => {
-			this.reconnectTimer = undefined;
-			this.connect();
+		conn.reconnectTimer = this.setTimeout(() => {
+			conn.reconnectTimer = undefined;
+			this.connectDevice(conn);
 		}, seconds * 1000);
 	}
 
-	/** Runs once the TLS handshake and CSM exchange completed. */
-	async onConnected() {
-		if (!this.client) {
+	/**
+	 * Runs once the TLS handshake and CSM exchange for one device completed.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 */
+	async onConnected(conn) {
+		if (!conn.client) {
 			return;
 		}
+		const { dev } = conn;
 		// Read device and platform info.
-		const d = await this.client.get('oic/d');
-		const p = await this.client.get('oic/p');
+		const d = await conn.client.get('oic/d');
+		const p = await conn.client.get('oic/p');
 		const dInfo = /** @type {any} */ (d.data) || {};
 		const pInfo = /** @type {any} */ (p.data) || {};
 
-		this.deviceType = deviceTypes.fromDeviceRt(dInfo.rt);
+		conn.deviceType = deviceTypes.fromDeviceRt(dInfo.rt);
 
-		await this.ensureChannel('info', 'Information');
-		await this.setInfoState('deviceName', 'Device name', dInfo.n);
-		await this.setInfoState('deviceId', 'Device id', dInfo.di);
-		await this.setInfoState('model', 'Model', pInfo.mnmo);
-		await this.setInfoState('manufacturer', 'Manufacturer', pInfo.mnmn);
-		await this.setInfoState('firmwareVersion', 'Firmware version', pInfo.mnfv);
+		await this.setInfoState(dev, 'deviceName', 'Device name', dInfo.n);
+		await this.setInfoState(dev, 'deviceId', 'Device id', dInfo.di);
+		await this.setInfoState(dev, 'model', 'Model', pInfo.mnmo);
+		await this.setInfoState(dev, 'manufacturer', 'Manufacturer', pInfo.mnmn);
+		await this.setInfoState(dev, 'firmwareVersion', 'Firmware version', pInfo.mnfv);
 
-		if (!this.deviceType) {
+		if (!conn.deviceType) {
 			this.log.warn(
-				`Unknown device type (rt=${JSON.stringify(dInfo.rt)}). Only device information is available. ` +
+				`[${dev.id}] unknown device type (rt=${JSON.stringify(dInfo.rt)}). Only device information is available. ` +
 					`Please report this device so a resource map can be added.`,
 			);
 		} else {
-			this.log.info(`Connected to ${dInfo.n || this.deviceType.name} (type ${this.deviceType.id})`);
+			this.log.info(`[${dev.id}] connected to ${dInfo.n || conn.deviceType.name} (type ${conn.deviceType.id})`);
 		}
 
-		await this.setState('info.connection', true, true);
-		await this.setupResources();
+		await this.setDeviceConnection(dev.id, true);
+		await this.setupResources(conn);
 	}
 
-	/** Read, create objects for and observe all mapped resources. */
-	async setupResources() {
-		this.writeMap.clear();
-		this.resourceByPath.clear();
-		if (!this.deviceType || !this.client) {
+	/**
+	 * Read, create objects for and observe all mapped resources of one device.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 */
+	async setupResources(conn) {
+		conn.resourceByPath.clear();
+		if (!conn.deviceType || !conn.client) {
 			return;
 		}
-		for (const res of this.deviceType.resources) {
+		for (const res of conn.deviceType.resources) {
 			let r;
 			try {
-				r = await this.client.get(res.path);
+				r = await conn.client.get(res.path);
 			} catch (error) {
-				this.log.debug(`Resource /${res.path} not read: ${this.errMsg(error)}`);
+				this.log.debug(`[${conn.dev.id}] resource /${res.path} not read: ${this.errMsg(error)}`);
 				continue;
 			}
 			if (r.code !== RESPONSE_2_05 || !r.data || typeof r.data !== 'object') {
-				this.log.debug(`Resource /${res.path} -> ${codeToString(r.code)} (skipped)`);
+				this.log.debug(`[${conn.dev.id}] resource /${res.path} -> ${codeToString(r.code)} (skipped)`);
 				continue;
 			}
-			this.resourceByPath.set(res.path, res);
-			await this.ensureChannel(res.channel, res.channel);
-			await this.applyResource(res, /** @type {Record<string, any>} */ (r.data), true);
+			conn.resourceByPath.set(res.path, res);
+			await this.ensureChannel(`${conn.dev.id}.${res.channel}`, res.channel);
+			await this.applyResource(conn, res, /** @type {Record<string, any>} */ (r.data), true);
 			try {
-				await this.client.observe(res.path);
+				await conn.client.observe(res.path);
 			} catch (error) {
-				this.log.debug(`Could not observe /${res.path}: ${this.errMsg(error)}`);
+				this.log.debug(`[${conn.dev.id}] could not observe /${res.path}: ${this.errMsg(error)}`);
 			}
 		}
 	}
@@ -203,34 +245,36 @@ class SmartthingsLocal extends utils.Adapter {
 	/**
 	 * Handle an OBSERVE notification: update (and if needed create) states.
 	 *
+	 * @param {Conn} conn - The device connection state.
 	 * @param {string} path - Resource path the notification is for.
 	 * @param {unknown} data - Decoded CBOR representation (may be partial).
 	 */
-	onNotify(path, data) {
-		const res = this.resourceByPath.get(path);
+	onNotify(conn, path, data) {
+		const res = conn.resourceByPath.get(path);
 		if (!res || !data || typeof data !== 'object') {
 			return;
 		}
-		this.applyResource(res, /** @type {Record<string, any>} */ (data), true).catch(error =>
-			this.log.debug(`Apply notification for /${path} failed: ${this.errMsg(error)}`),
+		this.applyResource(conn, res, /** @type {Record<string, any>} */ (data), true).catch(error =>
+			this.log.debug(`[${conn.dev.id}] apply notification for /${path} failed: ${this.errMsg(error)}`),
 		);
 	}
 
 	/**
 	 * Create/update ioBroker states from a resource representation.
 	 *
+	 * @param {Conn} conn - The device connection state.
 	 * @param {import('./lib/deviceTypes').ResourceDef} res - Resource definition.
 	 * @param {Record<string, any>} data - Decoded representation.
 	 * @param {boolean} createObjects - Whether to create missing objects.
 	 */
-	async applyResource(res, data, createObjects) {
+	async applyResource(conn, res, data, createObjects) {
 		for (const [key, value] of Object.entries(data)) {
 			if (key === 'rt' || key === 'if' || key === 'n') {
 				continue; // OCF meta keys
 			}
 			const meta = res.props ? res.props[key] : undefined;
 			const leaf = meta ? meta.id : this.sanitizeLeaf(key);
-			const stateId = `${res.channel}.${leaf}`;
+			const stateId = `${conn.dev.id}.${res.channel}.${leaf}`;
 			const isObject = value !== null && typeof value === 'object';
 
 			if (createObjects) {
@@ -263,7 +307,7 @@ class SmartthingsLocal extends utils.Adapter {
 				}
 				await this.setObjectNotExistsAsync(stateId, { type: 'state', common, native: {} });
 				if (meta && meta.write) {
-					this.writeMap.set(`${this.namespace}.${stateId}`, { path: res.path, key });
+					this.writeMap.set(`${this.namespace}.${stateId}`, { deviceId: conn.dev.id, path: res.path, key });
 				}
 			}
 
@@ -295,6 +339,32 @@ class SmartthingsLocal extends utils.Adapter {
 	}
 
 	/**
+	 * Create the device object and its info channel / connection state.
+	 *
+	 * @param {Device} dev - The device.
+	 */
+	async ensureDeviceObject(dev) {
+		await this.setObjectNotExistsAsync(dev.id, {
+			type: 'device',
+			common: { name: dev.name || dev.host },
+			native: { host: dev.host, port: dev.port },
+		});
+		await this.ensureChannel(`${dev.id}.info`, 'Information');
+		await this.setObjectNotExistsAsync(`${dev.id}.info.connection`, {
+			type: 'state',
+			common: {
+				name: 'Device connected',
+				type: 'boolean',
+				role: 'indicator.connected',
+				read: true,
+				write: false,
+				def: false,
+			},
+			native: {},
+		});
+	}
+
+	/**
 	 * Ensure a channel object exists.
 	 *
 	 * @param {string} id - Channel id.
@@ -309,22 +379,39 @@ class SmartthingsLocal extends utils.Adapter {
 	}
 
 	/**
-	 * Create (if needed) and set a read-only string state under the info channel.
+	 * Create (if needed) and set a read-only string info state of a device.
 	 *
-	 * @param {string} id - Leaf id under "info".
+	 * @param {Device} dev - The device.
+	 * @param {string} id - Leaf id under "<device>.info".
 	 * @param {string} name - State name.
 	 * @param {unknown} value - Value to set.
 	 */
-	async setInfoState(id, name, value) {
-		await this.setObjectNotExistsAsync(`info.${id}`, {
+	async setInfoState(dev, id, name, value) {
+		await this.setObjectNotExistsAsync(`${dev.id}.info.${id}`, {
 			type: 'state',
 			common: { name, type: 'string', role: 'text', read: true, write: false },
 			native: {},
 		});
-		await this.setState(`info.${id}`, {
+		await this.setState(`${dev.id}.info.${id}`, {
 			val: value === undefined || value === null ? null : String(value),
 			ack: true,
 		});
+	}
+
+	/**
+	 * Update the per-device connection state and the aggregate instance indicator.
+	 *
+	 * @param {string} deviceId - The device id.
+	 * @param {boolean} connected - Whether the device is connected.
+	 */
+	async setDeviceConnection(deviceId, connected) {
+		if (connected) {
+			this.connectedDevices.add(deviceId);
+		} else {
+			this.connectedDevices.delete(deviceId);
+		}
+		await this.setState(`${deviceId}.info.connection`, connected, true);
+		await this.setState('info.connection', this.connectedDevices.size > 0, true);
 	}
 
 	/**
@@ -362,22 +449,25 @@ class SmartthingsLocal extends utils.Adapter {
 		if (!target) {
 			return;
 		}
-		if (!this.client) {
-			this.log.warn(`Cannot write ${id}: not connected`);
+		const conn = this.conns.get(target.deviceId);
+		if (!conn || !conn.client) {
+			this.log.warn(`Cannot write ${id}: device ${target.deviceId} not connected`);
 			return;
 		}
 		const payload = { [target.key]: String(state.val) };
-		this.client
+		conn.client
 			.post(target.path, payload)
 			.then(r => {
 				if (r.code === RESPONSE_2_04 || r.code === RESPONSE_2_05) {
-					this.log.debug(`Wrote ${target.key}=${state.val} -> ${codeToString(r.code)}`);
+					this.log.debug(`[${target.deviceId}] wrote ${target.key}=${state.val} -> ${codeToString(r.code)}`);
 					this.setState(id, { val: state.val, ack: true });
 				} else {
-					this.log.warn(`Write ${target.key}=${state.val} rejected: ${codeToString(r.code)}`);
+					this.log.warn(
+						`[${target.deviceId}] write ${target.key}=${state.val} rejected: ${codeToString(r.code)}`,
+					);
 				}
 			})
-			.catch(error => this.log.warn(`Write ${target.key} failed: ${this.errMsg(error)}`));
+			.catch(error => this.log.warn(`[${target.deviceId}] write ${target.key} failed: ${this.errMsg(error)}`));
 	}
 
 	/**
@@ -388,14 +478,18 @@ class SmartthingsLocal extends utils.Adapter {
 	onUnload(callback) {
 		try {
 			this.closing = true;
-			if (this.reconnectTimer) {
-				this.clearTimeout(this.reconnectTimer);
-				this.reconnectTimer = undefined;
+			for (const conn of this.conns.values()) {
+				if (conn.reconnectTimer) {
+					this.clearTimeout(conn.reconnectTimer);
+					conn.reconnectTimer = undefined;
+				}
+				if (conn.client) {
+					conn.client.close();
+					conn.client = null;
+				}
+				this.setState(`${conn.dev.id}.info.connection`, false, true);
 			}
-			if (this.client) {
-				this.client.close();
-				this.client = null;
-			}
+			this.connectedDevices.clear();
 			this.setState('info.connection', false, true);
 			callback();
 		} catch {

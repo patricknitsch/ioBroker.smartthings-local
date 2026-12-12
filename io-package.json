@@ -97,8 +97,7 @@
     ]
   },
   "native": {
-    "host": "",
-    "port": 49154,
+    "devices": [],
     "uuid": "ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9",
     "reconnectInterval": 15
   },
