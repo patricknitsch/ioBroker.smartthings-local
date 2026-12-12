@@ -81,6 +81,7 @@ here only to describe the supported hardware.
 
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) The resource dump now also follows the resources listed in `/oic/res`, so local command interfaces are captured too
 - (patricknitsch) New web component "Washer" card for the admin dashboard: shows status, values and the writable settings of an appliance
 - (patricknitsch) States are now organised in group folders (Sensors, Configuration, Control, Diagnostics) below each device for a clearer object tree
 - (patricknitsch) On start, the flat states from before the group folders are removed, so no orphaned objects remain after the update
