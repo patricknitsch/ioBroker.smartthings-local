@@ -16,6 +16,7 @@ const deviceTypes = require('./lib/deviceTypes');
 const { normalizeDevices, assignIds } = require('./lib/devices');
 const { getAdapterHelp } = require('./lib/help');
 const { collectDumpPaths } = require('./lib/resourceDump');
+const { SmartthingsDeviceManagement } = require('./lib/deviceManagement');
 
 const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
 
@@ -55,6 +56,9 @@ class SmartthingsLocal extends utils.Adapter {
 		/** @type {Set<string>} ids of currently connected devices */
 		this.connectedDevices = new Set();
 
+		/** @type {SmartthingsDeviceManagement} */
+		this.deviceManagement = new SmartthingsDeviceManagement(this);
+
 		this.on('ready', this.onReady.bind(this));
 		this.on('stateChange', this.onStateChange.bind(this));
 		this.on('message', this.onMessage.bind(this));
@@ -77,7 +81,10 @@ class SmartthingsLocal extends utils.Adapter {
 					obj.callback,
 				);
 			}
+			return;
 		}
+		// Device Manager messages (dm:*)
+		this.deviceManagement.handleAdapterMessage(obj);
 	}
 
 	/**

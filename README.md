@@ -78,8 +78,10 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Device Manager: each appliance appears as a card in the admin with its connection status, live values and a dialog per writable setting
 - (patricknitsch) New debug option "Log all device resources": writes the raw OCF resources of each device to the log once after connecting, to help report unsupported devices
 
 ### 0.2.0 (2026-12-12)

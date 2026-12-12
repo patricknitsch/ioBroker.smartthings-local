@@ -17,7 +17,8 @@ In `README.md`, section `## Changelog`, the newest block is:
 
 ```markdown
 ### **WORK IN PROGRESS**
-* (patricknitsch) Short user-oriented description (refers to #123)
+
+- (patricknitsch) Short user-oriented description (refers to #123)
 ```
 
 - Format: `* (patricknitsch) <text>`. Add new lines at the top of the block.
@@ -28,14 +29,14 @@ In `README.md`, section `## Changelog`, the newest block is:
 
 Run from the repository root:
 
-| Command | What it checks |
-|---|---|
-| `npm run test:js` | unit tests (`lib/**/*.test.js`, mocha + chai) |
-| `npm run test:package` | `package.json` / `io-package.json` and the i18n files are valid |
-| `npm test` | both of the above |
-| `npm run lint` | ESLint + Prettier (tabs, see `prettier.config.mjs`) |
-| `npm run check` | TypeScript check of the JS code (`checkJs`); errors in `*.test.js` (missing mocha types) are known, others are not allowed |
-| `npm run test:integration` | starts the adapter in a test js-controller (slow, CI runs it) |
+| Command                    | What it checks                                                                                                             |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:js`          | unit tests (`lib/**/*.test.js`, mocha + chai)                                                                              |
+| `npm run test:package`     | `package.json` / `io-package.json` and the i18n files are valid                                                            |
+| `npm test`                 | both of the above                                                                                                          |
+| `npm run lint`             | ESLint + Prettier (tabs, see `prettier.config.mjs`)                                                                        |
+| `npm run check`            | TypeScript check of the JS code (`checkJs`); errors in `*.test.js` (missing mocha types) are known, others are not allowed |
+| `npm run test:integration` | starts the adapter in a test js-controller (slow, CI runs it)                                                              |
 
 CI (`.github/workflows/test-and-release.yml`) runs check-and-lint and the adapter tests on several Node versions under Linux, macOS and Windows.
 
@@ -68,17 +69,20 @@ The appliances speak OCF resources over CoAP framed per RFC 8323 (CoAP over TCP)
 
 ## Code map
 
-| Path | Purpose |
-|---|---|
-| `main.js` | adapter class: start, connect/reconnect, object tree, state changes, writes |
-| `lib/ocfTcpClient.js` | OCF-over-TCP/TLS client (codec, CSM, GET/POST/OBSERVE, Block2); no ioBroker dependency |
-| `lib/cert.js` | self-signed client certificate (generate once, load) |
-| `lib/deviceTypes.js` | per-device-family resource maps and property metadata |
-| `lib/devices.js` | multi-device config helpers (normalize, assign ids) |
-| `lib/help.js` | answer to the message `help` for agents (MCP) |
-| `lib/resourceDump.js` | debug mode: candidate OCF paths to GET and log for reporting unsupported devices |
-| `admin/jsonConfig.json` | admin UI (JSON config) |
-| `io-package.json` | adapter metadata, default config, instance objects |
+| Path                      | Purpose                                                                                   |
+| ------------------------- | ----------------------------------------------------------------------------------------- |
+| `main.js`                 | adapter class: start, connect/reconnect, object tree, state changes, writes               |
+| `lib/ocfTcpClient.js`     | OCF-over-TCP/TLS client (codec, CSM, GET/POST/OBSERVE, Block2); no ioBroker dependency    |
+| `lib/cert.js`             | self-signed client certificate (generate once, load)                                      |
+| `lib/deviceTypes.js`      | per-device-family resource maps and property metadata                                     |
+| `lib/devices.js`          | multi-device config helpers (normalize, assign ids)                                       |
+| `lib/help.js`             | answer to the message `help` for agents (MCP)                                             |
+| `lib/resourceDump.js`     | debug mode: candidate OCF paths to GET and log for reporting unsupported devices          |
+| `lib/deviceManagement.js` | Device Manager UI (`@iobroker/dm-utils`): device cards, details, writable-setting dialogs |
+| `lib/dmIndicators.js`     | live status indicators of the Device Manager cards and instance toolbar                   |
+| `lib/icons.js`            | SVG icon paths shared by the Device Manager indicators (and later the web component)      |
+| `admin/jsonConfig.json`   | admin UI (JSON config)                                                                    |
+| `io-package.json`         | adapter metadata, default config, instance objects                                        |
 
 ## Git and PRs
 

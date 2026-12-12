@@ -14,6 +14,7 @@
 10. [The client certificate](#10-the-client-certificate)
 11. [Troubleshooting](#11-troubleshooting)
 12. [MCP and agent help](#12-mcp-and-agent-help)
+13. [Device Manager](#13-device-manager)
 
 ---
 
@@ -68,19 +69,19 @@ change after a reboot.
 Open the adapter instance settings. Under **Devices** you manage a list of
 appliances; use the **+** button to add a row for each device:
 
-| Column                     | Description                                                     |
-| -------------------------- | -------------------------------------------------------------- |
-| **Active**                 | Whether this device should be connected. Default on.           |
+| Column                     | Description                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Active**                 | Whether this device should be connected. Default on.                                                       |
 | **Name**                   | Friendly name. It also becomes the object id for this device (see below). If left empty, the host is used. |
-| **IP address or hostname** | Address of the appliance on your local network.                |
-| **Port**                   | OCF TLS port of the device. Default `49154`.                   |
+| **IP address or hostname** | Address of the appliance on your local network.                                                            |
+| **Port**                   | OCF TLS port of the device. Default `49154`.                                                               |
 
 The following settings apply to all devices:
 
-| Setting                        | Description                                                                                                                              |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Reconnect interval (s)**     | Seconds to wait before reconnecting after a connection loss.                                                                             |
-| **OCF client UUID** (advanced) | Identity that is sent to the devices in the client certificate. Leave this at the default unless you have a specific reason to change it. |
+| Setting                              | Description                                                                                                                                                                                           |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Reconnect interval (s)**           | Seconds to wait before reconnecting after a connection loss.                                                                                                                                          |
+| **OCF client UUID** (advanced)       | Identity that is sent to the devices in the client certificate. Leave this at the default unless you have a specific reason to change it.                                                             |
 | **Log all device resources (debug)** | When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device (see [section 8](#8-supported-devices)), then turn it off again. |
 
 Save and start the instance. The green/red connection indicator
@@ -216,3 +217,23 @@ sendTo('smartthings-local.0', 'help', {}, response => log(response.help));
 The answer contains the text `help` and the list `commands` with
 `{ command: 'help', write: false }`. The appliances are controlled through their
 writable states (e.g. `<device>.washer.waterTemperature`) with `ack: false`.
+
+---
+
+## 13. Device Manager
+
+In ioBroker Admin, open the adapter instance and switch to the **Device Manager**
+tab. Each configured appliance appears as a compact card with:
+
+- its **connection status** (green when connected),
+- **live indicators** for the current values (state, power, progress, remaining
+  time, water temperature, spin level, rinse cycles, child lock),
+- an **action per writable setting** (water temperature, spin level, rinse
+  cycles): the icon opens a small dialog with the values the appliance reported
+  as allowed; the chosen value is sent to the device,
+- a **Rename** action, and a **More** button with a compact list of all device
+  information.
+
+The cards follow the device live, because the indicators read the states
+directly. Writing a setting here is the same as setting the corresponding state
+with `ack: false`.

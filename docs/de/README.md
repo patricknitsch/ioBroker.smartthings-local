@@ -14,6 +14,7 @@
 10. [Das Client-Zertifikat](#10-das-client-zertifikat)
 11. [Fehlersuche](#11-fehlersuche)
 12. [MCP- und Agenten-Hilfe](#12-mcp--und-agenten-hilfe)
+13. [Gerätemanager](#13-gerätemanager)
 
 ---
 
@@ -70,19 +71,19 @@ einem Neustart nicht ändert.
 Instanz-Einstellungen des Adapters öffnen. Unter **Geräte** verwaltest du eine
 Liste von Geräten; mit dem **+**-Button fügst du je Gerät eine Zeile hinzu:
 
-| Spalte                     | Beschreibung                                                                                                     |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Aktiv**                  | Ob dieses Gerät verbunden werden soll. Standard an.                                                              |
-| **Name**                   | Anzeigename. Er wird auch zur Objekt-ID dieses Geräts (siehe unten). Bleibt er leer, wird der Host verwendet.    |
-| **IP-Adresse oder Hostname** | Adresse des Geräts im lokalen Netzwerk.                                                                        |
-| **Port**                   | OCF-TLS-Port des Geräts. Standard `49154`.                                                                       |
+| Spalte                       | Beschreibung                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Aktiv**                    | Ob dieses Gerät verbunden werden soll. Standard an.                                                           |
+| **Name**                     | Anzeigename. Er wird auch zur Objekt-ID dieses Geräts (siehe unten). Bleibt er leer, wird der Host verwendet. |
+| **IP-Adresse oder Hostname** | Adresse des Geräts im lokalen Netzwerk.                                                                       |
+| **Port**                     | OCF-TLS-Port des Geräts. Standard `49154`.                                                                    |
 
 Folgende Einstellungen gelten für alle Geräte:
 
-| Einstellung                        | Beschreibung                                                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Wiederverbindungsintervall (s)** | Wartezeit in Sekunden vor dem erneuten Verbinden nach einem Verbindungsverlust.                               |
-| **OCF-Client-UUID** (erweitert)    | Identität, die den Geräten im Client-Zertifikat gesendet wird. Nur ändern, wenn es einen konkreten Grund gibt. |
+| Einstellung                                      | Beschreibung                                                                                                                                                                                                                                      |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Wiederverbindungsintervall (s)**               | Wartezeit in Sekunden vor dem erneuten Verbinden nach einem Verbindungsverlust.                                                                                                                                                                   |
+| **OCF-Client-UUID** (erweitert)                  | Identität, die den Geräten im Client-Zertifikat gesendet wird. Nur ändern, wenn es einen konkreten Grund gibt.                                                                                                                                    |
 | **Alle Geräteressourcen protokollieren (Debug)** | Wenn aktiv, werden die rohen OCF-Ressourcen jedes Geräts nach dem Verbinden einmal ins Log geschrieben. Damit lässt sich ein nicht unterstütztes Gerät melden (siehe [Abschnitt 8](#8-unterst%C3%BCtzte-ger%C3%A4te)); danach wieder ausschalten. |
 
 Speichern und Instanz starten. Der grün/rote Verbindungsindikator
@@ -106,13 +107,13 @@ Jede funktionale Ressource eines Geräts wird zu einem eigenen Kanal unter dem
 Gerät mit den darunterliegenden Werten. Für eine Waschmaschine zum Beispiel
 (`<gerät>` steht für die aus dem Namen abgeleitete ID):
 
-| Kanal                             | Beispiel-States                                             |
-| --------------------------------- | ----------------------------------------------------------- |
-| `<gerät>.operationalState`        | `state`, `progress`, `progressPercentage`, `remainingTime`  |
-| `<gerät>.washer`                  | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar) |
-| `<gerät>.kidsLock`                | `kidsLock`                                                  |
-| `<gerät>.power`                   | `power`                                                     |
-| `<gerät>.course`, `.information`  | rohe Course-/Informationsdaten                              |
+| Kanal                            | Beispiel-States                                             |
+| -------------------------------- | ----------------------------------------------------------- |
+| `<gerät>.operationalState`       | `state`, `progress`, `progressPercentage`, `remainingTime`  |
+| `<gerät>.washer`                 | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar) |
+| `<gerät>.kidsLock`               | `kidsLock`                                                  |
+| `<gerät>.power`                  | `power`                                                     |
+| `<gerät>.course`, `.information` | rohe Course-/Informationsdaten                              |
 
 States, für die der Adapter keine spezifischen Metadaten hat, werden trotzdem
 schreibgeschützt angelegt: einfache Werte als Rolle `text`, strukturierte Daten
@@ -225,3 +226,23 @@ sendTo('smartthings-local.0', 'help', {}, response => log(response.help));
 Die Antwort enthält den Text `help` und die Liste `commands` mit
 `{ command: 'help', write: false }`. Die Geräte werden über ihre schreibbaren
 States (z. B. `<gerät>.washer.waterTemperature`) mit `ack: false` gesteuert.
+
+---
+
+## 13. Gerätemanager
+
+Im ioBroker-Admin die Adapter-Instanz öffnen und zum Reiter **Gerätemanager**
+wechseln. Jedes konfigurierte Gerät erscheint als kompakte Karte mit:
+
+- seinem **Verbindungsstatus** (grün, wenn verbunden),
+- **Live-Anzeigen** der aktuellen Werte (Zustand, Betrieb, Fortschritt, Restzeit,
+  Waschtemperatur, Schleuderdrehzahl, Spülgänge, Kindersicherung),
+- einer **Aktion je schreibbarer Einstellung** (Waschtemperatur, Schleuderdrehzahl,
+  Spülgänge): das Icon öffnet einen kleinen Dialog mit den vom Gerät erlaubten
+  Werten; der gewählte Wert wird an das Gerät gesendet,
+- einer **Umbenennen**-Aktion und einer **Mehr**-Schaltfläche mit einer kompakten
+  Liste aller Geräteinformationen.
+
+Die Karten folgen dem Gerät live, da die Anzeigen die States direkt lesen. Eine
+Einstellung hier zu schreiben ist dasselbe wie den entsprechenden State mit
+`ack: false` zu setzen.
