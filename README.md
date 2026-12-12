@@ -78,8 +78,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 0.1.0 (2026-12-12)
 
 - (patricknitsch) Initial version: local reading, live updates and writing for Samsung washers via OCF (no cloud)
 
