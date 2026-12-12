@@ -80,6 +80,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) The adapter now answers a `help` message describing its states, so agents (MCP) can read and control it
 - (patricknitsch) A single instance can now manage several appliances: add each device (IP address or hostname) as a row in the new Devices table
 
 ### 0.1.0 (2026-12-12)

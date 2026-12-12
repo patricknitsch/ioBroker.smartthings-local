@@ -14,6 +14,7 @@ const { OcfTcpClient, RESPONSE_2_05, RESPONSE_2_04, codeToString } = require('./
 const cert = require('./lib/cert');
 const deviceTypes = require('./lib/deviceTypes');
 const { normalizeDevices, assignIds } = require('./lib/devices');
+const { getAdapterHelp } = require('./lib/help');
 
 const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
 
@@ -55,7 +56,27 @@ class SmartthingsLocal extends utils.Adapter {
 
 		this.on('ready', this.onReady.bind(this));
 		this.on('stateChange', this.onStateChange.bind(this));
+		this.on('message', this.onMessage.bind(this));
 		this.on('unload', this.onUnload.bind(this));
+	}
+
+	/**
+	 * Answer adapter messages. Currently only "help" for agents (common.supportedMessages.help).
+	 *
+	 * @param {ioBroker.Message} obj - The incoming message.
+	 */
+	onMessage(obj) {
+		if (obj?.command === 'help') {
+			// description of the instance for agents (common.supportedMessages.help, e.g. pi-agent adapter_help)
+			if (obj.callback) {
+				this.sendTo(
+					obj.from,
+					obj.command,
+					getAdapterHelp(this.namespace, /** @type {any} */ (this.config)),
+					obj.callback,
+				);
+			}
+		}
 	}
 
 	/**
