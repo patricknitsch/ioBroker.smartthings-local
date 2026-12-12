@@ -83,6 +83,7 @@ Folgende Einstellungen gelten für alle Geräte:
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | **Wiederverbindungsintervall (s)** | Wartezeit in Sekunden vor dem erneuten Verbinden nach einem Verbindungsverlust.                               |
 | **OCF-Client-UUID** (erweitert)    | Identität, die den Geräten im Client-Zertifikat gesendet wird. Nur ändern, wenn es einen konkreten Grund gibt. |
+| **Alle Geräteressourcen protokollieren (Debug)** | Wenn aktiv, werden die rohen OCF-Ressourcen jedes Geräts nach dem Verbinden einmal ins Log geschrieben. Damit lässt sich ein nicht unterstütztes Gerät melden (siehe [Abschnitt 8](#8-unterst%C3%BCtzte-ger%C3%A4te)); danach wieder ausschalten. |
 
 Speichern und Instanz starten. Der grün/rote Verbindungsindikator
 (`info.connection`) ist an, solange mindestens ein Gerät verbunden ist; jedes

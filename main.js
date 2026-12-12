@@ -15,6 +15,7 @@ const cert = require('./lib/cert');
 const deviceTypes = require('./lib/deviceTypes');
 const { normalizeDevices, assignIds } = require('./lib/devices');
 const { getAdapterHelp } = require('./lib/help');
+const { collectDumpPaths } = require('./lib/resourceDump');
 
 const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
 
@@ -226,8 +227,47 @@ class SmartthingsLocal extends utils.Adapter {
 			this.log.info(`[${dev.id}] connected to ${dInfo.n || conn.deviceType.name} (type ${conn.deviceType.id})`);
 		}
 
+		if (this.config.resourceDump) {
+			await this.dumpResources(conn);
+		}
+
 		await this.setDeviceConnection(dev.id, true);
 		await this.setupResources(conn);
+	}
+
+	/**
+	 * Debug mode: GET every candidate OCF resource of a device and log the raw
+	 * representation, so an unsupported device can be reported. Opt-in via the
+	 * "resourceDump" setting; runs once per connect.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 */
+	async dumpResources(conn) {
+		if (!conn.client) {
+			return;
+		}
+		let resLinks;
+		try {
+			const res = await conn.client.get('oic/res');
+			resLinks = Array.isArray(res.data) ? res.data : undefined;
+		} catch {
+			resLinks = undefined;
+		}
+		const paths = collectDumpPaths(resLinks, conn.deviceType);
+		this.log.info(`[${conn.dev.id}] resource dump start (${paths.length} paths) -- please copy the lines below`);
+		for (const path of paths) {
+			try {
+				const r = await conn.client.get(path);
+				if (r.code === RESPONSE_2_05 && r.data !== undefined) {
+					this.log.info(`[${conn.dev.id}] DUMP /${path} => ${JSON.stringify(r.data)}`);
+				} else {
+					this.log.info(`[${conn.dev.id}] DUMP /${path} => ${codeToString(r.code)} (no data)`);
+				}
+			} catch (error) {
+				this.log.info(`[${conn.dev.id}] DUMP /${path} => not available (${this.errMsg(error)})`);
+			}
+		}
+		this.log.info(`[${conn.dev.id}] resource dump end`);
 	}
 
 	/**

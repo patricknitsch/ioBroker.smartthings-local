@@ -9,5 +9,7 @@
 	"Seconds to wait before reconnecting after a connection loss": "Secondes à attendre avant de se reconnecter après une perte de connexion",
 	"Advanced": "Avancé",
 	"OCF client UUID": "UUID du client OCF",
-	"Identity sent to the device in the client certificate. Only change this if you know what you are doing.": "Identité envoyée à l'appareil dans le certificat client. Ne la modifiez que si vous savez ce que vous faites."
+	"Identity sent to the device in the client certificate. Only change this if you know what you are doing.": "Identité envoyée à l'appareil dans le certificat client. Ne la modifiez que si vous savez ce que vous faites.",
+	"Log all device resources (debug)": "Journaliser toutes les ressources de l'appareil (débogage)",
+	"When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.": "Si activé, les ressources OCF brutes de chaque appareil sont écrites une fois dans le journal après la connexion. Utilisez ceci pour signaler un appareil non pris en charge, puis désactivez-le à nouveau."
 }

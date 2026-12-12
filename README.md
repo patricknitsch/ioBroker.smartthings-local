@@ -78,6 +78,10 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) New debug option "Log all device resources": writes the raw OCF resources of each device to the log once after connecting, to help report unsupported devices
+
 ### 0.2.0 (2026-12-12)
 
 - (patricknitsch) The adapter now answers a `help` message describing its states, so agents (MCP) can read and control it

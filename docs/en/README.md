@@ -81,6 +81,7 @@ The following settings apply to all devices:
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | **Reconnect interval (s)**     | Seconds to wait before reconnecting after a connection loss.                                                                             |
 | **OCF client UUID** (advanced) | Identity that is sent to the devices in the client certificate. Leave this at the default unless you have a specific reason to change it. |
+| **Log all device resources (debug)** | When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device (see [section 8](#8-supported-devices)), then turn it off again. |
 
 Save and start the instance. The green/red connection indicator
 (`info.connection`) is on while at least one device is connected; each device

@@ -76,6 +76,7 @@ The appliances speak OCF resources over CoAP framed per RFC 8323 (CoAP over TCP)
 | `lib/deviceTypes.js` | per-device-family resource maps and property metadata |
 | `lib/devices.js` | multi-device config helpers (normalize, assign ids) |
 | `lib/help.js` | answer to the message `help` for agents (MCP) |
+| `lib/resourceDump.js` | debug mode: candidate OCF paths to GET and log for reporting unsupported devices |
 | `admin/jsonConfig.json` | admin UI (JSON config) |
 | `io-package.json` | adapter metadata, default config, instance objects |
 

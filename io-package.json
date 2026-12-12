@@ -115,7 +115,8 @@
   "native": {
     "devices": [],
     "uuid": "ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9",
-    "reconnectInterval": 15
+    "reconnectInterval": 15,
+    "resourceDump": false
   },
   "objects": [],
   "instanceObjects": [
