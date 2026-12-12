@@ -13,6 +13,7 @@
 9. [Einen neuen Gerätetyp ergänzen](#9-einen-neuen-gerätetyp-ergänzen)
 10. [Das Client-Zertifikat](#10-das-client-zertifikat)
 11. [Fehlersuche](#11-fehlersuche)
+12. [MCP- und Agenten-Hilfe](#12-mcp--und-agenten-hilfe)
 
 ---
 
@@ -205,3 +206,21 @@ wiederverwendet.
   prüfen.
 - **Verbindung bricht wiederholt ab:** dem Gerät eine feste IP geben und den
   WLAN-Empfang prüfen; der Adapter verbindet sich automatisch neu.
+
+---
+
+## 12. MCP- und Agenten-Hilfe
+
+Der Adapter beantwortet die Nachricht `help` (`common.supportedMessages.help`).
+Agenten wie [pi-agent](https://github.com/sadam6752-tech/ioBroker.pi-agent#commands-to-other-adapters)
+lesen sie mit ihrem Werkzeug `adapter_help` und erfahren, wie die Geräte im
+Objektbaum erscheinen, welche States sie lesen und schreiben können und worauf zu
+achten ist. Der Befehl liest nur.
+
+```javascript
+sendTo('smartthings-local.0', 'help', {}, response => log(response.help));
+```
+
+Die Antwort enthält den Text `help` und die Liste `commands` mit
+`{ command: 'help', write: false }`. Die Geräte werden über ihre schreibbaren
+States (z. B. `<gerät>.washer.waterTemperature`) mit `ack: false` gesteuert.

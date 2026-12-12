@@ -13,6 +13,7 @@
 9. [Adding a new device type](#9-adding-a-new-device-type)
 10. [The client certificate](#10-the-client-certificate)
 11. [Troubleshooting](#11-troubleshooting)
+12. [MCP and agent help](#12-mcp-and-agent-help)
 
 ---
 
@@ -196,3 +197,21 @@ from the settings. The certificate is reused on later starts.
   current state (e.g. while a program is running). Check the adapter log.
 - **Connection drops repeatedly:** give the appliance a static IP and check for
   Wi-Fi reception issues; the adapter reconnects automatically.
+
+---
+
+## 12. MCP and agent help
+
+The adapter answers the message `help` (`common.supportedMessages.help`). Agents
+such as [pi-agent](https://github.com/sadam6752-tech/ioBroker.pi-agent#commands-to-other-adapters)
+read it with their tool `adapter_help` and learn how the devices appear in the
+object tree, which states they can read and write, and what to be careful with.
+The command only reads.
+
+```javascript
+sendTo('smartthings-local.0', 'help', {}, response => log(response.help));
+```
+
+The answer contains the text `help` and the list `commands` with
+`{ command: 'help', write: false }`. The appliances are controlled through their
+writable states (e.g. `<device>.washer.waterTemperature`) with `ack: false`.
