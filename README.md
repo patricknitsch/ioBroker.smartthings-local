@@ -78,7 +78,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.2.0 (2026-12-12)
 
 - (patricknitsch) The adapter now answers a `help` message describing its states, so agents (MCP) can read and control it
 - (patricknitsch) A single instance can now manage several appliances: add each device (IP address or hostname) as a row in the new Devices table
