@@ -91,6 +91,10 @@ class SmartthingsLocal extends utils.Adapter {
 			port,
 			cert: /** @type {Buffer} */ (this.clientCert),
 			key: /** @type {Buffer} */ (this.clientKey),
+			// Use the adapter's managed timers so pending request/observe
+			// timeouts are cleared automatically when the adapter unloads.
+			setTimeout: (cb, ms) => this.setTimeout(cb, ms),
+			clearTimeout: handle => this.clearTimeout(handle),
 		});
 		this.client = client;
 
