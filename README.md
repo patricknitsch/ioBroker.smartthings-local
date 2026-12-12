@@ -1,4 +1,5 @@
 ![Logo](admin/smartthings-local.png)
+
 # ioBroker.smartthings-local
 
 [![NPM version](https://img.shields.io/npm/v/iobroker.smartthings-local.svg)](https://www.npmjs.com/package/iobroker.smartthings-local)
@@ -24,8 +25,8 @@ connection and no internet access are required once the adapter runs.
 
 The adapter needs a resource map for each appliance family. Currently supported:
 
-| Device type | Notes |
-|---|---|
+| Device type             | Notes                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
 | Washer (`oic.d.washer`) | state, progress, remaining time, water temperature, spin level, rinse cycles, kids lock, power |
 
 Other Samsung appliances that expose the same local OCF interface can be added.
@@ -34,18 +35,18 @@ information; please open an issue so a resource map can be added.
 
 ### Requirements
 
-* The appliance must be on the same local network as ioBroker and reachable on
+- The appliance must be on the same local network as ioBroker and reachable on
   its OCF TLS port (default `49154`).
-* The device must already be connected to Wi-Fi (via the SmartThings app). After
+- The device must already be connected to Wi-Fi (via the SmartThings app). After
   that the cloud is no longer needed for this adapter.
 
 ### Configuration
 
-| Setting | Description |
-|---|---|
-| Device IP address | IP address of the appliance on your local network (give it a static lease in your router). |
-| Port | OCF TLS port of the device, default `49154`. |
-| Reconnect interval | Seconds to wait before reconnecting after a connection loss. |
+| Setting                    | Description                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Device IP address          | IP address of the appliance on your local network (give it a static lease in your router).                         |
+| Port                       | OCF TLS port of the device, default `49154`.                                                                       |
+| Reconnect interval         | Seconds to wait before reconnecting after a connection loss.                                                       |
 | OCF client UUID (advanced) | Identity sent to the device in the client certificate. Leave at the default unless you have a reason to change it. |
 
 On first start the adapter generates a self-signed client certificate and stores
@@ -65,16 +66,25 @@ endorsed by or supported by Samsung. All product names, trademarks and
 registered trademarks are the property of their respective owners and are used
 here only to describe the supported hardware.
 
+## Documentation
+
+[🇺🇸 Documentation](./docs/en/README.md)
+
+[🇩🇪 Dokumentation](./docs/de/README.md)
+
 ## Changelog
+
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
 
 ### **WORK IN PROGRESS**
-* (patricknitsch) Initial version: local reading, live updates and writing for Samsung washers via OCF (no cloud)
+
+- (patricknitsch) Initial version: local reading, live updates and writing for Samsung washers via OCF (no cloud)
 
 ## License
+
 MIT License
 
 Copyright (c) 2026 patricknitsch <patricknitsch@web.de>

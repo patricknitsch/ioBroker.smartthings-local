@@ -1,0 +1,185 @@
+# SmartThings Local Adapter -- Dokumentation
+
+## Inhaltsverzeichnis
+
+1. [Funktionsweise](#1-funktionsweise)
+2. [Voraussetzungen](#2-voraussetzungen)
+3. [IP-Adresse des Geräts ermitteln](#3-ip-adresse-des-geräts-ermitteln)
+4. [Konfiguration](#4-konfiguration)
+5. [Objekte und States](#5-objekte-und-states)
+6. [Live-Aktualisierungen](#6-live-aktualisierungen)
+7. [Werte schreiben](#7-werte-schreiben)
+8. [Unterstützte Geräte](#8-unterstützte-geräte)
+9. [Einen neuen Gerätetyp ergänzen](#9-einen-neuen-gerätetyp-ergänzen)
+10. [Das Client-Zertifikat](#10-das-client-zertifikat)
+11. [Fehlersuche](#11-fehlersuche)
+
+---
+
+## 1. Funktionsweise
+
+Samsung-Hausgeräte, die mit SmartThings verbunden sind, stellen zusätzlich eine
+**lokale** Schnittstelle im Netzwerk bereit. Dieser Adapter spricht das Gerät
+direkt über diese Schnittstelle an und nutzt die SmartThings-Cloud **nicht**.
+
+Technisch spricht das Gerät OCF-Ressourcen (Open Connectivity Foundation) über
+CoAP, gerahmt nach RFC 8323 (CoAP over TCP), innerhalb einer mit einem
+Client-Zertifikat authentifizierten TLS-1.2-Verbindung. Die Werte sind als CBOR
+kodiert. Der Adapter
+
+- liest die Geräteinformationen und die funktionalen Ressourcen,
+- abonniert **OCF Observe**, sodass Änderungen live gepusht werden (kein
+  Polling), und
+- schreibt ausgewählte Einstellungen zurück an das Gerät.
+
+Sobald das Gerät im WLAN ist, werden für diesen Adapter weder eine
+Internetverbindung noch ein SmartThings-Konto benötigt.
+
+---
+
+## 2. Voraussetzungen
+
+- ioBroker mit aktuellem `js-controller` und `admin` (Admin 7 oder neuer).
+- Das Gerät muss mit dem WLAN verbunden sein. Diese Ersteinrichtung erfolgt
+  einmalig mit der SmartThings-App; danach wird die Cloud nicht mehr benötigt.
+- ioBroker und das Gerät müssen im selben lokalen Netzwerk sein, und der
+  OCF-TLS-Port des Geräts (Standard `49154`) muss erreichbar sein.
+
+---
+
+## 3. IP-Adresse des Geräts ermitteln
+
+Der Adapter benötigt die IP-Adresse des Geräts:
+
+- in der Geräteliste des Routers nach dem Samsung-Gerät suchen, oder
+- die SmartThings-App bzw. einen Netzwerk-Scanner verwenden, um die IP zu finden.
+
+Es wird dringend empfohlen, dem Gerät im Router eine **feste IP / DHCP-Reservierung**
+zuzuweisen, damit sich die Adresse nach einem Neustart nicht ändert.
+
+---
+
+## 4. Konfiguration
+
+Instanz-Einstellungen des Adapters öffnen:
+
+| Einstellung                        | Beschreibung                                                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **IP-Adresse des Geräts**          | IP-Adresse des Geräts im lokalen Netzwerk.                                                                   |
+| **Port**                           | OCF-TLS-Port des Geräts. Standard `49154`.                                                                   |
+| **Wiederverbindungsintervall (s)** | Wartezeit in Sekunden vor dem erneuten Verbinden nach einem Verbindungsverlust.                              |
+| **OCF-Client-UUID** (erweitert)    | Identität, die dem Gerät im Client-Zertifikat gesendet wird. Nur ändern, wenn es einen konkreten Grund gibt. |
+
+Speichern und Instanz starten. Der grün/rote Verbindungsindikator
+(`info.connection`) zeigt, ob der Adapter verbunden ist.
+
+---
+
+## 5. Objekte und States
+
+Der Adapter legt einen Kanal `info` mit Geräteinformationen an
+(`deviceName`, `deviceId`, `model`, `manufacturer`, `firmwareVersion`) sowie den
+Verbindungsindikator `info.connection`.
+
+Jede funktionale Ressource des Geräts wird zu einem eigenen Kanal mit den
+darunterliegenden Werten. Für eine Waschmaschine zum Beispiel:
+
+| Kanal                   | Beispiel-States                                             |
+| ----------------------- | ----------------------------------------------------------- |
+| `operationalState`      | `state`, `progress`, `progressPercentage`, `remainingTime`  |
+| `washer`                | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar) |
+| `kidsLock`              | `kidsLock`                                                  |
+| `power`                 | `power`                                                     |
+| `course`, `information` | rohe Course-/Informationsdaten                              |
+
+States, für die der Adapter keine spezifischen Metadaten hat, werden trotzdem
+schreibgeschützt angelegt: einfache Werte als Rolle `text`, strukturierte Daten
+als Rolle `json`.
+
+---
+
+## 6. Live-Aktualisierungen
+
+Der Adapter registriert auf jeder gelesenen Ressource ein **OCF Observe**. Das
+Gerät pusht dann bei jeder Änderung eine Benachrichtigung, und der Adapter
+aktualisiert den entsprechenden State sofort (mit `ack = true`). Es gibt kein zu
+konfigurierendes Abfrageintervall.
+
+Bricht die Verbindung ab, wartet der Adapter das eingestellte
+Wiederverbindungsintervall ab und verbindet sich erneut, wobei alle Ressourcen
+neu gelesen und neu beobachtet werden.
+
+---
+
+## 7. Werte schreiben
+
+Schreibbare States (bei einer Waschmaschine: `waterTemperature`, `spinLevel`,
+`rinseCycles`) lassen sich wie jeder andere ioBroker-State setzen. Wird ein
+solcher State gesetzt, sendet der Adapter den neuen Wert an das Gerät (CoAP
+POST); bei Erfolg wird der State mit `ack = true` bestätigt.
+
+Für Einstellungen mit einer festen Menge erlaubter Werte füllt der Adapter die
+`states`-Liste des States aus der geräteeigenen Ressource der „unterstützten
+Werte", sodass Clients ein Auswahlfeld mit genau den vom Gerät akzeptierten
+Werten anbieten können.
+
+> Es können nur Werte geschrieben werden, die das Gerät in seinem aktuellen
+> Modus tatsächlich akzeptiert. Ein abgelehntes Schreiben wird protokolliert und
+> der State nicht bestätigt.
+
+---
+
+## 8. Unterstützte Geräte
+
+Der Adapter benötigt für jede Gerätefamilie eine Ressourcen-Map. Aktuell
+unterstützt:
+
+| Gerätetyp     | OCF-Typ        |
+| ------------- | -------------- |
+| Waschmaschine | `oic.d.washer` |
+
+Wird dein Gerät nicht erkannt, verbindet sich der Adapter trotzdem und stellt die
+Geräteinformationen bereit, jedoch keine funktionalen States. Bitte öffne ein
+Issue mit den Geräteinformationen, damit eine Ressourcen-Map ergänzt werden kann.
+
+---
+
+## 9. Einen neuen Gerätetyp ergänzen
+
+Eine neue Gerätefamilie wird in `lib/deviceTypes.js` ergänzt:
+
+1. Das Gerät einmal auslesen (sein `/oic/d` meldet den OCF-Gerätetyp in `rt`).
+2. Eine `DeviceTypeDef` anlegen, die die funktionalen Ressourcen
+   (`/<name>/vs/0`-Pfade), den ioBroker-Kanal je Ressource und die
+   Metadaten je Eigenschaft (Rolle, Typ, ob schreibbar und die zugehörige
+   `supported*`-Liste für schreibbare Auswahlwerte) auflistet.
+3. Den OCF-Gerätetyp in `BY_RT` darauf abbilden.
+4. Einen Unit-Test neben dem Modul ergänzen.
+
+Die vom Gerät gemeldeten Eigenschaftsschlüssel verwenden das Präfix
+`x.com.samsung.da.`, das für die ioBroker-State-ID entfernt wird.
+
+---
+
+## 10. Das Client-Zertifikat
+
+Beim ersten Start erzeugt der Adapter ein selbstsigniertes Client-Zertifikat und
+legt es im Instanz-Datenverzeichnis ab (`client.key` / `client.pem`). Das Gerät
+akzeptiert dieses Zertifikat und gewährt lokalen Zugriff; die Identität ist die
+OCF-UUID aus den Einstellungen. Bei späteren Starts wird das Zertifikat
+wiederverwendet.
+
+---
+
+## 11. Fehlersuche
+
+- **`info.connection` bleibt rot / „No device IP address configured":** IP-Adresse
+  und Port prüfen und sicherstellen, dass das Gerät im Netzwerk erreichbar ist.
+- **Verbindet, aber es erscheinen nur `info`-States:** der Gerätetyp wird noch
+  nicht unterstützt (siehe [Abschnitt 8](#8-unterstützte-geräte)); bitte das
+  Gerät melden.
+- **Ein Schreiben hat keine Wirkung:** das Gerät akzeptiert den Wert in seinem
+  aktuellen Zustand evtl. nicht (z. B. während ein Programm läuft). Adapter-Log
+  prüfen.
+- **Verbindung bricht wiederholt ab:** dem Gerät eine feste IP geben und den
+  WLAN-Empfang prüfen; der Adapter verbindet sich automatisch neu.
