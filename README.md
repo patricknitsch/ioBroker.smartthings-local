@@ -78,7 +78,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.4.0 (2026-12-13)
 
 - (patricknitsch) Device Manager card: the appliance icon now carries the online/offline badge directly (green when connected, grey when not)
 - (patricknitsch) Notifications: a new checkbox makes the ioBroker notification system optional – when off, events still go to the chosen messaging providers (Telegram, Pushover, …) only
