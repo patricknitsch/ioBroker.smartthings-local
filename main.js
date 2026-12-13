@@ -393,6 +393,11 @@ class SmartthingsLocal extends utils.Adapter {
 				}
 				await this.setObjectNotExistsAsync(stateId, { type: 'state', common, native: {} });
 				if (meta && meta.write) {
+					// Reconcile an object created read-only by an older version, so the
+					// state is actually writable (and offers the allowed values).
+					await this.extendObjectAsync(stateId, {
+						common: { write: true, ...(common.states ? { states: common.states } : {}) },
+					});
 					this.writeMap.set(`${this.namespace}.${stateId}`, { deviceId: conn.dev.id, path: res.path, key });
 				}
 			}

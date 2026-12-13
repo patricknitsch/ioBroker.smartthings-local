@@ -453,6 +453,10 @@ class WasherCard extends IobWebComponent {
 			this.#rename().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
 		}
+		if (action === 'power' && this.#writable()) {
+			this.#togglePower().catch(err => console.warn(`<${TAG}>: ${err}`));
+			return;
+		}
 		if (action && this.#writable()) {
 			this.#editSetting(action).catch(err => console.warn(`<${TAG}>: ${err}`));
 		}
@@ -487,6 +491,20 @@ class WasherCard extends IobWebComponent {
 			element.style.setProperty(name, value);
 		}
 		return element;
+	}
+
+	/**
+	 * Toggles the appliance on or off. Power has only On/Off, so one click flips it.
+	 * Written with ack false, so the adapter posts it to the appliance.
+	 */
+	async #togglePower() {
+		const base = this.#base;
+		if (!base) {
+			return;
+		}
+		const next = String(this.#val('sensors.power.power')).toLowerCase() === 'on' ? 'Off' : 'On';
+		this.#markBusy('power');
+		await this.setState(`${base}.sensors.power.power`, next);
 	}
 
 	/**
