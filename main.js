@@ -57,7 +57,11 @@ class SmartthingsLocal extends utils.Adapter {
 
 		/** @type {Map<string, Conn>} device id -> connection state */
 		this.conns = new Map();
-		/** stateId (with namespace) -> { deviceId, path, key } for writable states */
+		/**
+		 * stateId (with namespace) -> write target for writable states.
+		 *
+		 * @type {Map<string, {deviceId: string, path: string, key: string, writeToken?: string, requiresSmartControl?: boolean}>}
+		 */
 		this.writeMap = new Map();
 		/** @type {Set<string>} ids of currently connected devices */
 		this.connectedDevices = new Set();
@@ -306,7 +310,7 @@ class SmartthingsLocal extends utils.Adapter {
 	/**
 	 * Debug probe for local control. Reports the machine state, Smart Control
 	 * (remote control) status and the live course list, then writes the
-	 * *current* machine state back to /operational/state/vs/0 unchanged. That
+	 * current* machine state back to /operational/state/vs/0 unchanged. That
 	 * write requests no state transition, so it is safe whether the appliance
 	 * is idle or running, and its response code tells us whether this
 	 * transport accepts control writes (start/pause/stop) at all. Runs only in
@@ -532,11 +536,50 @@ class SmartthingsLocal extends utils.Adapter {
 
 			await this.writeValue(stateId, meta, deviceTypes.readPropValue(meta, value));
 		}
+		if (res.optionSwitches) {
+			await this.applyOptionSwitches(conn, res, data[`${deviceTypes.PREFIX}options`], createObjects);
+		}
 		if (res.channel === 'remoteControl') {
 			// Track Smart Control so operational-state writes can be gated on it.
 			conn.remoteControlOn = /** @type {any} */ (data).value === true;
 		}
 		this.detectNotifications(conn, res, data);
+	}
+
+	/**
+	 * Create/update the boolean "special function" switches of a resource (bubble
+	 * soak, pre-wash, intensive) from its options array. A switch is created only
+	 * for an appliance that actually reports its token; writing it needs Smart
+	 * Control on, so the write is registered with that flag.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 * @param {import('./lib/deviceTypes/shared').ResourceDef} res - Resource definition.
+	 * @param {unknown} options - The resource's `x.com.samsung.da.options` array.
+	 * @param {boolean} createObjects - Whether to create missing objects.
+	 */
+	async applyOptionSwitches(conn, res, options, createObjects) {
+		for (const sw of res.optionSwitches || []) {
+			const value = deviceTypes.optionSwitchValue(options, sw.token);
+			if (value === null) {
+				continue; // this model (or program) does not report the option
+			}
+			const stateId = `${conn.dev.id}.${res.group}.${res.channel}.${sw.id}`;
+			if (createObjects) {
+				await this.setObjectNotExistsAsync(stateId, {
+					type: 'state',
+					common: { name: sw.id, type: 'boolean', role: sw.role, read: true, write: true },
+					native: {},
+				});
+				this.writeMap.set(`${this.namespace}.${stateId}`, {
+					deviceId: conn.dev.id,
+					path: res.path,
+					key: `${deviceTypes.PREFIX}options`,
+					writeToken: sw.token,
+					requiresSmartControl: sw.requiresSmartControl === true,
+				});
+			}
+			await this.writeValue(stateId, { id: sw.id, role: sw.role, type: 'boolean' }, value);
+		}
 	}
 
 	/**
@@ -802,7 +845,8 @@ class SmartthingsLocal extends utils.Adapter {
 			this.log.warn(`Cannot write ${id}: device ${target.deviceId} not connected`);
 			return;
 		}
-		if (target.path === deviceTypes.OPERATIONAL_PATH && conn.remoteControlOn === false) {
+		const needsSmartControl = target.path === deviceTypes.OPERATIONAL_PATH || target.requiresSmartControl === true;
+		if (needsSmartControl && conn.remoteControlOn === false) {
 			this.log.warn(
 				`[${target.deviceId}] cannot write ${target.key}: enable Smart Control (remote control) on the appliance first`,
 			);

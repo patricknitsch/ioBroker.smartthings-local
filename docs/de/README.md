@@ -114,7 +114,7 @@ Namen abgeleitete ID):
 | Kanal                                          | Beispiel-States                                               |
 | ---------------------------------------------- | ------------------------------------------------------------- |
 | `<gerät>.sensors.operationalState`             | `state` (schreibbar: Start/Pause/Stopp), `progress`, `progressPercentage`, `remainingTime` |
-| `<gerät>.control.course`                       | `program` (Programmwahl, schreibbar)                          |
+| `<gerät>.control.course`                       | `program` (Programmwahl, schreibbar); je nach Gerät `bubbleSoak`, `preWash`, `intensive` (Sonderfunktionen, schreibbar) |
 | `<gerät>.config.washer`                        | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar)   |
 | `<gerät>.sensors.kidsLock`                     | `kidsLock`                                                    |
 | `<gerät>.sensors.power`                        | `power` (`On`/`Off`; schreibbar, sofern das Modell es unterstützt) |
@@ -163,6 +163,12 @@ Wird ein solcher State gesetzt, sendet der Adapter den neuen Wert an das Gerät
 > `power` (sie melden `isModelSettingPowerOnOff: false`). Erkennt der Adapter
 > das, bleibt `sensors.power.power` schreibgeschützt und zeigt nur den Zustand
 > an; andernfalls schaltet `On`/`Off` das Gerät ein und aus.
+
+> **Sonderfunktionen (`bubbleSoak`, `preWash`, `intensive`):** Blasen-Einweichen,
+> Vorwäsche und Intensiv werden nur angelegt, wenn das Gerät sie meldet. Sie
+> werden wie Start/Pause/Stopp nur bei aktiviertem Smart Control akzeptiert, und
+> das Gerät nimmt ein Einschalten nur an, wenn das gewählte Programm die Funktion
+> unterstützt – andernfalls wird das Schreiben abgelehnt und protokolliert.
 
 Für Einstellungen mit einer festen Menge erlaubter Werte füllt der Adapter die
 `states`-Liste des States aus der geräteeigenen Ressource der „unterstützten
@@ -295,6 +301,9 @@ wechseln. Jedes konfigurierte Gerät erscheint als kompakte Karte mit:
   Schleuderdrehzahl, Spülgänge): das Icon öffnet einen kleinen Dialog mit den vom
   Gerät erlaubten Werten; der gewählte Wert wird an das Gerät gesendet. Das
   Ein-/Ausschalten erscheint nur, wenn das Modell es unterstützt,
+- einer **Sonderfunktionen**-Aktion (nur wenn das Gerät sie meldet): ein Dialog
+  mit je einem Schalter für Blasen-Einweichen, Vorwäsche und Intensiv; wie
+  Start/Pause/Stopp nur bei aktiver Smart Control,
 - einer **Umbenennen**-Aktion und einer **Mehr**-Schaltfläche mit einer kompakten
   Liste aller Geräteinformationen.
 
@@ -316,7 +325,9 @@ lässt. Sie zeigt dasselbe wie die Gerätemanager-Karte:
   Waschtemperatur, Schleuderdrehzahl),
 - Schaltflächen zum **Starten/Pausieren/Stoppen** und zum Umschalten der
   **intelligenten Steuerung**, ein **Icon je schreibbarer Einstellung** mit einem
-  kleinen Auswahldialog sowie eine **Umbenennen**-Aktion,
+  kleinen Auswahldialog, ein **Sonderfunktionen**-Icon (sofern das Gerät sie
+  meldet) mit einem Dialog für Blasen-Einweichen, Vorwäsche und Intensiv sowie
+  eine **Umbenennen**-Aktion,
 - eine **Info**-Schaltfläche mit allen Geräteinformationen.
 
 In den Einstellungen der Karte die **Instanz** wählen; das **Gerät** kann leer

@@ -112,7 +112,7 @@ For a washer, for example, the channels below `<device>` are:
 | Channel                               | Example states                                              |
 | ------------------------------------- | ----------------------------------------------------------- |
 | `sensors.operationalState`            | `state` (writable: start/pause/stop), `progress`, `progressPercentage`, `remainingTime` |
-| `control.course`                      | `program` (program selection, writable)                     |
+| `control.course`                      | `program` (program selection, writable); on some appliances `bubbleSoak`, `preWash`, `intensive` (special functions, writable) |
 | `config.washer`                       | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)   |
 | `sensors.kidsLock`                    | `kidsLock`                                                  |
 | `sensors.power`                       | `power` (`On`/`Off`; writable when the model supports it)   |
@@ -160,6 +160,12 @@ the new value to the appliance (CoAP POST); on success it confirms the state wit
 > `isModelSettingPowerOnOff: false`). When the adapter detects this, it keeps
 > `sensors.power.power` read-only and only shows the state; otherwise `On`/`Off`
 > switches the appliance on and off.
+
+> **Special functions (`bubbleSoak`, `preWash`, `intensive`):** Bubble Soak,
+> Pre-wash and Intensive are created only when the appliance reports them. Like
+> start/pause/stop they are accepted only while Smart Control is enabled, and the
+> appliance accepts turning one on only when the selected program supports it –
+> otherwise the write is rejected and logged.
 
 For settings with a fixed set of allowed values, the adapter fills the state's
 `states` list from the appliance's own "supported values" resource, so clients
@@ -281,6 +287,9 @@ tab. Each configured appliance appears as a compact card with:
   rinse cycles): the icon opens a small dialog with the values the appliance
   reported as allowed; the chosen value is sent to the device. Power on/off only
   appears when the model supports it,
+- a **Special functions** action (only when the appliance reports them): a dialog
+  with one toggle each for Bubble Soak, Pre-wash and Intensive; like
+  start/pause/stop they need Smart Control on,
 - a **Rename** action, and a **More** button with a compact list of all device
   information.
 
@@ -301,7 +310,9 @@ the Device Manager card:
 - the current **values** (state, power, remaining time, progress, water
   temperature, spin level),
 - buttons to **start/pause/stop** and to toggle **Smart Control**, an **icon per
-  writable setting** with a small select dialog, plus a **Rename** action,
+  writable setting** with a small select dialog, a **Special functions** icon
+  (when the appliance reports them) with a dialog for Bubble Soak, Pre-wash and
+  Intensive, plus a **Rename** action,
 - an **Info** button with all device information.
 
 In the card settings, choose the **Instance**; the **Appliance** may be left

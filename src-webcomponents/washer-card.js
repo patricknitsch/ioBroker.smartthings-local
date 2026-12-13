@@ -32,6 +32,9 @@ const STATES = [
 	'config.washer.spinLevel',
 	'config.washer.rinseCycles',
 	'control.course.program',
+	'control.course.bubbleSoak',
+	'control.course.preWash',
+	'control.course.intensive',
 	'diagnostics.remoteControl.value',
 ];
 
@@ -49,6 +52,9 @@ const SAMPLE = {
 	'config.washer.spinLevel': '1200',
 	'config.washer.rinseCycles': '2',
 	'control.course.program': '1C',
+	'control.course.bubbleSoak': false,
+	'control.course.preWash': false,
+	'control.course.intensive': false,
 	'diagnostics.remoteControl.value': true,
 };
 
@@ -65,6 +71,10 @@ const T = {
 	pause: { en: 'Pause', de: 'Pause' },
 	stop: { en: 'Stop', de: 'Stoppen' },
 	program: { en: 'Program', de: 'Programm' },
+	specialFunctions: { en: 'Special functions', de: 'Sonderfunktionen' },
+	bubbleSoak: { en: 'Bubble Soak', de: 'Blasen-Einweichen' },
+	preWash: { en: 'Pre-wash', de: 'Vorwäsche' },
+	intensive: { en: 'Intensive', de: 'Intensiv' },
 	smartControl: { en: 'Smart Control', de: 'Intelligente Steuerung' },
 	smartControlOn: { en: 'Smart Control is on', de: 'Intelligente Steuerung ist an' },
 	smartControlOff: { en: 'Smart Control is off', de: 'Intelligente Steuerung ist aus' },
@@ -120,6 +130,19 @@ const COMMANDS = [
 	{ action: 'start', value: 'Run', icon: 'play', label: T.start, sc: true },
 	{ action: 'pause', value: 'Pause', icon: 'pause', label: T.pause, sc: true },
 	{ action: 'stop', value: 'Ready', icon: 'stop', label: T.stop, sc: true },
+];
+
+/**
+ * Special functions, grouped behind one icon so the card is not flooded with
+ * toggles. Each is a boolean state under `control.course`; it is offered only
+ * when the appliance reports it, and needs Smart Control on to write.
+ *
+ * @type {{action: string, state: string, label: {en: string, de: string}}[]}
+ */
+const SPECIAL = [
+	{ action: 'bubbleSoak', state: 'control.course.bubbleSoak', label: T.bubbleSoak },
+	{ action: 'preWash', state: 'control.course.preWash', label: T.preWash },
+	{ action: 'intensive', state: 'control.course.intensive', label: T.intensive },
 ];
 
 /**
@@ -234,6 +257,12 @@ select, input {
 .buttons button.primary { background: var(--iob-primary); color: var(--iob-primary-contrast); }
 `;
 
+/** Extra styles for the checkbox dialog (special functions) */
+const CHECK_STYLE = `
+.check { flex-direction: row; align-items: center; gap: 8px; padding: 5px 2px; font-size: 1em; color: var(--iob-text); cursor: pointer; }
+.check input { width: auto; min-width: 0; }
+`;
+
 /**
  * @param {unknown} value text
  * @returns {string} HTML-escaped text
@@ -330,6 +359,17 @@ class WasherCard extends IobWebComponent {
 	#powerWritable() {
 		const obj = this.objects[`${this.#base}.sensors.power.power`];
 		return !obj || obj.common?.write !== false;
+	}
+
+	/** @returns {typeof SPECIAL} the special functions this appliance reports */
+	#specialPresent() {
+		if (this.editMode) {
+			return SPECIAL;
+		}
+		return SPECIAL.filter(s => {
+			const value = this.#val(s.state);
+			return value !== null && value !== undefined;
+		});
 	}
 
 	/** Without a chosen appliance, take the first one of the instance */
@@ -485,6 +525,20 @@ class WasherCard extends IobWebComponent {
 				const title = offline ? `${label} – ${this.text(T.readOnly)}` : label;
 				return `<button class="action${this.#busy === s.action ? ' busy' : ''}" data-action="${s.action}" title="${esc(title)}" ${writable || this.editMode ? '' : 'disabled'}>${svg(s.icon, 'info')}</button>`;
 			}),
+			...(this.#specialPresent().length
+				? (() => {
+						const needsSc = scOff && !this.editMode;
+						const label = this.text(T.specialFunctions);
+						const title = needsSc
+							? `${label} – ${this.text(T.smartControlOff)}`
+							: offline
+								? `${label} – ${this.text(T.readOnly)}`
+								: label;
+						return [
+							`<button class="action${this.#busy === 'specialFunctions' ? ' busy' : ''}" data-action="specialFunctions" title="${esc(title)}" ${(writable && !needsSc) || this.editMode ? '' : 'disabled'}>${svg('bubble', 'info')}</button>`,
+						];
+					})()
+				: []),
 			`<button class="action" data-action="rename" title="${esc(this.text(T.rename))}" ${this.editMode ? 'disabled' : ''}>${svg('edit', 'info')}</button>`,
 		];
 		return `<div class="actions">${buttons.join('')}</div>`;
@@ -519,6 +573,10 @@ class WasherCard extends IobWebComponent {
 		}
 		if (action === 'power' && this.#writable()) {
 			this.#togglePower().catch(err => console.warn(`<${TAG}>: ${err}`));
+			return;
+		}
+		if (action === 'specialFunctions' && this.#writable()) {
+			this.#editSpecialFunctions().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
 		}
 		if (action && this.#writable()) {
@@ -587,6 +645,72 @@ class WasherCard extends IobWebComponent {
 		const next = this.#val('diagnostics.remoteControl.value') !== true;
 		this.#markBusy('smartControl');
 		await this.setState(`${base}.diagnostics.remoteControl.value`, next);
+	}
+
+	/**
+	 * One dialog with a checkbox per special function the appliance reports
+	 * (bubble soak, pre-wash, intensive). Changed toggles are written with ack
+	 * false, so the adapter posts them to the appliance (which needs Smart
+	 * Control on and only accepts an "on" the selected program supports).
+	 */
+	async #editSpecialFunctions() {
+		const base = this.#base;
+		const present = this.#specialPresent();
+		if (!base || !present.length) {
+			return;
+		}
+		const current = present.map(s => ({ fn: s, on: this.#val(s.state) === true }));
+		const chosen = await this.#checkboxDialog(
+			T.specialFunctions,
+			current.map(c => ({ label: this.text(c.fn.label), value: c.fn.action, checked: c.on })),
+		);
+		if (chosen === null) {
+			return;
+		}
+		let wrote = false;
+		for (const c of current) {
+			const next = chosen.includes(c.fn.action);
+			if (next !== c.on) {
+				wrote = true;
+				await this.setState(`${base}.${c.fn.state}`, next);
+			}
+		}
+		if (wrote) {
+			this.#markBusy('specialFunctions');
+		}
+	}
+
+	/**
+	 * A small dialog with a list of checkboxes, rendered by the card so it looks
+	 * the same in every host.
+	 *
+	 * @param {{en: string, de: string}} label dialog bar label
+	 * @param {{label: string, value: string, checked: boolean}[]} items the checkboxes
+	 * @returns {Promise<string[] | null>} the values that are checked, null if cancelled
+	 */
+	async #checkboxDialog(label, items) {
+		const element = this.#themed();
+		const root = element.attachShadow({ mode: 'open' });
+		const rows = items
+			.map(
+				i =>
+					`<label class="check"><input type="checkbox" name="${esc(i.value)}" ${i.checked ? 'checked' : ''}><span>${esc(i.label)}</span></label>`,
+			)
+			.join('');
+		root.innerHTML = `<style>${DIALOG_STYLE}${CHECK_STYLE}</style><form><div class="bar">${esc(this.text(label))}</div>${rows}<div class="buttons"><button type="button" data-close="1">${esc(this.text(T.cancel))}</button><button type="submit" class="primary">${esc(this.text(T.apply))}</button></div></form>`;
+		const form = /** @type {HTMLFormElement} */ (root.querySelector('form'));
+		const close = (/** @type {unknown} */ detail) =>
+			element.dispatchEvent(new CustomEvent('iob-dialog-close', { detail, bubbles: true, composed: true }));
+		form.addEventListener('submit', e => {
+			e.preventDefault();
+			const checked = [...form.querySelectorAll('input[type=checkbox]')]
+				.filter(i => /** @type {HTMLInputElement} */ (i).checked)
+				.map(i => /** @type {HTMLInputElement} */ (i).name);
+			close(checked);
+		});
+		root.querySelector('[data-close]')?.addEventListener('click', () => close(null));
+		const result = await this.openDialog({ title: label, element, width: 360 });
+		return Array.isArray(result) ? result : null;
 	}
 
 	/**
