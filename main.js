@@ -15,6 +15,9 @@ const cert = require('./lib/cert');
 const deviceTypes = require('./lib/deviceTypes');
 const { normalizeDevices, assignIds } = require('./lib/devices');
 const { getAdapterHelp } = require('./lib/help');
+const { collectDumpPaths, PREFIX, optionValue, parseEditCourseList, remoteControlOn } = require('./lib/resourceDump');
+const { SmartthingsDeviceManagement } = require('./lib/deviceManagement');
+const { getWasherOptions } = require('./lib/webComponents');
 
 const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
 
@@ -54,6 +57,9 @@ class SmartthingsLocal extends utils.Adapter {
 		/** @type {Set<string>} ids of currently connected devices */
 		this.connectedDevices = new Set();
 
+		/** @type {SmartthingsDeviceManagement} */
+		this.deviceManagement = new SmartthingsDeviceManagement(this);
+
 		this.on('ready', this.onReady.bind(this));
 		this.on('stateChange', this.onStateChange.bind(this));
 		this.on('message', this.onMessage.bind(this));
@@ -76,7 +82,20 @@ class SmartthingsLocal extends utils.Adapter {
 					obj.callback,
 				);
 			}
+			return;
 		}
+		if (obj?.command === 'getWashers') {
+			// settings of the web component (selectSendTo)
+			getWasherOptions(this)
+				.catch(error => {
+					this.log.warn(`Listing appliances failed: ${this.errMsg(error)}`);
+					return [];
+				})
+				.then(options => obj.callback && this.sendTo(obj.from, obj.command, options, obj.callback));
+			return;
+		}
+		// Device Manager messages (dm:*)
+		this.deviceManagement.handleAdapterMessage(obj);
 	}
 
 	/**
@@ -226,8 +245,116 @@ class SmartthingsLocal extends utils.Adapter {
 			this.log.info(`[${dev.id}] connected to ${dInfo.n || conn.deviceType.name} (type ${conn.deviceType.id})`);
 		}
 
+		if (this.config.resourceDump) {
+			await this.dumpResources(conn);
+		}
+
 		await this.setDeviceConnection(dev.id, true);
 		await this.setupResources(conn);
+	}
+
+	/**
+	 * Debug mode: GET every candidate OCF resource of a device and log the raw
+	 * representation, so an unsupported device can be reported. Opt-in via the
+	 * "resourceDump" setting; runs once per connect.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 */
+	async dumpResources(conn) {
+		if (!conn.client) {
+			return;
+		}
+		let resLinks;
+		try {
+			const res = await conn.client.get('oic/res');
+			resLinks = Array.isArray(res.data) ? res.data : undefined;
+		} catch {
+			resLinks = undefined;
+		}
+		const paths = collectDumpPaths(resLinks, conn.deviceType);
+		this.log.info(`[${conn.dev.id}] resource dump start (${paths.length} paths) -- please copy the lines below`);
+		for (const path of paths) {
+			try {
+				const r = await conn.client.get(path);
+				if (r.code === RESPONSE_2_05 && r.data !== undefined) {
+					this.log.info(`[${conn.dev.id}] DUMP /${path} => ${JSON.stringify(r.data)}`);
+				} else {
+					this.log.info(`[${conn.dev.id}] DUMP /${path} => ${codeToString(r.code)} (no data)`);
+				}
+			} catch (error) {
+				this.log.info(`[${conn.dev.id}] DUMP /${path} => not available (${this.errMsg(error)})`);
+			}
+		}
+		this.log.info(`[${conn.dev.id}] resource dump end`);
+		await this.controlProbe(conn);
+	}
+
+	/**
+	 * Debug probe for local control. Reports the machine state, Smart Control
+	 * (remote control) status and the live course list, then writes the
+	 * *current* machine state back to /operational/state/vs/0 unchanged. That
+	 * write requests no state transition, so it is safe whether the appliance
+	 * is idle or running, and its response code tells us whether this
+	 * transport accepts control writes (start/pause/stop) at all. Runs only in
+	 * the opt-in resource-dump mode, right after the dump.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 */
+	async controlProbe(conn) {
+		const client = conn.client;
+		if (!client) {
+			return;
+		}
+		this.log.info(`[${conn.dev.id}] control probe start`);
+		/**
+		 * Read one resource, returning its representation or null.
+		 *
+		 * @param {string} path - OCF path to read.
+		 * @returns {Promise<Record<string, unknown> | null>} The representation, or null.
+		 */
+		const read = async path => {
+			try {
+				const r = await client.get(path);
+				return r.code === RESPONSE_2_05 && r.data && typeof r.data === 'object'
+					? /** @type {Record<string, unknown>} */ (r.data)
+					: null;
+			} catch {
+				return null;
+			}
+		};
+
+		const rc = remoteControlOn(await read('remotectrl/0'), await read('remotectrl/vs/0'));
+		this.log.info(
+			`[${conn.dev.id}] PROBE smart-control (remote control) = ${rc === null ? 'not reported' : rc ? 'ON' : 'OFF'}`,
+		);
+
+		const course = await read('course/vs/0');
+		const current = course ? optionValue(course[`${PREFIX}options`], 'Course') : null;
+		const codes = parseEditCourseList((await read('wm/editcourse/vs/0'))?.[`${PREFIX}editCourseList`]);
+		this.log.info(
+			`[${conn.dev.id}] PROBE current course = ${current || 'unknown'}, selectable courses = ${codes.length ? codes.join(', ') : 'none reported'}`,
+		);
+
+		const op = await read('operational/state/vs/0');
+		const state = op ? op[`${PREFIX}state`] : undefined;
+		if (typeof state !== 'string') {
+			this.log.info(`[${conn.dev.id}] PROBE operational state not readable -- skipping safe write-back`);
+			this.log.info(`[${conn.dev.id}] control probe end`);
+			return;
+		}
+		this.log.info(
+			`[${conn.dev.id}] PROBE machine state = ${state}; writing it back unchanged (no-op) to test control writes`,
+		);
+		try {
+			const w = await client.post('operational/state/vs/0', { [`${PREFIX}state`]: state });
+			const ok = w.code === RESPONSE_2_04 || w.code === RESPONSE_2_05;
+			this.log.info(
+				`[${conn.dev.id}] PROBE write /operational/state/vs/0 => ${codeToString(w.code)} -- ${ok ? 'ACCEPTED: local start/pause/stop should work' : 'rejected'}`,
+			);
+		} catch (error) {
+			this.log.info(`[${conn.dev.id}] PROBE write /operational/state/vs/0 => failed (${this.errMsg(error)})`);
+		}
+		this.log.info(`[${conn.dev.id}] control probe end`);
 	}
 
 	/**
@@ -253,7 +380,8 @@ class SmartthingsLocal extends utils.Adapter {
 				continue;
 			}
 			conn.resourceByPath.set(res.path, res);
-			await this.ensureChannel(`${conn.dev.id}.${res.channel}`, res.channel);
+			await this.ensureFolder(`${conn.dev.id}.${res.group}`, deviceTypes.GROUPS[res.group] || res.group);
+			await this.ensureChannel(`${conn.dev.id}.${res.group}.${res.channel}`, res.channel);
 			await this.applyResource(conn, res, /** @type {Record<string, any>} */ (r.data), true);
 			try {
 				await conn.client.observe(res.path);
@@ -295,7 +423,7 @@ class SmartthingsLocal extends utils.Adapter {
 			}
 			const meta = res.props ? res.props[key] : undefined;
 			const leaf = meta ? meta.id : this.sanitizeLeaf(key);
-			const stateId = `${conn.dev.id}.${res.channel}.${leaf}`;
+			const stateId = `${conn.dev.id}.${res.group}.${res.channel}.${leaf}`;
 			const isObject = value !== null && typeof value === 'object';
 
 			if (createObjects) {
@@ -318,16 +446,27 @@ class SmartthingsLocal extends utils.Adapter {
 				if (meta && meta.unit) {
 					common.unit = meta.unit;
 				}
-				if (meta && meta.write && meta.supported && Array.isArray(data[meta.supported])) {
+				const allowed =
+					meta && meta.supported && Array.isArray(data[meta.supported])
+						? data[meta.supported]
+						: meta && meta.states
+							? meta.states
+							: undefined;
+				if (meta && meta.write && allowed) {
 					/** @type {Record<string, string>} */
 					const states = {};
-					for (const v of data[meta.supported]) {
+					for (const v of allowed) {
 						states[String(v)] = String(v);
 					}
 					common.states = states;
 				}
 				await this.setObjectNotExistsAsync(stateId, { type: 'state', common, native: {} });
 				if (meta && meta.write) {
+					// Reconcile an object created read-only by an older version, so the
+					// state is actually writable (and offers the allowed values).
+					await this.extendObjectAsync(stateId, {
+						common: { write: true, ...(common.states ? { states: common.states } : {}) },
+					});
 					this.writeMap.set(`${this.namespace}.${stateId}`, { deviceId: conn.dev.id, path: res.path, key });
 				}
 			}
@@ -383,6 +522,35 @@ class SmartthingsLocal extends utils.Adapter {
 			},
 			native: {},
 		});
+		await this.cleanupLegacyChannels(dev);
+	}
+
+	/**
+	 * Remove the flat resource channels of older versions. Resources used to live
+	 * directly under the device (e.g. `<device>.washer`); they now sit under a
+	 * group folder (`<device>.config.washer`). Any direct child of the device
+	 * that is neither the info channel nor a known group folder is such a leftover
+	 * and is removed, so the object tree does not keep orphaned states.
+	 *
+	 * @param {Device} dev - The device.
+	 */
+	async cleanupLegacyChannels(dev) {
+		const base = `${this.namespace}.${dev.id}`;
+		let objs;
+		try {
+			objs = await this.getForeignObjectsAsync(`${base}.*`, null);
+		} catch (error) {
+			this.log.debug(`[${dev.id}] could not list objects for cleanup: ${this.errMsg(error)}`);
+			return;
+		}
+		for (const segment of deviceTypes.legacyChannelSegments(base, Object.keys(objs || {}))) {
+			try {
+				await this.delObjectAsync(`${base}.${segment}`, { recursive: true });
+				this.log.info(`[${dev.id}] removed legacy channel "${segment}" (states moved under group folders)`);
+			} catch (error) {
+				this.log.debug(`[${dev.id}] could not remove legacy channel "${segment}": ${this.errMsg(error)}`);
+			}
+		}
 	}
 
 	/**
@@ -394,6 +562,20 @@ class SmartthingsLocal extends utils.Adapter {
 	async ensureChannel(id, name) {
 		await this.setObjectNotExistsAsync(id, {
 			type: 'channel',
+			common: { name },
+			native: {},
+		});
+	}
+
+	/**
+	 * Ensure a folder object exists (used for the groups above the channels).
+	 *
+	 * @param {string} id - Folder id.
+	 * @param {ioBroker.StringOrTranslated} name - Folder name.
+	 */
+	async ensureFolder(id, name) {
+		await this.setObjectNotExistsAsync(id, {
+			type: 'folder',
 			common: { name },
 			native: {},
 		});

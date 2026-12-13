@@ -1,144 +1,142 @@
 {
-  "common": {
-    "name": "smartthings-local",
-    "version": "0.2.0",
-    "news": {
-      "0.2.0": {
-        "en": "The adapter now answers a `help` message describing its states, so agents (MCP) can read and control it\nA single instance can now manage several appliances: add each device (IP address or hostname) as a row in the new Devices table",
-        "de": "Der Adapter beantwortet jetzt eine Hilfemeldung mit Status, sodass Agenten (MCP) ihn lesen und steuern können\nEine Instanz kann nun mehrere Geräte verwalten: Fügen Sie jedes Gerät (IP oder Hostname) als Zeile hinzu",
-        "ru": "Теперь адаптер отвечает на сообщение «help» с описанием его состояния, поэтому агенты (MCP) могут читать его и управлять им\nТеперь один экземпляр может управлять несколькими устройствами: добавить каждое устройство (IP-адрес или имя хоста) в виде строки в новой таблице «Устройства»",
-        "pt": "O adaptador agora responde a mensagem de ajuda descrevendo seus estados para que o MCP o leia e controle\nAgora, uma única instância gerencia vários dispositivos: adicione cada linha na nova tabela Devices",
-        "nl": "De adapter beantwoordt nu een „help” -bericht waarin de status wordt beschreven, zodat agenten (MCP) de adapter kunnen lezen en bedienen\nEén exemplaar kan nu meerdere apparaten beheren: voeg elk apparaat (IP-adres of hostnaam) toe als een rij in de tabel met nieuwe apparaten",
-        "fr": "L'adaptateur répond à un message d'aide décrivant son état afin que les agents (MCP) puissent le lire et le contrôler\nUne seule instance peut gérer plusieurs appareils : ajoutez chaque appareil (adresse IP ou nom d'hôte) dans le nouveau tableau",
-        "it": "L'adattatore ora risponde a un «help», così gli agenti (MCP) possono leggerlo e controllarlo\nUn'istanza può ora gestire più appliance: aggiunga ogni dispositivo (IP o nome host) nella nuova tabella",
-        "es": "El adaptador responde ahora a un mensaje de «ayuda» con sus estados para que los agentes (MCP) lo lean y controlen\nUna sola instancia puede gestionar varios dispositivos: añada cada dispositivo (dirección IP o nombre de host) en la nueva tabla",
-        "pl": "Adapter odpowiada teraz na komunikat „help” opisujący jego stany, dzięki czemu agenci (MCP) mogą go odczytać i kontrolować\nPojedyncze wystąpienie może teraz zarządzać kilkoma urządzeniami: dodać każde urządzenie (adres IP lub nazwę hosta) jako wiersz w nowej tabeli Urządzenia",
-        "uk": "Тепер адаптер відповідає на повідомлення `help`, що описує його стан, тому агенти (MCP) можуть читати та керувати ним\nОдин екземпляр тепер може керувати декількома пристроями: додавати кожен пристрій (IP-адресу або ім'я хоста) як рядок у новій таблиці Пристрої",
-        "zh-cn": "适配器现在会回复描述其状态的 “帮助” 消息，因此代理 (MCP) 可以读取和控制它\n现在，单个实例可以管理多个设备：将每台设备（IP 地址或主机名）作为一行添加到新设备表中"
-      },
-      "0.1.0": {
-        "en": "Initial version: local reading, live updates and writing for Samsung washers via OCF (no cloud)",
-        "de": "Erste Version: Lokales Lesen, Updates und Schreiben für Samsung Washer via OCF (ohne Cloud)",
-        "ru": "Первоначальная версия: локальное чтение, обновление в реальном времени и запись для стиральных машин Samsung через OCF (без облака)",
-        "pt": "Versão inicial: leitura local e escrita para lavadoras Samsung via OCF (sem nuvem)",
-        "nl": "Eerste versie: lokaal lezen, live updates en schrijven voor Samsung-wasmachines via OCF (geen cloud)",
-        "fr": "Version initiale : lecture locale, mises à jour en direct et écriture pour les laveuses Samsung via OCF (pas de cloud)",
-        "it": "Versione iniziale: lettura locale, live e scrittura per lavatrici Samsung via OCF (no cloud)",
-        "es": "Versión inicial: lectura local, actualizaciones en vivo y escritura para lavadoras Samsung vía OCF (sin nube)",
-        "pl": "Wersja początkowa: lokalne czytanie, aktualizacje na żywo i pisanie dla pralek Samsung za pośrednictwem OCF (bez chmury)",
-        "uk": "Початкова версія: локальне читання, оновлення в реальному часі та запис для пральних машин Samsung через OCF (без хмари)",
-        "zh-cn": "初始版本：通过 OCF（无云）对三星洗衣机进行本地读取、实时更新和写入"
-      },
-      "0.0.1": {
-        "en": "initial release",
-        "de": "Erstveröffentlichung",
-        "ru": "Начальная версия",
-        "pt": "lançamento inicial",
-        "nl": "Eerste uitgave",
-        "fr": "Première version",
-        "it": "Versione iniziale",
-        "es": "Versión inicial",
-        "pl": "Pierwsze wydanie",
-        "uk": "Початкова версія",
-        "zh-cn": "首次出版"
-      }
-    },
-    "titleLang": {
-      "en": "SmartThings Local",
-      "de": "SmartThings Local",
-      "ru": "SmartThings Local",
-      "pt": "SmartThings Local",
-      "nl": "SmartThings Local",
-      "fr": "SmartThings Local",
-      "it": "SmartThings Local",
-      "es": "SmartThings Local",
-      "pl": "SmartThings Local",
-      "uk": "SmartThings Local",
-      "zh-cn": "SmartThings Local"
-    },
-    "desc": {
-      "en": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-      "de": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-      "ru": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-      "pt": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-      "nl": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-      "fr": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-      "it": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-      "es": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-      "pl": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-      "uk": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-      "zh-cn": "Local control of Samsung SmartThings home appliances via OCF (no cloud)"
-    },
-    "authors": [
-      "patricknitsch <patricknitsch@web.de>"
-    ],
-    "keywords": [
-      "samsung",
-      "smartthings",
-      "ocf",
-      "local",
-      "appliance"
-    ],
-    "licenseInformation": {
-      "type": "free",
-      "license": "MIT"
-    },
-    "platform": "Javascript/Node.js",
-    "icon": "smartthings-local.png",
-    "enabled": true,
-    "extIcon": "https://raw.githubusercontent.com/patricknitsch/ioBroker.smartthings-local/main/admin/smartthings-local.png",
-    "readme": "https://github.com/patricknitsch/ioBroker.smartthings-local/blob/main/README.md",
-    "loglevel": "info",
-    "tier": 3,
-    "mode": "daemon",
-    "type": "household",
-    "compact": true,
-    "connectionType": "local",
-    "dataSource": "push",
-    "adminUI": {
-      "config": "json"
-    },
-    "supportedMessages": {
-      "help": true
-    },
-    "dependencies": [
-      {
-        "js-controller": ">=6.0.11"
-      }
-    ],
-    "globalDependencies": [
-      {
-        "admin": ">=7.6.20"
-      }
-    ]
-  },
-  "native": {
-    "devices": [],
-    "uuid": "ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9",
-    "reconnectInterval": 15
-  },
-  "objects": [],
-  "instanceObjects": [
-    {
-      "_id": "info",
-      "type": "channel",
-      "common": {
-        "name": "Information"
-      },
-      "native": {}
-    },
-    {
-      "_id": "info.connection",
-      "type": "state",
-      "common": {
-        "role": "indicator.connected",
-        "name": "Device or service connected",
-        "type": "boolean",
-        "read": true,
-        "write": false,
-        "def": false
-      },
-      "native": {}
-    }
-  ]
+	"common": {
+		"name": "smartthings-local",
+		"version": "0.2.0",
+		"news": {
+			"0.2.0": {
+				"en": "The adapter now answers a `help` message describing its states, so agents (MCP) can read and control it\nA single instance can now manage several appliances: add each device (IP address or hostname) as a row in the new Devices table",
+				"de": "Der Adapter beantwortet jetzt eine Hilfemeldung mit Status, sodass Agenten (MCP) ihn lesen und steuern können\nEine Instanz kann nun mehrere Geräte verwalten: Fügen Sie jedes Gerät (IP oder Hostname) als Zeile hinzu",
+				"ru": "Теперь адаптер отвечает на сообщение «help» с описанием его состояния, поэтому агенты (MCP) могут читать его и управлять им\nТеперь один экземпляр может управлять несколькими устройствами: добавить каждое устройство (IP-адрес или имя хоста) в виде строки в новой таблице «Устройства»",
+				"pt": "O adaptador agora responde a mensagem de ajuda descrevendo seus estados para que o MCP o leia e controle\nAgora, uma única instância gerencia vários dispositivos: adicione cada linha na nova tabela Devices",
+				"nl": "De adapter beantwoordt nu een „help” -bericht waarin de status wordt beschreven, zodat agenten (MCP) de adapter kunnen lezen en bedienen\nEén exemplaar kan nu meerdere apparaten beheren: voeg elk apparaat (IP-adres of hostnaam) toe als een rij in de tabel met nieuwe apparaten",
+				"fr": "L'adaptateur répond à un message d'aide décrivant son état afin que les agents (MCP) puissent le lire et le contrôler\nUne seule instance peut gérer plusieurs appareils : ajoutez chaque appareil (adresse IP ou nom d'hôte) dans le nouveau tableau",
+				"it": "L'adattatore ora risponde a un «help», così gli agenti (MCP) possono leggerlo e controllarlo\nUn'istanza può ora gestire più appliance: aggiunga ogni dispositivo (IP o nome host) nella nuova tabella",
+				"es": "El adaptador responde ahora a un mensaje de «ayuda» con sus estados para que los agentes (MCP) lo lean y controlen\nUna sola instancia puede gestionar varios dispositivos: añada cada dispositivo (dirección IP o nombre de host) en la nueva tabla",
+				"pl": "Adapter odpowiada teraz na komunikat „help” opisujący jego stany, dzięki czemu agenci (MCP) mogą go odczytać i kontrolować\nPojedyncze wystąpienie może teraz zarządzać kilkoma urządzeniami: dodać każde urządzenie (adres IP lub nazwę hosta) jako wiersz w nowej tabeli Urządzenia",
+				"uk": "Тепер адаптер відповідає на повідомлення `help`, що описує його стан, тому агенти (MCP) можуть читати та керувати ним\nОдин екземпляр тепер може керувати декількома пристроями: додавати кожен пристрій (IP-адресу або ім'я хоста) як рядок у новій таблиці Пристрої",
+				"zh-cn": "适配器现在会回复描述其状态的 “帮助” 消息，因此代理 (MCP) 可以读取和控制它\n现在，单个实例可以管理多个设备：将每台设备（IP 地址或主机名）作为一行添加到新设备表中"
+			},
+			"0.1.0": {
+				"en": "Initial version: local reading, live updates and writing for Samsung washers via OCF (no cloud)",
+				"de": "Erste Version: Lokales Lesen, Updates und Schreiben für Samsung Washer via OCF (ohne Cloud)",
+				"ru": "Первоначальная версия: локальное чтение, обновление в реальном времени и запись для стиральных машин Samsung через OCF (без облака)",
+				"pt": "Versão inicial: leitura local e escrita para lavadoras Samsung via OCF (sem nuvem)",
+				"nl": "Eerste versie: lokaal lezen, live updates en schrijven voor Samsung-wasmachines via OCF (geen cloud)",
+				"fr": "Version initiale : lecture locale, mises à jour en direct et écriture pour les laveuses Samsung via OCF (pas de cloud)",
+				"it": "Versione iniziale: lettura locale, live e scrittura per lavatrici Samsung via OCF (no cloud)",
+				"es": "Versión inicial: lectura local, actualizaciones en vivo y escritura para lavadoras Samsung vía OCF (sin nube)",
+				"pl": "Wersja początkowa: lokalne czytanie, aktualizacje na żywo i pisanie dla pralek Samsung za pośrednictwem OCF (bez chmury)",
+				"uk": "Початкова версія: локальне читання, оновлення в реальному часі та запис для пральних машин Samsung через OCF (без хмари)",
+				"zh-cn": "初始版本：通过 OCF（无云）对三星洗衣机进行本地读取、实时更新和写入"
+			},
+			"0.0.1": {
+				"en": "initial release",
+				"de": "Erstveröffentlichung",
+				"ru": "Начальная версия",
+				"pt": "lançamento inicial",
+				"nl": "Eerste uitgave",
+				"fr": "Première version",
+				"it": "Versione iniziale",
+				"es": "Versión inicial",
+				"pl": "Pierwsze wydanie",
+				"uk": "Початкова версія",
+				"zh-cn": "首次出版"
+			}
+		},
+		"titleLang": {
+			"en": "SmartThings Local",
+			"de": "SmartThings Local",
+			"ru": "SmartThings Local",
+			"pt": "SmartThings Local",
+			"nl": "SmartThings Local",
+			"fr": "SmartThings Local",
+			"it": "SmartThings Local",
+			"es": "SmartThings Local",
+			"pl": "SmartThings Local",
+			"uk": "SmartThings Local",
+			"zh-cn": "SmartThings Local"
+		},
+		"desc": {
+			"en": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"de": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"ru": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"pt": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"nl": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"fr": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"it": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"es": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"pl": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"uk": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+			"zh-cn": "Local control of Samsung SmartThings home appliances via OCF (no cloud)"
+		},
+		"authors": ["patricknitsch <patricknitsch@web.de>"],
+		"keywords": ["samsung", "smartthings", "ocf", "local", "appliance"],
+		"licenseInformation": {
+			"type": "free",
+			"license": "MIT"
+		},
+		"platform": "Javascript/Node.js",
+		"icon": "smartthings-local.png",
+		"enabled": true,
+		"extIcon": "https://raw.githubusercontent.com/patricknitsch/ioBroker.smartthings-local/main/admin/smartthings-local.png",
+		"readme": "https://github.com/patricknitsch/ioBroker.smartthings-local/blob/main/README.md",
+		"loglevel": "info",
+		"tier": 3,
+		"mode": "daemon",
+		"type": "household",
+		"compact": true,
+		"connectionType": "local",
+		"dataSource": "push",
+		"adminUI": {
+			"config": "json"
+		},
+		"webComponents": [
+			"webcomponents/washer-card.json"
+		],
+		"messagebox": true,
+		"supportedMessages": {
+			"help": true,
+			"deviceManager": true
+		},
+		"dependencies": [
+			{
+				"js-controller": ">=6.0.11"
+			}
+		],
+		"globalDependencies": [
+			{
+				"admin": ">=7.6.20"
+			}
+		]
+	},
+	"native": {
+		"devices": [],
+		"uuid": "ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9",
+		"reconnectInterval": 15,
+		"resourceDump": false
+	},
+	"objects": [],
+	"instanceObjects": [
+		{
+			"_id": "info",
+			"type": "channel",
+			"common": {
+				"name": "Information"
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.connection",
+			"type": "state",
+			"common": {
+				"role": "indicator.connected",
+				"name": "Device or service connected",
+				"type": "boolean",
+				"read": true,
+				"write": false,
+				"def": false
+			},
+			"native": {}
+		}
+	]
 }

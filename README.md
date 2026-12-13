@@ -78,6 +78,21 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+
+- (patricknitsch) Resource dump: added a control probe that reports the machine state, Smart Control status and the selectable programs, and safely tests whether local start/pause/stop writes are accepted
+- (patricknitsch) Device Manager / dashboard card: power is now a single on/off toggle, and the card shows red when the appliance is offline
+- (patricknitsch) Writing a setting no longer logs a "read-only state" warning after updating from an older version
+- (patricknitsch) Washer: switch the appliance on or off from the `power` state (and via the Device Manager / dashboard card)
+- (patricknitsch) Washer: new energy sensor with the current power draw (W) and the cumulative energy (Wh)
+- (patricknitsch) The resource dump now also follows the resources listed in `/oic/res`, so local command interfaces are captured too
+- (patricknitsch) New web component "Washer" card for the admin dashboard: shows status, values and the writable settings of an appliance
+- (patricknitsch) States are now organised in group folders (Sensors, Configuration, Control, Diagnostics) below each device for a clearer object tree
+- (patricknitsch) On start, the flat states from before the group folders are removed, so no orphaned objects remain after the update
+- (patricknitsch) Device Manager: each appliance appears as a card in the admin with its connection status, live values and a dialog per writable setting
+- (patricknitsch) New debug option "Log all device resources": writes the raw OCF resources of each device to the log once after connecting, to help report unsupported devices
+
 ### 0.2.0 (2026-12-12)
 
 - (patricknitsch) The adapter now answers a `help` message describing its states, so agents (MCP) can read and control it

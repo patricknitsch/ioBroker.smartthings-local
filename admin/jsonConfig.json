@@ -86,6 +86,17 @@
 			"md": 6,
 			"lg": 6,
 			"xl": 6
+		},
+		"resourceDump": {
+			"type": "checkbox",
+			"label": "Log all device resources (debug)",
+			"help": "When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 6,
+			"xl": 6
 		}
 	}
 }

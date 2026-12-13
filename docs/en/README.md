@@ -14,6 +14,8 @@
 10. [The client certificate](#10-the-client-certificate)
 11. [Troubleshooting](#11-troubleshooting)
 12. [MCP and agent help](#12-mcp-and-agent-help)
+13. [Device Manager](#13-device-manager)
+14. [Dashboard card (web component)](#14-dashboard-card-web-component)
 
 ---
 
@@ -68,19 +70,20 @@ change after a reboot.
 Open the adapter instance settings. Under **Devices** you manage a list of
 appliances; use the **+** button to add a row for each device:
 
-| Column                     | Description                                                     |
-| -------------------------- | -------------------------------------------------------------- |
-| **Active**                 | Whether this device should be connected. Default on.           |
+| Column                     | Description                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Active**                 | Whether this device should be connected. Default on.                                                       |
 | **Name**                   | Friendly name. It also becomes the object id for this device (see below). If left empty, the host is used. |
-| **IP address or hostname** | Address of the appliance on your local network.                |
-| **Port**                   | OCF TLS port of the device. Default `49154`.                   |
+| **IP address or hostname** | Address of the appliance on your local network.                                                            |
+| **Port**                   | OCF TLS port of the device. Default `49154`.                                                               |
 
 The following settings apply to all devices:
 
-| Setting                        | Description                                                                                                                              |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Reconnect interval (s)**     | Seconds to wait before reconnecting after a connection loss.                                                                             |
-| **OCF client UUID** (advanced) | Identity that is sent to the devices in the client certificate. Leave this at the default unless you have a specific reason to change it. |
+| Setting                              | Description                                                                                                                                                                                           |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Reconnect interval (s)**           | Seconds to wait before reconnecting after a connection loss.                                                                                                                                          |
+| **OCF client UUID** (advanced)       | Identity that is sent to the devices in the client certificate. Leave this at the default unless you have a specific reason to change it.                                                             |
+| **Log all device resources (debug)** | When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device (see [section 8](#8-supported-devices)), then turn it off again. |
 
 Save and start the instance. The green/red connection indicator
 (`info.connection`) is on while at least one device is connected; each device
@@ -101,17 +104,20 @@ no name is given). Under that node:
 At instance level, `info.connection` is on while at least one device is
 connected.
 
+Each channel sits under a group folder (`sensors`, `config`, `control`,
+`diagnostics`), so states are addressed as `<device>.<group>.<channel>.<state>`.
 For a washer, for example, the channels below `<device>` are:
 
-| Channel                 | Example states                                             |
-| ----------------------- | ---------------------------------------------------------- |
-| `operationalState`      | `state`, `progress`, `progressPercentage`, `remainingTime` |
-| `washer`                | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)  |
-| `kidsLock`              | `kidsLock`                                                 |
-| `power`                 | `power`                                                    |
-| `course`, `information` | raw course / information data                              |
+| Channel                               | Example states                                             |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `sensors.operationalState`            | `state`, `progress`, `progressPercentage`, `remainingTime` |
+| `config.washer`                       | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)  |
+| `sensors.kidsLock`                    | `kidsLock`                                                 |
+| `sensors.power`                       | `power` (`On`/`Off`, writable)                             |
+| `sensors.energy`                      | `instantaneousPower` (W), `cumulativePower` (Wh)           |
+| `diagnostics.course`, `.information`  | raw course / information data                              |
 
-So a writable state is addressed as `<device>.washer.waterTemperature`.
+So a writable state is addressed as `<device>.config.washer.waterTemperature`.
 
 States that the adapter does not have specific metadata for are still created
 read-only: plain values as role `text`, structured data as role `json`.
@@ -132,10 +138,11 @@ and connects again, re-reading and re-observing all resources.
 
 ## 7. Writing values
 
-Writable states (for a washer: `waterTemperature`, `spinLevel`, `rinseCycles`)
-can be set like any other ioBroker state. When you set such a state, the adapter
-sends the new value to the appliance (CoAP POST); on success it confirms the
-state with `ack = true`.
+Writable states (for a washer: `power` with `On`/`Off` to switch the appliance
+on or off, plus `waterTemperature`, `spinLevel`, `rinseCycles`) can be set like
+any other ioBroker state. When you set such a state, the adapter sends the new
+value to the appliance (CoAP POST); on success it confirms the state with
+`ack = true`.
 
 For settings with a fixed set of allowed values, the adapter fills the state's
 `states` list from the appliance's own "supported values" resource, so clients
@@ -214,4 +221,43 @@ sendTo('smartthings-local.0', 'help', {}, response => log(response.help));
 
 The answer contains the text `help` and the list `commands` with
 `{ command: 'help', write: false }`. The appliances are controlled through their
-writable states (e.g. `<device>.washer.waterTemperature`) with `ack: false`.
+writable states (e.g. `<device>.config.washer.waterTemperature`) with `ack: false`.
+
+---
+
+## 13. Device Manager
+
+In ioBroker Admin, open the adapter instance and switch to the **Device Manager**
+tab. Each configured appliance appears as a compact card with:
+
+- its **connection status** (green when connected),
+- **live indicators** for the current values (state, power, progress, remaining
+  time, water temperature, spin level, rinse cycles, child lock),
+- an **action per writable setting** (water temperature, spin level, rinse
+  cycles): the icon opens a small dialog with the values the appliance reported
+  as allowed; the chosen value is sent to the device,
+- a **Rename** action, and a **More** button with a compact list of all device
+  information.
+
+The cards follow the device live, because the indicators read the states
+directly. Writing a setting here is the same as setting the corresponding state
+with `ack: false`.
+
+---
+
+## 14. Dashboard card (web component)
+
+The adapter ships a **Washer** web component that can be placed as a card in the
+Admin dashboard (and other hosts that embed web components). It shows the same as
+the Device Manager card:
+
+- a header with the name and **status icons** (connection, power, child lock),
+- the current **values** (state, power, remaining time, progress, water
+  temperature, spin level),
+- an **icon per writable setting** with a small select dialog, plus a **Rename**
+  action,
+- an **Info** button with all device information.
+
+In the card settings, choose the **Instance**; the **Appliance** may be left
+empty, in which case the first appliance of the instance is shown. The writing
+actions are disabled while the appliance is disconnected.
