@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "smartthings-local",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "news": {
+      "0.4.1": {
+        "en": "Fix with dev-server",
+        "de": "Fix mit Dev-Server",
+        "ru": "Исправление с помощью dev-сервера",
+        "pt": "Fix com dev-server",
+        "nl": "Fix met dev-server",
+        "fr": "Fix avec dev-server",
+        "it": "Fix con dev-server",
+        "es": "Fix con dev-server",
+        "pl": "Napraw za pomocą dev-server",
+        "uk": "Виправлення за допомогою dev-server",
+        "zh-cn": "用开发服务器修复"
+      },
       "0.4.0": {
         "en": "Device Manager card: the appliance icon now carries the online/offline badge directly (green when connected, grey when not)\nNotifications: a new checkbox makes the ioBroker notification system optional – when off, events still go to the chosen messaging providers (Telegram, Pushover, …) only\nNew drum-clean maintenance readings for the washer: how many wash cycles remain until the next recommended drum clean, and when it was last cleaned – shown in the object tree and in the appliance information of the dashboard card, on appliances that report them\nAdmin settings: the notification options moved to their own tab, so the settings page stays clear\nSmart Control status is checked more often, so a change made on the appliance shows up faster\nDashboard card: the washer icon shows a small online/offline badge again (green when connected, grey when not)",
         "de": "Geräte-Manager-Karte: Das Gerätesymbol trägt jetzt direkt das Online-/Offline-Logo (grün, wenn nicht)\nBenachrichtigungen: Ein neues Kästchen macht das ioBroker-System optional — wenn aus, gehen Events nur an die ausgewählten Anbieter (Telegram, Pushover,...)\nNeue Trommelreinigungswerte für die Waschmaschine: wie viele Waschzyklen verbleiben bis zur nächsten empfohlenen Trommelreinigung und wann sie zuletzt gereinigt wurde — wird im Objektbaum und in den Geräteinformationen auf dem Armaturenbrett angezeigt, auf Geräten, die sie melden\nAdmin-Einstellungen: Die Meldeoptionen sind nun in einem eigenen Tab sichtbar\nDer Smart Control-Status wird öfter geprüft, Änderungen am Gerät sind schneller\nArmaturenbrett: Das Waschsymbol zeigt wieder ein kleines Online-/Offline-Logo (grün, wenn nicht)",
