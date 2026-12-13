@@ -35,6 +35,7 @@ const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
  * @property {Map<string, import('./lib/deviceTypes/shared').ResourceDef>} resourceByPath - Observed resources.
  * @property {import('./lib/deviceTypes/shared').DeviceTypeDef | null} deviceType - Resolved device type.
  * @property {boolean} [remoteControlOn] - Last known Smart Control status (undefined = unknown).
+ * @property {boolean} [powerWritable] - Whether this model acts on power on/off writes (undefined = assume yes).
  * @property {import('./lib/notifications').NotifySnapshot} notify - Snapshot of the notification-relevant fields.
  */
 
@@ -380,6 +381,7 @@ class SmartthingsLocal extends utils.Adapter {
 		if (!conn.deviceType || !conn.client) {
 			return;
 		}
+		await this.readCapabilities(conn);
 		for (const res of conn.deviceType.resources) {
 			let r;
 			try {
@@ -401,6 +403,32 @@ class SmartthingsLocal extends utils.Adapter {
 			} catch (error) {
 				this.log.debug(`[${conn.dev.id}] could not observe /${res.path}: ${this.errMsg(error)}`);
 			}
+		}
+	}
+
+	/**
+	 * Read the device's model-setting flags once (not observed) to learn which
+	 * capabilities to expose. Currently only whether power on/off actually works
+	 * on this model; a model that ignores it keeps the power state read-only.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 */
+	async readCapabilities(conn) {
+		conn.powerWritable = true;
+		const path = conn.deviceType && conn.deviceType.settingsPath;
+		if (!path || !conn.client) {
+			return;
+		}
+		try {
+			const r = await conn.client.get(path);
+			if (r.code === RESPONSE_2_05 && r.data && typeof r.data === 'object') {
+				conn.powerWritable = deviceTypes.powerControllable(r.data);
+				if (!conn.powerWritable) {
+					this.log.info(`[${conn.dev.id}] model ignores power on/off; keeping the power state read-only`);
+				}
+			}
+		} catch (error) {
+			this.log.debug(`[${conn.dev.id}] could not read capabilities /${path}: ${this.errMsg(error)}`);
 		}
 	}
 
@@ -438,6 +466,8 @@ class SmartthingsLocal extends utils.Adapter {
 			if (res.onlyKnownProps && !meta) {
 				continue; // this resource only exposes the properties it declares
 			}
+			// Power is writable only on models that act on it; others keep it read-only.
+			const writable = !!(meta && meta.write) && !(res.channel === 'power' && conn.powerWritable === false);
 			const leaf = meta ? meta.id : this.sanitizeLeaf(key);
 			const stateId = `${conn.dev.id}.${res.group}.${res.channel}.${leaf}`;
 			const isObject = value !== null && typeof value === 'object';
@@ -450,7 +480,7 @@ class SmartthingsLocal extends utils.Adapter {
 							type: /** @type {ioBroker.CommonType} */ (meta.type === 'mixed' ? 'mixed' : meta.type),
 							role: meta.role,
 							read: true,
-							write: !!meta.write,
+							write: writable,
 						}
 					: {
 							name: leaf,
@@ -470,7 +500,7 @@ class SmartthingsLocal extends utils.Adapter {
 							: undefined;
 				if (meta && meta.stateLabels) {
 					common.states = { ...meta.stateLabels };
-				} else if (meta && meta.write && allowed) {
+				} else if (writable && allowed) {
 					/** @type {Record<string, string>} */
 					const states = {};
 					for (const v of allowed) {
@@ -479,7 +509,7 @@ class SmartthingsLocal extends utils.Adapter {
 					common.states = states;
 				}
 				await this.setObjectNotExistsAsync(stateId, { type: 'state', common, native: {} });
-				if (meta && meta.write) {
+				if (writable) {
 					// Reconcile an object created read-only by an older version, so the
 					// state is actually writable (and offers the allowed values).
 					await this.extendObjectAsync(stateId, {
@@ -489,8 +519,14 @@ class SmartthingsLocal extends utils.Adapter {
 						deviceId: conn.dev.id,
 						path: res.path,
 						key,
-						writeToken: meta.writeToken,
+						writeToken: meta && meta.writeToken,
 					});
+				} else if (meta && meta.write) {
+					// Declared writable but not on this model (e.g. power ignored):
+					// reconcile an object made writable by an older version back to
+					// read-only, and make sure it is not treated as a command target.
+					await this.extendObjectAsync(stateId, { common: { write: false } });
+					this.writeMap.delete(`${this.namespace}.${stateId}`);
 				}
 			}
 
