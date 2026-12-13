@@ -11,5 +11,11 @@
 	"OCF client UUID": "UUID do cliente OCF",
 	"Identity sent to the device in the client certificate. Only change this if you know what you are doing.": "Identidade enviada ao dispositivo no certificado do cliente. Altere apenas se souber o que está a fazer.",
 	"Log all device resources (debug)": "Registar todos os recursos do dispositivo (depuração)",
-	"When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.": "Quando ativado, os recursos OCF brutos de cada dispositivo são escritos no log uma vez após a ligação. Use isto para reportar um dispositivo não suportado e depois desligue novamente."
+	"When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.": "Quando ativado, os recursos OCF brutos de cada dispositivo são escritos no log uma vez após a ligação. Use isto para reportar um dispositivo não suportado e depois desligue novamente.",
+	"Notifications": "Notificações",
+	"Raised through the ioBroker notification system and forwarded by any configured messaging adapter.": "Geradas através do sistema de notificações do ioBroker e encaminhadas por qualquer adaptador de mensagens configurado.",
+	"Notify when a program finishes": "Notificar quando um programa terminar",
+	"Notify on an error or fault": "Notificar em caso de erro ou falha",
+	"Notify when a device goes offline or online": "Notificar quando um aparelho fica offline ou online",
+	"Notify when the child lock changes": "Notificar quando o bloqueio para crianças mudar"
 }

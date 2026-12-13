@@ -11,5 +11,11 @@
 	"OCF client UUID": "OCF-client-UUID",
 	"Identity sent to the device in the client certificate. Only change this if you know what you are doing.": "Identiteit die in het clientcertificaat naar het apparaat wordt gestuurd. Wijzig dit alleen als u weet wat u doet.",
 	"Log all device resources (debug)": "Alle apparaatbronnen loggen (debug)",
-	"When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.": "Indien ingeschakeld worden de ruwe OCF-bronnen van elk apparaat na het verbinden eenmaal naar het log geschreven. Gebruik dit om een niet-ondersteund apparaat te melden en schakel het daarna weer uit."
+	"When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.": "Indien ingeschakeld worden de ruwe OCF-bronnen van elk apparaat na het verbinden eenmaal naar het log geschreven. Gebruik dit om een niet-ondersteund apparaat te melden en schakel het daarna weer uit.",
+	"Notifications": "Meldingen",
+	"Raised through the ioBroker notification system and forwarded by any configured messaging adapter.": "Worden via het ioBroker-meldingssysteem gegenereerd en doorgestuurd door een geconfigureerde messaging-adapter.",
+	"Notify when a program finishes": "Melden wanneer een programma klaar is",
+	"Notify on an error or fault": "Melden bij een fout of storing",
+	"Notify when a device goes offline or online": "Melden wanneer een apparaat offline of online gaat",
+	"Notify when the child lock changes": "Melden wanneer het kinderslot verandert"
 }

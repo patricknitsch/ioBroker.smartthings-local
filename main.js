@@ -18,6 +18,8 @@ const { getAdapterHelp } = require('./lib/help');
 const { collectDumpPaths, PREFIX, optionValue, parseEditCourseList, remoteControlOn } = require('./lib/resourceDump');
 const { SmartthingsDeviceManagement } = require('./lib/deviceManagement');
 const { getWasherOptions } = require('./lib/webComponents');
+const notifications = require('./lib/notifications');
+const { CATEGORIES, notificationMessage } = require('./lib/notificationMessages');
 
 const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
 
@@ -33,6 +35,7 @@ const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
  * @property {Map<string, import('./lib/deviceTypes/shared').ResourceDef>} resourceByPath - Observed resources.
  * @property {import('./lib/deviceTypes/shared').DeviceTypeDef | null} deviceType - Resolved device type.
  * @property {boolean} [remoteControlOn] - Last known Smart Control status (undefined = unknown).
+ * @property {import('./lib/notifications').NotifySnapshot} notify - Snapshot of the notification-relevant fields.
  */
 
 class SmartthingsLocal extends utils.Adapter {
@@ -57,6 +60,8 @@ class SmartthingsLocal extends utils.Adapter {
 		this.writeMap = new Map();
 		/** @type {Set<string>} ids of currently connected devices */
 		this.connectedDevices = new Set();
+		/** @type {Map<string, boolean>} deviceId -> last connection state reported as a notification */
+		this.connKnown = new Map();
 
 		/** @type {SmartthingsDeviceManagement} */
 		this.deviceManagement = new SmartthingsDeviceManagement(this);
@@ -139,7 +144,14 @@ class SmartthingsLocal extends utils.Adapter {
 				continue;
 			}
 			/** @type {Conn} */
-			const conn = { dev, client: null, reconnectTimer: undefined, resourceByPath: new Map(), deviceType: null };
+			const conn = {
+				dev,
+				client: null,
+				reconnectTimer: undefined,
+				resourceByPath: new Map(),
+				deviceType: null,
+				notify: {},
+			};
 			this.conns.set(dev.id, conn);
 			this.connectDevice(conn);
 			active++;
@@ -488,6 +500,77 @@ class SmartthingsLocal extends utils.Adapter {
 			// Track Smart Control so operational-state writes can be gated on it.
 			conn.remoteControlOn = /** @type {any} */ (data).value === true;
 		}
+		this.detectNotifications(conn, res, data);
+	}
+
+	/**
+	 * Update the notification snapshot of a device from a resource update and
+	 * raise the resulting notifications (program finished, fault, child lock).
+	 * The first time a field is seen it only seeds the snapshot, so no
+	 * notification fires for a device's initial state after connecting.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 * @param {import('./lib/deviceTypes/shared').ResourceDef} res - The resource that updated.
+	 * @param {Record<string, any>} data - The decoded representation.
+	 */
+	detectNotifications(conn, res, data) {
+		const prev = conn.notify;
+		/** @type {import('./lib/notifications').NotifySnapshot} */
+		const next = { ...prev };
+
+		if (res.path === deviceTypes.OPERATIONAL_PATH) {
+			const progress = data[`${notifications.PREFIX}progress`];
+			if (typeof progress === 'string') {
+				next.progress = progress;
+			}
+		} else if (res.channel === 'kidsLock') {
+			const kidsLock = data[`${notifications.PREFIX}kidsLock`];
+			if (typeof kidsLock === 'string') {
+				next.kidsLock = kidsLock;
+			}
+		} else if (res.channel === 'alarms') {
+			next.alarmActive = notifications.alarmActive(data);
+		} else {
+			return; // resource not relevant to notifications
+		}
+
+		conn.notify = next;
+		for (const event of notifications.washerEvents(prev, next)) {
+			const messageId = event.category;
+			this.emitNotification(conn, event.category, messageId, { value: event.value });
+		}
+	}
+
+	/**
+	 * Raise one notification for a device, if its category is enabled in the
+	 * instance configuration. The message text is taken from
+	 * lib/notificationMessages.js in the adapter's language.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 * @param {string} category - The notification category (see lib/notificationMessages CATEGORIES).
+	 * @param {string} messageId - The message id (category, or deviceOnline/deviceOffline for the connection category).
+	 * @param {{ value?: string }} [detail] - Extra detail for the message.
+	 */
+	emitNotification(conn, category, messageId, detail) {
+		const meta = CATEGORIES[category];
+		if (!meta || !(/** @type {any} */ (this.config)[meta.config])) {
+			return; // unknown or disabled category
+		}
+		const device = conn.dev.name || conn.dev.host || conn.dev.id;
+		const message = notificationMessage(messageId, this.language || 'en', {
+			device,
+			value: detail && detail.value,
+		});
+		if (!message) {
+			return;
+		}
+		this.log.info(`[${conn.dev.id}] notification: ${message}`);
+		// Custom adapter scope; the typed scopes are the system ones only.
+		/** @type {any} */ (this)
+			.registerNotification('smartthings-local', category, message)
+			.catch((/** @type {unknown} */ error) =>
+				this.log.debug(`[${conn.dev.id}] could not register notification: ${this.errMsg(error)}`),
+			);
 	}
 
 	/**
@@ -630,6 +713,17 @@ class SmartthingsLocal extends utils.Adapter {
 		}
 		await this.setState(`${deviceId}.info.connection`, connected, true);
 		await this.setState('info.connection', this.connectedDevices.size > 0, true);
+
+		// Notify on a real change of connection state, but not on the first
+		// known state (so connecting at adapter start raises nothing).
+		const prev = this.connKnown.get(deviceId);
+		this.connKnown.set(deviceId, connected);
+		if (prev !== undefined && prev !== connected) {
+			const conn = this.conns.get(deviceId);
+			if (conn) {
+				this.emitNotification(conn, 'deviceConnection', connected ? 'deviceOnline' : 'deviceOffline');
+			}
+		}
 	}
 
 	/**

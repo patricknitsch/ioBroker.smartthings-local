@@ -16,6 +16,7 @@
 12. [MCP- und Agenten-Hilfe](#12-mcp--und-agenten-hilfe)
 13. [Gerätemanager](#13-gerätemanager)
 14. [Dashboard-Karte (Web-Komponente)](#14-dashboard-karte-web-komponente)
+15. [Benachrichtigungen](#15-benachrichtigungen)
 
 ---
 
@@ -307,3 +308,26 @@ lässt. Sie zeigt dasselbe wie die Gerätemanager-Karte:
 In den Einstellungen der Karte die **Instanz** wählen; das **Gerät** kann leer
 bleiben, dann wird das erste Gerät der Instanz angezeigt. Schreibende Aktionen
 sind gesperrt, solange das Gerät getrennt ist.
+
+---
+
+## 15. Benachrichtigungen
+
+Der Adapter meldet wichtige Ereignisse über das **ioBroker-Benachrichtigungssystem**.
+Solche Benachrichtigungen erscheinen in der Admin-Oberfläche und werden von einem
+konfigurierten Messaging-Adapter (z. B. Telegram, Pushover, E-Mail) weitergeleitet,
+sofern dieser für die Weiterleitung eingerichtet ist.
+
+Gemeldet werden:
+
+| Ereignis | Wann | Schweregrad |
+|---|---|---|
+| **Programm fertig** | der Fortschritt des Geräts erreicht „Finish" | Info |
+| **Fehler oder Störung** | das Gerät meldet einen Alarm (`/alarms/vs/0`) | Alarm |
+| **Gerät offline/online** | die Verbindung zum Gerät bricht ab oder kommt zurück | Info |
+| **Kindersicherung** | der Wert der Kindersicherung ändert sich | Info |
+
+Jede der vier Kategorien lässt sich in den Instanzeinstellungen unter
+**Benachrichtigungen** einzeln ein- oder ausschalten (Standard: alle aktiv). Beim
+Verbinden eines Geräts wird für dessen Anfangszustand keine Benachrichtigung
+ausgelöst; gemeldet werden nur anschließende Änderungen.

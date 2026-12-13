@@ -11,5 +11,11 @@
 	"OCF client UUID": "UUID клиента OCF",
 	"Identity sent to the device in the client certificate. Only change this if you know what you are doing.": "Идентификатор, отправляемый устройству в клиентском сертификате. Меняйте только если понимаете, что делаете.",
 	"Log all device resources (debug)": "Записывать все ресурсы устройства в лог (отладка)",
-	"When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.": "Если включено, необработанные ресурсы OCF каждого устройства один раз записываются в лог после подключения. Используйте это, чтобы сообщить о неподдерживаемом устройстве, затем снова выключите."
+	"When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.": "Если включено, необработанные ресурсы OCF каждого устройства один раз записываются в лог после подключения. Используйте это, чтобы сообщить о неподдерживаемом устройстве, затем снова выключите.",
+	"Notifications": "Уведомления",
+	"Raised through the ioBroker notification system and forwarded by any configured messaging adapter.": "Создаются через систему уведомлений ioBroker и пересылаются настроенным мессенджер-адаптером.",
+	"Notify when a program finishes": "Уведомлять о завершении программы",
+	"Notify on an error or fault": "Уведомлять об ошибке или неисправности",
+	"Notify when a device goes offline or online": "Уведомлять, когда устройство отключается или подключается",
+	"Notify when the child lock changes": "Уведомлять об изменении блокировки от детей"
 }

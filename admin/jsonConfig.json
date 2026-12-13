@@ -97,6 +97,71 @@
 			"md": 6,
 			"lg": 6,
 			"xl": 6
+		},
+		"_notificationsHeader": {
+			"type": "header",
+			"size": 2,
+			"text": "Notifications",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 12,
+			"lg": 12,
+			"xl": 12
+		},
+		"_notificationsHelp": {
+			"type": "staticText",
+			"text": "Raised through the ioBroker notification system and forwarded by any configured messaging adapter.",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 12,
+			"lg": 12,
+			"xl": 12
+		},
+		"notifyProgramFinished": {
+			"type": "checkbox",
+			"label": "Notify when a program finishes",
+			"default": true,
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 6,
+			"xl": 6
+		},
+		"notifyDeviceFault": {
+			"type": "checkbox",
+			"label": "Notify on an error or fault",
+			"default": true,
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 6,
+			"xl": 6
+		},
+		"notifyDeviceConnection": {
+			"type": "checkbox",
+			"label": "Notify when a device goes offline or online",
+			"default": true,
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 6,
+			"xl": 6
+		},
+		"notifyChildLock": {
+			"type": "checkbox",
+			"label": "Notify when the child lock changes",
+			"default": true,
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 6,
+			"xl": 6
 		}
 	}
 }
