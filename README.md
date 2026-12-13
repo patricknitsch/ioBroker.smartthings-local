@@ -81,6 +81,7 @@ here only to describe the supported hardware.
 
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Washer: start, pause and stop the appliance and choose the program locally – as states and in the Device Manager / dashboard card (starting and pausing need Smart Control enabled on the appliance)
 - (patricknitsch) Resource dump: added a control probe that reports the machine state, Smart Control status and the selectable programs, and safely tests whether local start/pause/stop writes are accepted
 - (patricknitsch) Device Manager / dashboard card: power is now a single on/off toggle, and the card shows red when the appliance is offline
 - (patricknitsch) Writing a setting no longer logs a "read-only state" warning after updating from an older version

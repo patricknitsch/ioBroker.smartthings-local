@@ -108,14 +108,16 @@ Each channel sits under a group folder (`sensors`, `config`, `control`,
 `diagnostics`), so states are addressed as `<device>.<group>.<channel>.<state>`.
 For a washer, for example, the channels below `<device>` are:
 
-| Channel                               | Example states                                             |
-| ------------------------------------- | ---------------------------------------------------------- |
-| `sensors.operationalState`            | `state`, `progress`, `progressPercentage`, `remainingTime` |
-| `config.washer`                       | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)  |
-| `sensors.kidsLock`                    | `kidsLock`                                                 |
-| `sensors.power`                       | `power` (`On`/`Off`, writable)                             |
-| `sensors.energy`                      | `instantaneousPower` (W), `cumulativePower` (Wh)           |
-| `diagnostics.course`, `.information`  | raw course / information data                              |
+| Channel                               | Example states                                              |
+| ------------------------------------- | ----------------------------------------------------------- |
+| `sensors.operationalState`            | `state` (writable: start/pause/stop), `progress`, `progressPercentage`, `remainingTime` |
+| `control.course`                      | `program` (program selection, writable)                     |
+| `config.washer`                       | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)   |
+| `sensors.kidsLock`                    | `kidsLock`                                                  |
+| `sensors.power`                       | `power` (`On`/`Off`, writable)                              |
+| `sensors.energy`                      | `instantaneousPower` (W), `cumulativePower` (Wh)            |
+| `diagnostics.remoteControl`           | `value` – Smart Control on/off                              |
+| `diagnostics.information`             | raw information data                                        |
 
 So a writable state is addressed as `<device>.config.washer.waterTemperature`.
 
@@ -139,10 +141,18 @@ and connects again, re-reading and re-observing all resources.
 ## 7. Writing values
 
 Writable states (for a washer: `power` with `On`/`Off` to switch the appliance
-on or off, plus `waterTemperature`, `spinLevel`, `rinseCycles`) can be set like
+on or off, `sensors.operationalState.state` to **start** (`Run`), **pause**
+(`Pause`) and **stop** (`Ready`), `control.course.program` to pick the
+**program**, plus `waterTemperature`, `spinLevel`, `rinseCycles`) can be set like
 any other ioBroker state. When you set such a state, the adapter sends the new
 value to the appliance (CoAP POST); on success it confirms the state with
 `ack = true`.
+
+> **Smart Control (remote control):** the appliance accepts start and pause only
+> while remote control ("Smart Control") is enabled on the device. When it is
+> off, the adapter logs a hint and does not send the command. Stopping works
+> without Smart Control. The current status is shown in
+> `diagnostics.remoteControl.value`.
 
 For settings with a fixed set of allowed values, the adapter fills the state's
 `states` list from the appliance's own "supported values" resource, so clients
