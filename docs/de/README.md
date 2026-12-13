@@ -136,6 +136,10 @@ Gerät pusht dann bei jeder Änderung eine Benachrichtigung, und der Adapter
 aktualisiert den entsprechenden State sofort (mit `ack = true`). Es gibt kein zu
 konfigurierendes Abfrageintervall.
 
+Einzelne Ressourcen pusht das Gerät nicht über Observe – darunter die
+intelligente Steuerung (`diagnostics.remoteControl.value`). Diese werden daher
+regelmäßig nachgelesen, damit ihr Status Änderungen am Gerät folgt.
+
 Bricht die Verbindung ab, wartet der Adapter das eingestellte
 Wiederverbindungsintervall ab und verbindet sich erneut, wobei alle Ressourcen
 neu gelesen und neu beobachtet werden.

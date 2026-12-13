@@ -135,6 +135,10 @@ appliance then pushes a notification whenever a value changes, and the adapter
 updates the corresponding state immediately (with `ack = true`). There is no
 polling interval to configure.
 
+A few resources are not pushed via Observe – among them Smart Control
+(`diagnostics.remoteControl.value`). Those are re-read periodically so their
+state follows changes made on the appliance.
+
 If the connection drops, the adapter waits for the configured reconnect interval
 and connects again, re-reading and re-observing all resources.
 
