@@ -112,12 +112,12 @@ For a washer, for example, the channels below `<device>` are:
 | Channel                               | Example states                                              |
 | ------------------------------------- | ----------------------------------------------------------- |
 | `sensors.operationalState`            | `state` (writable: start/pause/stop), `progress`, `progressPercentage`, `remainingTime` |
-| `control.course`                      | `program` (program selection, writable)                     |
+| `control.course`                      | `program` (program selection, writable); on some appliances `bubbleSoak`, `preWash`, `intensive`, `extraRinse`, `quickDrive` (special functions, writable) |
 | `config.washer`                       | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)   |
 | `sensors.kidsLock`                    | `kidsLock`                                                  |
 | `sensors.power`                       | `power` (`On`/`Off`; writable when the model supports it)   |
 | `sensors.energy`                      | `instantaneousPower` (W), `cumulativePower` (Wh)            |
-| `diagnostics.remoteControl`           | `value` – Smart Control on/off (writable)                   |
+| `diagnostics.remoteControl`           | `value` – Smart Control on/off (read-only)                  |
 | `diagnostics.alarms`                  | `items` – active faults (when present)                      |
 | `diagnostics.information`             | raw information data                                        |
 
@@ -149,17 +149,25 @@ set like any other ioBroker state. When you set such a state, the adapter sends
 the new value to the appliance (CoAP POST); on success it confirms the state with
 `ack = true`.
 
-> **Smart Control (remote control):** the appliance accepts start, pause **and
-> stop** only while remote control ("Smart Control") is enabled. When it is off,
-> the adapter logs a hint and does not send the command. The current status is
-> shown in `diagnostics.remoteControl.value`; that state is also writable to turn
-> Smart Control on or off – whether the appliance allows this locally depends on
-> the model (a rejected write is logged).
+> **Smart Control (remote control):** the appliance accepts start, pause, stop
+> **and the special functions** only while remote control ("Smart Control") is
+> enabled. When it is off, the adapter logs a hint and does not send the command.
+> The current status is shown in `diagnostics.remoteControl.value`; that state is
+> **read-only**: Smart Control cannot be turned on over the network (a write is
+> acknowledged by the appliance but ignored), it has to be enabled **on the
+> appliance itself**.
 
 > **Power (`power`):** some models ignore a write to `power` (they report
 > `isModelSettingPowerOnOff: false`). When the adapter detects this, it keeps
 > `sensors.power.power` read-only and only shows the state; otherwise `On`/`Off`
 > switches the appliance on and off.
+
+> **Special functions (`bubbleSoak`, `preWash`, `intensive`, `extraRinse`,
+> `quickDrive`):** Bubble Soak, Pre-wash, Intensive, Extra rinse and QuickDrive
+> are created only when the appliance reports them. Like start/pause/stop they are
+> accepted only while Smart Control is enabled, and the appliance accepts turning
+> one on only when the selected program supports it – otherwise the write is
+> rejected and logged.
 
 For settings with a fixed set of allowed values, the adapter fills the state's
 `states` list from the appliance's own "supported values" resource, so clients
@@ -271,16 +279,21 @@ writable states (e.g. `<device>.config.washer.waterTemperature`) with `ack: fals
 In ioBroker Admin, open the adapter instance and switch to the **Device Manager**
 tab. Each configured appliance appears as a compact card with:
 
-- its **connection status** (green when connected),
+- its **connection status** (the card turns red when the appliance is offline),
 - **live indicators** for the current values, including **Smart Control**, state,
   power, progress, remaining time, water temperature, spin level, rinse cycles and
   child lock,
-- actions to **start/pause/stop** and to toggle **Smart Control**; start, pause
-  and stop work only while Smart Control is on,
-- an **action per writable setting** (program, water temperature, spin level,
-  rinse cycles): the icon opens a small dialog with the values the appliance
-  reported as allowed; the chosen value is sent to the device. Power on/off only
-  appears when the model supports it,
+- actions to **start/pause/stop**; the colours show the state: Start is green when
+  it can run and red otherwise, Pause is blue, Stop is red. Start, pause and stop
+  work only while Smart Control is on,
+- a **Smart Control** icon (green on, red off): a click shows the status; it is
+  read-only, Smart Control has to be enabled on the appliance itself,
+- a **General functions** action: a dialog with a select each for program, water
+  temperature, spin level and rinse cycles (only the values the appliance reported
+  as allowed); **power on/off** appears as its own icon when the model supports it,
+- a **Special functions** action (only when the appliance reports them): a dialog
+  with one toggle each for Bubble Soak, Pre-wash, Intensive, Extra rinse and
+  QuickDrive; like start/pause/stop they need Smart Control on,
 - a **Rename** action, and a **More** button with a compact list of all device
   information.
 
@@ -296,12 +309,16 @@ The adapter ships a **Washer** web component that can be placed as a card in the
 Admin dashboard (and other hosts that embed web components). It shows the same as
 the Device Manager card:
 
-- a header with the name and **status icons** (connection, Smart Control, power,
-  child lock),
+- a header with the name and **status icons** (Smart Control, power, child lock);
+  the connection is already shown by the header colour,
 - the current **values** (state, power, remaining time, progress, water
   temperature, spin level),
-- buttons to **start/pause/stop** and to toggle **Smart Control**, an **icon per
-  writable setting** with a small select dialog, plus a **Rename** action,
+- buttons to **start/pause/stop** (colours as in the Device Manager) and a
+  **Smart Control** icon (green on, red off) with a status hint, a **General
+  functions** icon with a dialog for program, water temperature, spin level and
+  rinse cycles, a **Special functions** icon (when the appliance reports them)
+  with a dialog for Bubble Soak, Pre-wash, Intensive, Extra rinse and QuickDrive,
+  plus a **Rename** action,
 - an **Info** button with all device information.
 
 In the card settings, choose the **Instance**; the **Appliance** may be left
