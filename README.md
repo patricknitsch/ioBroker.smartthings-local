@@ -3,7 +3,7 @@
 # ioBroker.smartthings-local
 
 [![NPM version](https://img.shields.io/npm/v/iobroker.smartthings-local.svg)](https://www.npmjs.com/package/iobroker.smartthings-local)
-[![Downloads](https://img.shields.io/npm/dm/iobroker.smartthings-local.svg)](hgit tag -d v0.3.0tps://www.npmjs.com/package/iobroker.smartthings-local)
+[![Downloads](https://img.shields.io/npm/dm/iobroker.smartthings-local.svg)](htps://www.npmjs.com/package/iobroker.smartthings-local)
 ![Number of Installations](https://iobroker.live/badges/smartthings-local-installed.svg)
 ![Current version in stable repository](https://iobroker.live/badges/smartthings-local-stable.svg)
 
