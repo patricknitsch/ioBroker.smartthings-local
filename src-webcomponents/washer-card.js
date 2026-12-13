@@ -28,6 +28,8 @@ const STATES = [
 	'sensors.power.power',
 	'sensors.energy.instantaneousPower',
 	'sensors.kidsLock.kidsLock',
+	'sensors.drumClean.drumCleanRemaining',
+	'sensors.drumClean.drumCleanLastCleaned',
 	'config.washer.waterTemperature',
 	'config.washer.spinLevel',
 	'config.washer.rinseCycles',
@@ -50,6 +52,8 @@ const SAMPLE = {
 	'sensors.power.power': 'On',
 	'sensors.energy.instantaneousPower': 500,
 	'sensors.kidsLock.kidsLock': 'Ready',
+	'sensors.drumClean.drumCleanRemaining': 37,
+	'sensors.drumClean.drumCleanLastCleaned': '2024-11-02T10:15:00',
 	'config.washer.waterTemperature': '40',
 	'config.washer.spinLevel': '1200',
 	'config.washer.rinseCycles': '2',
@@ -98,6 +102,9 @@ const T = {
 	spinLevel: { en: 'Spin level', de: 'Schleuderdrehzahl' },
 	rinseCycles: { en: 'Rinse cycles', de: 'Spülgänge' },
 	childLock: { en: 'Child lock', de: 'Kindersicherung' },
+	drumCleanRemaining: { en: 'Drum clean due in', de: 'Trommelreinigung fällig in' },
+	drumCleanCycles: { en: 'cycles', de: 'Waschgänge' },
+	drumCleanLastCleaned: { en: 'Last drum clean', de: 'Letzte Trommelreinigung' },
 	rename: { en: 'Rename', de: 'Umbenennen' },
 	name: { en: 'Name', de: 'Name' },
 	model: { en: 'Model', de: 'Modell' },
@@ -174,6 +181,8 @@ const INFO_ROWS = [
 	{ state: 'sensors.energy.instantaneousPower', label: T.currentPower },
 	{ state: 'sensors.energy.cumulativePower', label: T.energyTotal, sub: true },
 	{ state: 'sensors.kidsLock.kidsLock', label: T.childLock },
+	{ state: 'sensors.drumClean.drumCleanRemaining', label: T.drumCleanRemaining },
+	{ state: 'sensors.drumClean.drumCleanLastCleaned', label: T.drumCleanLastCleaned },
 	{ state: 'config.washer.waterTemperature', label: T.waterTemperature },
 	{ state: 'config.washer.spinLevel', label: T.spinLevel },
 	{ state: 'config.washer.rinseCycles', label: T.rinseCycles },
@@ -200,8 +209,12 @@ const STYLE = `
 	background: var(--iob-primary); color: var(--iob-primary-contrast);
 }
 .header.offline { background: #f44336; color: #fff; }
-.header .pic { width: 32px; height: 32px; border-radius: 50%; background: #fff; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.header .pic { position: relative; width: 32px; height: 32px; border-radius: 50%; background: #fff; flex: none; display: inline-flex; align-items: center; justify-content: center; }
 .header .pic svg { width: 22px; height: 22px; }
+.header .pic .badge { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--iob-primary); box-sizing: border-box; }
+.header.offline .pic .badge { border-color: #f44336; }
+.header .pic .badge.on { background: #4caf50; }
+.header .pic .badge.off { background: #9e9e9e; }
 .title { flex: 1; min-width: 0; }
 .name { font-size: 1em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status { display: flex; align-items: center; gap: 4px; flex: none; }
@@ -328,7 +341,7 @@ class WasherCard extends IobWebComponent {
 	/** @type {string} setting being sent */
 	#busy = '';
 
-	/** @type {ReturnType<typeof setTimeout> | undefined} */
+	/** @type {ReturnType<typeof globalThis.setTimeout> | undefined} */
 	#busyTimer;
 
 	/** Builds the shadow root and the click handler. */
@@ -342,7 +355,7 @@ class WasherCard extends IobWebComponent {
 	/** Clears the busy timer when the card leaves the DOM. */
 	disconnectedCallback() {
 		super.disconnectedCallback();
-		clearTimeout(this.#busyTimer);
+		globalThis.clearTimeout(this.#busyTimer);
 		this.#busy = '';
 	}
 
@@ -451,7 +464,7 @@ class WasherCard extends IobWebComponent {
 		card.className = `card${this.editMode ? ' edit' : ''}`;
 		card.innerHTML = `
 			<div class="header${online ? '' : ' offline'}">
-				<span class="pic">${svg('washer', 'info')}</span>
+				<span class="pic">${svg('washer', 'info')}<span class="badge ${online ? 'on' : 'off'}" title="${esc(this.text(online ? T.connected : T.disconnected))}"></span></span>
 				<div class="title">
 					<div class="name" title="${esc(name)}">${esc(name)}</div>
 				</div>
@@ -629,6 +642,14 @@ class WasherCard extends IobWebComponent {
 			}
 			if (val === null || val === undefined || val === '') {
 				return '';
+			}
+			if (r.state === 'sensors.drumClean.drumCleanRemaining') {
+				val = `${val} ${this.text(T.drumCleanCycles)}`;
+			} else if (r.state === 'sensors.drumClean.drumCleanLastCleaned') {
+				const when = new Date(String(val));
+				if (!Number.isNaN(when.getTime())) {
+					val = when.toLocaleString();
+				}
 			}
 			return `<div class="block"><div class="row"><b>${esc(this.text(r.label))}:</b> ${esc(val)}</div></div>`;
 		}).filter(Boolean);
@@ -923,8 +944,8 @@ class WasherCard extends IobWebComponent {
 	 */
 	#markBusy(action) {
 		this.#busy = action;
-		clearTimeout(this.#busyTimer);
-		this.#busyTimer = setTimeout(() => {
+		globalThis.clearTimeout(this.#busyTimer);
+		this.#busyTimer = globalThis.setTimeout(() => {
 			this.#busy = '';
 			this.render();
 		}, BUSY_MS);

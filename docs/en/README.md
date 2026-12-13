@@ -68,7 +68,9 @@ change after a reboot.
 
 ## 4. Configuration
 
-Open the adapter instance settings. Under **Devices** you manage a list of
+Open the adapter instance settings. They are split into a **General** tab (the
+devices and the settings below) and a **Notifications** tab (see
+[section 15](#15-notifications)). Under **Devices** you manage a list of
 appliances; use the **+** button to add a row for each device:
 
 | Column                     | Description                                                                                                |
@@ -115,6 +117,7 @@ For a washer, for example, the channels below `<device>` are:
 | `control.course`                      | `program` (program selection, writable); on some appliances `bubbleSoak`, `preWash`, `intensive`, `extraRinse`, `quickDrive` (special functions, writable) |
 | `config.washer`                       | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)   |
 | `sensors.kidsLock`                    | `kidsLock`                                                  |
+| `sensors.drumClean`                   | `drumCleanRemaining` (wash cycles until the next recommended drum clean), `drumCleanLastCleaned` (time of the last drum clean) – only on appliances that report them |
 | `sensors.power`                       | `power` (`On`/`Off`; writable when the model supports it)   |
 | `sensors.energy`                      | `instantaneousPower` (W), `cumulativePower` (Wh)            |
 | `diagnostics.remoteControl`           | `value` – Smart Control on/off (read-only)                  |
@@ -283,7 +286,9 @@ writable states (e.g. `<device>.config.washer.waterTemperature`) with `ack: fals
 In ioBroker Admin, open the adapter instance and switch to the **Device Manager**
 tab. Each configured appliance appears as a compact card with:
 
-- its **connection status** (the card turns red when the appliance is offline),
+- its **connection status**: the appliance icon carries a small online/offline
+  badge (green when connected, grey when not), and the card turns red when the
+  appliance is offline,
 - **live indicators** for the current values, including **Smart Control**, state,
   power, progress, remaining time, water temperature, spin level, rinse cycles and
   child lock,
@@ -314,7 +319,8 @@ Admin dashboard (and other hosts that embed web components). It shows the same a
 the Device Manager card:
 
 - a header with the name and **status icons** (Smart Control, power, child lock);
-  the connection is already shown by the header colour,
+  in addition the washer icon shows a small online/offline badge (green when
+  connected, grey when not), and the header colour also shows the connection,
 - the current **values** (state, power, remaining time, progress, water
   temperature, spin level),
 - buttons to **start/pause/stop** (colours as in the Device Manager) and a
@@ -323,7 +329,9 @@ the Device Manager card:
   rinse cycles, a **Special functions** icon (when the appliance reports them)
   with a dialog for Bubble Soak, Pre-wash, Intensive, Extra rinse and QuickDrive,
   plus a **Rename** action,
-- an **Info** button with all device information.
+- an **Info** button with all device information; it also shows the drum-clean
+  maintenance readings (due in … wash cycles, last cleaned) when the appliance
+  reports them.
 
 In the card settings, choose the **Instance**; the **Appliance** may be left
 empty, in which case the first appliance of the instance is shown. The writing
@@ -351,6 +359,10 @@ Reported events:
 Each category can be turned on or off individually in the instance settings under
 **Notifications** (default: all on). Connecting a device raises no notification
 for its initial state; only subsequent changes are reported.
+
+The option **Use the ioBroker notification system** (default: on) makes that path
+optional. When it is off, the selected events are only sent to the messaging
+providers chosen below (if enabled), not to the ioBroker notification system.
 
 ### Choosing a provider
 

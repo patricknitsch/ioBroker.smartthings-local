@@ -37,5 +37,8 @@
 	"notifyPhoneSignalLabel": "Número de telefone Signal (opcional)",
 	"notifyUseMatrixLabel": "Usar Matrix",
 	"notifyUseSynoChatLabel": "Usar Synology Chat",
-	"notifyChannelSynoChatLabel": "Canal do Synology Chat"
+	"notifyChannelSynoChatLabel": "Canal do Synology Chat",
+	"General": "Geral",
+	"notifyIoBrokerLabel": "Usar o sistema de notificações do ioBroker",
+	"notifyIoBrokerHelp": "Quando desligado, os eventos são enviados apenas aos provedores de mensagens selecionados abaixo (se ativados), não ao sistema de notificações do ioBroker."
 }

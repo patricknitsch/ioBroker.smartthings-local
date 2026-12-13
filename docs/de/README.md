@@ -70,8 +70,11 @@ einem Neustart nicht ändert.
 
 ## 4. Konfiguration
 
-Instanz-Einstellungen des Adapters öffnen. Unter **Geräte** verwaltest du eine
-Liste von Geräten; mit dem **+**-Button fügst du je Gerät eine Zeile hinzu:
+Instanz-Einstellungen des Adapters öffnen. Sie sind in einen Tab **Allgemein**
+(die Geräte und die folgenden Einstellungen) und einen Tab **Benachrichtigungen**
+(siehe [Abschnitt 15](#15-benachrichtigungen)) aufgeteilt. Unter **Geräte**
+verwaltest du eine Liste von Geräten; mit dem **+**-Button fügst du je Gerät eine
+Zeile hinzu:
 
 | Spalte                       | Beschreibung                                                                                                  |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -117,6 +120,7 @@ Namen abgeleitete ID):
 | `<gerät>.control.course`                       | `program` (Programmwahl, schreibbar); je nach Gerät `bubbleSoak`, `preWash`, `intensive`, `extraRinse`, `quickDrive` (Sonderfunktionen, schreibbar) |
 | `<gerät>.config.washer`                        | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar)   |
 | `<gerät>.sensors.kidsLock`                     | `kidsLock`                                                    |
+| `<gerät>.sensors.drumClean`                    | `drumCleanRemaining` (Waschgänge bis zur nächsten empfohlenen Trommelreinigung), `drumCleanLastCleaned` (Zeitpunkt der letzten Trommelreinigung) – nur bei Geräten, die diese Werte melden |
 | `<gerät>.sensors.power`                        | `power` (`On`/`Off`; schreibbar, sofern das Modell es unterstützt) |
 | `<gerät>.sensors.energy`                       | `instantaneousPower` (W), `cumulativePower` (Wh)              |
 | `<gerät>.diagnostics.remoteControl`            | `value` – Smart Control an/aus (schreibgeschützt)             |
@@ -296,7 +300,9 @@ States (z. B. `<gerät>.config.washer.waterTemperature`) mit `ack: false` gesteu
 Im ioBroker-Admin die Adapter-Instanz öffnen und zum Reiter **Gerätemanager**
 wechseln. Jedes konfigurierte Gerät erscheint als kompakte Karte mit:
 
-- seinem **Verbindungsstatus** (die Karte wird rot, wenn das Gerät offline ist),
+- seinem **Verbindungsstatus**: Das Geräte-Icon trägt ein kleines
+  Online/Offline-Badge (grün verbunden, grau getrennt), und die Karte wird rot,
+  wenn das Gerät offline ist,
 - **Live-Anzeigen** der aktuellen Werte, darunter die **intelligente Steuerung**
   (Smart Control), Zustand, Betrieb, Fortschritt, Restzeit, Waschtemperatur,
   Schleuderdrehzahl, Spülgänge und Kindersicherung,
@@ -329,7 +335,9 @@ in das Admin-Dashboard (und andere Hosts, die Web-Komponenten einbinden) einfüg
 lässt. Sie zeigt dasselbe wie die Gerätemanager-Karte:
 
 - Kopfzeile mit Name und **Status-Icons** (intelligente Steuerung, Betrieb,
-  Kindersicherung); die Verbindung zeigt bereits die Kopfzeilenfarbe an,
+  Kindersicherung); zusätzlich zeigt das Waschmaschinen-Icon ein kleines
+  Online/Offline-Badge (grün verbunden, grau getrennt), und die Kopfzeilenfarbe
+  zeigt die Verbindung ebenfalls,
 - die aktuellen **Werte** (Zustand, Betrieb, Restzeit, Fortschritt,
   Waschtemperatur, Schleuderdrehzahl),
 - Schaltflächen zum **Starten/Pausieren/Stoppen** (Farben wie im Gerätemanager)
@@ -338,7 +346,9 @@ lässt. Sie zeigt dasselbe wie die Gerätemanager-Karte:
   Schleuderdrehzahl und Spülgänge, ein **Sonderfunktionen**-Icon (sofern das
   Gerät sie meldet) mit einem Dialog für Blasen-Einweichen, Vorwäsche, Intensiv,
   Extra-Spülen und QuickDrive sowie eine **Umbenennen**-Aktion,
-- eine **Info**-Schaltfläche mit allen Geräteinformationen.
+- eine **Info**-Schaltfläche mit allen Geräteinformationen; dort erscheinen auch
+  die Trommelreinigungs-Werte (fällig in … Waschgängen, letzte Reinigung), sofern
+  das Gerät sie meldet.
 
 In den Einstellungen der Karte die **Instanz** wählen; das **Gerät** kann leer
 bleiben, dann wird das erste Gerät der Instanz angezeigt. Schreibende Aktionen
@@ -367,6 +377,11 @@ Jede Kategorie lässt sich in den Instanzeinstellungen unter
 **Benachrichtigungen** einzeln ein- oder ausschalten (Standard: alle aktiv). Beim
 Verbinden eines Geräts wird für dessen Anfangszustand keine Benachrichtigung
 ausgelöst; gemeldet werden nur anschließende Änderungen.
+
+Mit der Option **ioBroker-Benachrichtigungssystem verwenden** (Standard: an) lässt
+sich die Nutzung des ioBroker-Benachrichtigungssystems abschalten. Ist sie aus,
+gehen die ausgewählten Ereignisse nur noch an die unten gewählten
+Benachrichtigungs-Anbieter (sofern aktiviert).
 
 ### Anbieter auswählen
 

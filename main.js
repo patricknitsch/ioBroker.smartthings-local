@@ -25,7 +25,7 @@ const { sendNotification } = require('./lib/notificationManager');
 const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
 
 /** How often resources marked `poll` are re-read (ms). */
-const POLL_INTERVAL_MS = 20000;
+const POLL_INTERVAL_MS = 10000;
 
 /**
  * @typedef {import('./lib/devices').DeviceConfig & { id: string }} Device
@@ -590,6 +590,9 @@ class SmartthingsLocal extends utils.Adapter {
 		if (res.optionSwitches) {
 			await this.applyOptionSwitches(conn, res, data[`${deviceTypes.PREFIX}options`], createObjects);
 		}
+		if (res.optionSensors) {
+			await this.applyOptionSensors(conn, res, data[`${deviceTypes.PREFIX}options`], createObjects);
+		}
 		if (res.channel === 'remoteControl') {
 			// Track Smart Control so operational-state writes can be gated on it.
 			conn.remoteControlOn = /** @type {any} */ (data).value === true;
@@ -630,6 +633,49 @@ class SmartthingsLocal extends utils.Adapter {
 				});
 			}
 			await this.writeValue(stateId, { id: sw.id, role: sw.role, type: 'boolean' }, value);
+		}
+	}
+
+	/**
+	 * Create/update the read-only "option sensors" of a resource (e.g. the
+	 * drum-clean maintenance counters) from its options array. A sensor is only
+	 * created when the appliance reports the tokens the derivation needs, so an
+	 * unsupported model gets no empty state.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 * @param {import('./lib/deviceTypes/shared').ResourceDef} res - Resource definition.
+	 * @param {unknown} options - The resource's `x.com.samsung.da.options` array.
+	 * @param {boolean} createObjects - Whether to create missing objects.
+	 */
+	async applyOptionSensors(conn, res, options, createObjects) {
+		for (const sensor of res.optionSensors || []) {
+			const value = deviceTypes.optionSensorValue(options, sensor.derive);
+			if (value === null) {
+				continue; // this model (or program) does not report the tokens
+			}
+			const group = /** @type {keyof typeof deviceTypes.GROUPS} */ (sensor.group || res.group);
+			const channel = sensor.channel || res.channel;
+			const stateId = `${conn.dev.id}.${group}.${channel}.${sensor.id}`;
+			if (createObjects) {
+				// The sensor may live in a different folder/channel than its source
+				// resource (e.g. the drum-clean counters sit under sensors, not
+				// control), so make sure that folder and channel exist.
+				await this.ensureFolder(`${conn.dev.id}.${group}`, deviceTypes.GROUPS[group] || group);
+				await this.ensureChannel(`${conn.dev.id}.${group}.${channel}`, channel);
+				/** @type {ioBroker.StateCommon} */
+				const common = {
+					name: sensor.id,
+					type: sensor.type,
+					role: sensor.role,
+					read: true,
+					write: false,
+				};
+				if (sensor.unit) {
+					common.unit = sensor.unit;
+				}
+				await this.setObjectNotExistsAsync(stateId, { type: 'state', common, native: {} });
+			}
+			await this.writeValue(stateId, { id: sensor.id, role: sensor.role, type: sensor.type }, value);
 		}
 	}
 
@@ -699,12 +745,16 @@ class SmartthingsLocal extends utils.Adapter {
 			return;
 		}
 		this.log.info(`[${conn.dev.id}] notification: ${message}`);
-		// Custom adapter scope; the typed scopes are the system ones only.
-		/** @type {any} */ (this)
-			.registerNotification('smartthings-local', category, message)
-			.catch((/** @type {unknown} */ error) =>
-				this.log.debug(`[${conn.dev.id}] could not register notification: ${this.errMsg(error)}`),
-			);
+		// The ioBroker notification system is optional (default on); when turned
+		// off, the message still goes to the chosen messaging providers below.
+		if (/** @type {any} */ (this.config).notifyIoBroker !== false) {
+			// Custom adapter scope; the typed scopes are the system ones only.
+			/** @type {any} */ (this)
+				.registerNotification('smartthings-local', category, message)
+				.catch((/** @type {unknown} */ error) =>
+					this.log.debug(`[${conn.dev.id}] could not register notification: ${this.errMsg(error)}`),
+				);
+		}
 		// Direct dispatch to the messaging providers chosen in the settings (no-op
 		// unless the user enabled it); independent of the ioBroker notification system.
 		sendNotification(this, message).catch((/** @type {unknown} */ error) =>

@@ -37,5 +37,8 @@
 	"notifyPhoneSignalLabel": "Signal-telefoonnummer (optioneel)",
 	"notifyUseMatrixLabel": "Matrix gebruiken",
 	"notifyUseSynoChatLabel": "Synology Chat gebruiken",
-	"notifyChannelSynoChatLabel": "Synology Chat-kanaal"
+	"notifyChannelSynoChatLabel": "Synology Chat-kanaal",
+	"General": "Algemeen",
+	"notifyIoBrokerLabel": "ioBroker-meldingssysteem gebruiken",
+	"notifyIoBrokerHelp": "Indien uit, worden gebeurtenissen alleen naar de hieronder gekozen berichtendiensten gestuurd (indien ingeschakeld), niet naar het ioBroker-meldingssysteem."
 }
