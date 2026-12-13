@@ -184,15 +184,42 @@ Issue mit den Geräteinformationen, damit eine Ressourcen-Map ergänzt werden ka
 
 ## 9. Einen neuen Gerätetyp ergänzen
 
-Eine neue Gerätefamilie wird in `lib/deviceTypes.js` ergänzt:
+Die Gerätetypen liegen modular im Ordner `lib/deviceTypes/`: ein Modul je
+Gerätefamilie. Gemeinsame Bausteine stehen in `lib/deviceTypes/shared.js`
+(Präfix, Gruppen, Schreib-/Lese-Helfer und die Typdefinitionen `PropMeta`,
+`ResourceDef`, `DeviceTypeDef`); `lib/deviceTypes/index.js` ist die
+Registrierung, die alle Module einsammelt und den passenden Gerätetyp zum
+gemeldeten OCF-Typ findet. Ein neues Gerät ist damit **eine neue Datei plus
+eine Zeile**.
 
-1. Das Gerät einmal auslesen (sein `/oic/d` meldet den OCF-Gerätetyp in `rt`).
-2. Eine `DeviceTypeDef` anlegen, die die funktionalen Ressourcen
-   (`/<name>/vs/0`-Pfade), den ioBroker-Kanal je Ressource und die
-   Metadaten je Eigenschaft (Rolle, Typ, ob schreibbar und die zugehörige
-   `supported*`-Liste für schreibbare Auswahlwerte) auflistet.
-3. Den OCF-Gerätetyp in `BY_RT` darauf abbilden.
-4. Einen Unit-Test neben dem Modul ergänzen.
+**1. Das Gerät auslesen.** Das Gerät einmal verbinden; sein `/oic/d` meldet
+den OCF-Gerätetyp in `rt` (z. B. `oic.d.washer`). Der Adapter protokolliert
+für unbekannte Geräte automatisch einen Ressourcen-Dump (siehe
+[Fehlersuche](#11-fehlersuche)), aus dem die Pfade und
+Eigenschaftsschlüssel hervorgehen.
+
+**2. Ein Gerätemodul anlegen.** Eine Datei `lib/deviceTypes/<typ>.js`
+erstellen (z. B. `dryer.js`), die eine `DeviceTypeDef` exportiert. Sie
+listet auf:
+
+- `rt`: die OCF-Gerätetypen, auf die das Modul reagiert (ein Array);
+- `resources`: je funktionale Ressource den OCF-Pfad (`/<name>/vs/0`), den
+  ioBroker-Kanal, die Gruppe (`sensors`, `config`, `control`,
+  `diagnostics`) und – optional – die Metadaten je Eigenschaft (`PropMeta`:
+  Rolle, Typ, ob schreibbar, die zugehörige `supported*`-Liste bzw. feste
+  `states`, ein `writeToken`/`readToken` für Werte, die als Token in einem
+  Options-Array stehen).
+
+`lib/deviceTypes/washer.js` dient als Vorlage.
+
+**3. Das Modul registrieren.** In `lib/deviceTypes/index.js` das Modul oben
+importieren und in die Liste `DEVICES` aufnehmen. Die Zuordnung OCF-Typ →
+Definition baut `index.js` automatisch aus dem `rt`-Feld jedes Moduls; eine
+eigene Tabelle ist nicht mehr nötig.
+
+**4. Einen Unit-Test ergänzen.** Neben dem Modul eine Datei
+`lib/deviceTypes/<typ>.test.js` anlegen (siehe `washer.test.js`), die die
+Definition prüft.
 
 Die vom Gerät gemeldeten Eigenschaftsschlüssel verwenden das Präfix
 `x.com.samsung.da.`, das für die ioBroker-State-ID entfernt wird.
