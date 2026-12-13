@@ -70,8 +70,11 @@ einem Neustart nicht ändert.
 
 ## 4. Konfiguration
 
-Instanz-Einstellungen des Adapters öffnen. Unter **Geräte** verwaltest du eine
-Liste von Geräten; mit dem **+**-Button fügst du je Gerät eine Zeile hinzu:
+Instanz-Einstellungen des Adapters öffnen. Sie sind in einen Tab **Allgemein**
+(die Geräte und die folgenden Einstellungen) und einen Tab **Benachrichtigungen**
+(siehe [Abschnitt 15](#15-benachrichtigungen)) aufgeteilt. Unter **Geräte**
+verwaltest du eine Liste von Geräten; mit dem **+**-Button fügst du je Gerät eine
+Zeile hinzu:
 
 | Spalte                       | Beschreibung                                                                                                  |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -117,6 +120,7 @@ Namen abgeleitete ID):
 | `<gerät>.control.course`                       | `program` (Programmwahl, schreibbar); je nach Gerät `bubbleSoak`, `preWash`, `intensive`, `extraRinse`, `quickDrive` (Sonderfunktionen, schreibbar) |
 | `<gerät>.config.washer`                        | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar)   |
 | `<gerät>.sensors.kidsLock`                     | `kidsLock`                                                    |
+| `<gerät>.sensors.drumClean`                    | `drumCleanRemaining` (Waschgänge bis zur nächsten empfohlenen Trommelreinigung), `drumCleanLastCleaned` (Zeitpunkt der letzten Trommelreinigung) – nur bei Geräten, die diese Werte melden |
 | `<gerät>.sensors.power`                        | `power` (`On`/`Off`; schreibbar, sofern das Modell es unterstützt) |
 | `<gerät>.sensors.energy`                       | `instantaneousPower` (W), `cumulativePower` (Wh)              |
 | `<gerät>.diagnostics.remoteControl`            | `value` – Smart Control an/aus (schreibgeschützt)             |
@@ -340,7 +344,9 @@ lässt. Sie zeigt dasselbe wie die Gerätemanager-Karte:
   Schleuderdrehzahl und Spülgänge, ein **Sonderfunktionen**-Icon (sofern das
   Gerät sie meldet) mit einem Dialog für Blasen-Einweichen, Vorwäsche, Intensiv,
   Extra-Spülen und QuickDrive sowie eine **Umbenennen**-Aktion,
-- eine **Info**-Schaltfläche mit allen Geräteinformationen.
+- eine **Info**-Schaltfläche mit allen Geräteinformationen; dort erscheinen auch
+  die Trommelreinigungs-Werte (fällig in … Waschgängen, letzte Reinigung), sofern
+  das Gerät sie meldet.
 
 In den Einstellungen der Karte die **Instanz** wählen; das **Gerät** kann leer
 bleiben, dann wird das erste Gerät der Instanz angezeigt. Schreibende Aktionen

@@ -37,5 +37,6 @@
 	"notifyPhoneSignalLabel": "Numero di telefono Signal (opzionale)",
 	"notifyUseMatrixLabel": "Usa Matrix",
 	"notifyUseSynoChatLabel": "Usa Synology Chat",
-	"notifyChannelSynoChatLabel": "Canale Synology Chat"
+	"notifyChannelSynoChatLabel": "Canale Synology Chat",
+	"General": "Generale"
 }

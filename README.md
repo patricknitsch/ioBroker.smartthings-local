@@ -81,6 +81,9 @@ here only to describe the supported hardware.
 
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) New drum-clean maintenance readings for the washer: how many wash cycles remain until the next recommended drum clean, and when it was last cleaned – shown in the object tree and in the appliance information of the dashboard card, on appliances that report them
+- (patricknitsch) Admin settings: the notification options moved to their own tab, so the settings page stays clear
+- (patricknitsch) Smart Control status is checked more often, so a change made on the appliance shows up faster
 - (patricknitsch) Dashboard card: the washer icon shows a small online/offline badge again (green when connected, grey when not)
 - (patricknitsch) Smart Control status now follows changes made on the appliance (it is polled, because the appliance does not push updates for it); before, it was only correct right after a (re)start
 - (patricknitsch) Notifications: choose the messaging provider yourself – send directly to Telegram, Pushover, WhatsApp, Email, Signal, Matrix or Synology Chat and pick the instance per provider (auto-detected when left empty), which helps when several messaging instances run

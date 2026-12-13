@@ -37,5 +37,6 @@
 	"notifyPhoneSignalLabel": "Номер телефону Signal (необов'язково)",
 	"notifyUseMatrixLabel": "Використовувати Matrix",
 	"notifyUseSynoChatLabel": "Використовувати Synology Chat",
-	"notifyChannelSynoChatLabel": "Канал Synology Chat"
+	"notifyChannelSynoChatLabel": "Канал Synology Chat",
+	"General": "Загальні"
 }

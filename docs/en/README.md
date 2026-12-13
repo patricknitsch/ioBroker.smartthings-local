@@ -68,7 +68,9 @@ change after a reboot.
 
 ## 4. Configuration
 
-Open the adapter instance settings. Under **Devices** you manage a list of
+Open the adapter instance settings. They are split into a **General** tab (the
+devices and the settings below) and a **Notifications** tab (see
+[section 15](#15-notifications)). Under **Devices** you manage a list of
 appliances; use the **+** button to add a row for each device:
 
 | Column                     | Description                                                                                                |
@@ -115,6 +117,7 @@ For a washer, for example, the channels below `<device>` are:
 | `control.course`                      | `program` (program selection, writable); on some appliances `bubbleSoak`, `preWash`, `intensive`, `extraRinse`, `quickDrive` (special functions, writable) |
 | `config.washer`                       | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)   |
 | `sensors.kidsLock`                    | `kidsLock`                                                  |
+| `sensors.drumClean`                   | `drumCleanRemaining` (wash cycles until the next recommended drum clean), `drumCleanLastCleaned` (time of the last drum clean) – only on appliances that report them |
 | `sensors.power`                       | `power` (`On`/`Off`; writable when the model supports it)   |
 | `sensors.energy`                      | `instantaneousPower` (W), `cumulativePower` (Wh)            |
 | `diagnostics.remoteControl`           | `value` – Smart Control on/off (read-only)                  |
@@ -324,7 +327,9 @@ the Device Manager card:
   rinse cycles, a **Special functions** icon (when the appliance reports them)
   with a dialog for Bubble Soak, Pre-wash, Intensive, Extra rinse and QuickDrive,
   plus a **Rename** action,
-- an **Info** button with all device information.
+- an **Info** button with all device information; it also shows the drum-clean
+  maintenance readings (due in … wash cycles, last cleaned) when the appliance
+  reports them.
 
 In the card settings, choose the **Instance**; the **Appliance** may be left
 empty, in which case the first appliance of the instance is shown. The writing
