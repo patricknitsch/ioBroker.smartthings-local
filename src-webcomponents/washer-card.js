@@ -32,6 +32,11 @@ const STATES = [
 	'config.washer.spinLevel',
 	'config.washer.rinseCycles',
 	'control.course.program',
+	'control.course.bubbleSoak',
+	'control.course.preWash',
+	'control.course.intensive',
+	'control.course.extraRinse',
+	'control.course.quickDrive',
 	'diagnostics.remoteControl.value',
 ];
 
@@ -49,6 +54,11 @@ const SAMPLE = {
 	'config.washer.spinLevel': '1200',
 	'config.washer.rinseCycles': '2',
 	'control.course.program': '1C',
+	'control.course.bubbleSoak': false,
+	'control.course.preWash': false,
+	'control.course.intensive': false,
+	'control.course.extraRinse': false,
+	'control.course.quickDrive': false,
 	'diagnostics.remoteControl.value': true,
 };
 
@@ -65,10 +75,20 @@ const T = {
 	pause: { en: 'Pause', de: 'Pause' },
 	stop: { en: 'Stop', de: 'Stoppen' },
 	program: { en: 'Program', de: 'Programm' },
+	generalFunctions: { en: 'General functions', de: 'Allgemeine Funktionen' },
+	specialFunctions: { en: 'Special functions', de: 'Sonderfunktionen' },
+	bubbleSoak: { en: 'Bubble Soak', de: 'Blasen-Einweichen' },
+	preWash: { en: 'Pre-wash', de: 'Vorwäsche' },
+	intensive: { en: 'Intensive', de: 'Intensiv' },
+	extraRinse: { en: 'Extra rinse', de: 'Extra-Spülen' },
+	quickDrive: { en: 'QuickDrive', de: 'QuickDrive' },
 	smartControl: { en: 'Smart Control', de: 'Intelligente Steuerung' },
 	smartControlOn: { en: 'Smart Control is on', de: 'Intelligente Steuerung ist an' },
 	smartControlOff: { en: 'Smart Control is off', de: 'Intelligente Steuerung ist aus' },
-	smartControlToggle: { en: 'Smart Control on/off', de: 'Intelligente Steuerung ein/aus' },
+	smartControlHint: {
+		en: 'Remote control is switched off on this appliance. Check your appliance’s manual for how to enable remote control before ioBroker can control it.',
+		de: 'Die Fernsteuerung ist bei diesem Gerät ausgeschaltet. Schauen Sie im Handbuch Ihres Geräts nach, wie Sie die Fernsteuerung aktivieren, bevor ioBroker es steuern kann.',
+	},
 	power: { en: 'Power', de: 'Betrieb' },
 	remainingTime: { en: 'Remaining time', de: 'Restzeit' },
 	progress: { en: 'Progress', de: 'Fortschritt' },
@@ -94,32 +114,45 @@ const T = {
 };
 
 /**
- * Writable settings of the card, one icon each, as on the Device Manager card.
+ * Everyday settings grouped behind one icon (program, temperature, spin, rinse),
+ * each a select of the values the appliance reported as allowed. Only settings
+ * the appliance reports are shown.
  *
- * @type {{action: string, state: string, icon: Parameters<typeof svg>[0], label: {en: string, de: string}}[]}
+ * @type {{action: string, state: string, label: {en: string, de: string}}[]}
  */
-const SETTINGS = [
-	{ action: 'power', state: 'sensors.power.power', icon: 'power', label: T.power },
-	{ action: 'program', state: 'control.course.program', icon: 'washer', label: T.program },
-	{
-		action: 'waterTemperature',
-		state: 'config.washer.waterTemperature',
-		icon: 'thermometer',
-		label: T.waterTemperature,
-	},
-	{ action: 'spinLevel', state: 'config.washer.spinLevel', icon: 'spin', label: T.spinLevel },
-	{ action: 'rinseCycles', state: 'config.washer.rinseCycles', icon: 'water', label: T.rinseCycles },
+const GENERAL = [
+	{ action: 'program', state: 'control.course.program', label: T.program },
+	{ action: 'waterTemperature', state: 'config.washer.waterTemperature', label: T.waterTemperature },
+	{ action: 'spinLevel', state: 'config.washer.spinLevel', label: T.spinLevel },
+	{ action: 'rinseCycles', state: 'config.washer.rinseCycles', label: T.rinseCycles },
 ];
 
 /**
- * Machine-state command buttons (written to the operational state).
+ * Machine-state command buttons (written to the operational state). `color`:
+ * start is green when it can run (Smart Control on) and red when it cannot,
+ * pause is blue, stop is always red.
  *
- * @type {{action: string, value: string, icon: Parameters<typeof svg>[0], label: {en: string, de: string}, sc: boolean}[]}
+ * @type {{action: string, value: string, icon: Parameters<typeof svg>[0], label: {en: string, de: string}, sc: boolean, color: 'sc' | Parameters<typeof svg>[1]}[]}
  */
 const COMMANDS = [
-	{ action: 'start', value: 'Run', icon: 'play', label: T.start, sc: true },
-	{ action: 'pause', value: 'Pause', icon: 'pause', label: T.pause, sc: true },
-	{ action: 'stop', value: 'Ready', icon: 'stop', label: T.stop, sc: true },
+	{ action: 'start', value: 'Run', icon: 'play', label: T.start, sc: true, color: 'sc' },
+	{ action: 'pause', value: 'Pause', icon: 'pause', label: T.pause, sc: true, color: 'info' },
+	{ action: 'stop', value: 'Ready', icon: 'stop', label: T.stop, sc: true, color: 'error' },
+];
+
+/**
+ * Special functions, grouped behind one icon so the card is not flooded with
+ * toggles. Each is a boolean state under `control.course`; it is offered only
+ * when the appliance reports it, and needs Smart Control on to write.
+ *
+ * @type {{action: string, state: string, label: {en: string, de: string}}[]}
+ */
+const SPECIAL = [
+	{ action: 'bubbleSoak', state: 'control.course.bubbleSoak', label: T.bubbleSoak },
+	{ action: 'preWash', state: 'control.course.preWash', label: T.preWash },
+	{ action: 'intensive', state: 'control.course.intensive', label: T.intensive },
+	{ action: 'extraRinse', state: 'control.course.extraRinse', label: T.extraRinse },
+	{ action: 'quickDrive', state: 'control.course.quickDrive', label: T.quickDrive },
 ];
 
 /**
@@ -234,6 +267,22 @@ select, input {
 .buttons button.primary { background: var(--iob-primary); color: var(--iob-primary-contrast); }
 `;
 
+/** Extra styles for the checkbox dialog (special functions) */
+const CHECK_STYLE = `
+.check { flex-direction: row; align-items: center; gap: 8px; padding: 5px 2px; font-size: 1em; color: var(--iob-text); cursor: pointer; }
+.check input { width: auto; min-width: 0; }
+`;
+
+/** Extra style for the Smart Control hint dialog */
+const HINT_STYLE = `
+.hint { white-space: pre-wrap; font-size: .95em; line-height: 1.4; color: var(--iob-text); }
+`;
+
+/** Extra style for the grouped settings dialog (several selects under each other) */
+const MULTI_STYLE = `
+.fields { display: flex; flex-direction: column; gap: 10px; }
+`;
+
 /**
  * @param {unknown} value text
  * @returns {string} HTML-escaped text
@@ -332,6 +381,17 @@ class WasherCard extends IobWebComponent {
 		return !obj || obj.common?.write !== false;
 	}
 
+	/** @returns {typeof SPECIAL} the special functions this appliance reports */
+	#specialPresent() {
+		if (this.editMode) {
+			return SPECIAL;
+		}
+		return SPECIAL.filter(s => {
+			const value = this.#val(s.state);
+			return value !== null && value !== undefined;
+		});
+	}
+
 	/** Without a chosen appliance, take the first one of the instance */
 	#findWasher() {
 		const instance = this.#instance;
@@ -395,7 +455,7 @@ class WasherCard extends IobWebComponent {
 				<div class="title">
 					<div class="name" title="${esc(name)}">${esc(name)}</div>
 				</div>
-				<div class="status">${this.#statusIcons(online)}</div>
+				<div class="status">${this.#statusIcons()}</div>
 				<button class="info-btn" data-info="1" title="${esc(this.text(T.moreInfo))}">${svg('info', 'info')}</button>
 			</div>
 			<div class="values">${this.#values()}</div>
@@ -403,20 +463,19 @@ class WasherCard extends IobWebComponent {
 	}
 
 	/**
-	 * Status icons as on the Device Manager card: connection, power, child lock
+	 * Status icons: Smart Control, power, child lock. The connection is already
+	 * shown by the header colour, so it gets no separate icon.
 	 *
-	 * @param {boolean} online appliance connected
 	 * @returns {string} HTML
 	 */
-	#statusIcons(online) {
-		const icons = [
-			`<span class="ico" title="${esc(this.text(online ? T.connected : T.disconnected))}">${svg(online ? 'home' : 'cloud', online ? 'ok' : 'error')}</span>`,
-		];
+	#statusIcons() {
+		/** @type {string[]} */
+		const icons = [];
 		const sc = this.#val('diagnostics.remoteControl.value');
 		if (sc !== null && sc !== undefined) {
 			const on = sc === true;
 			icons.push(
-				`<span class="ico" title="${esc(this.text(on ? T.smartControlOn : T.smartControlOff))}">${svg('remote', on ? 'ok' : 'inactive')}</span>`,
+				`<span class="ico" title="${esc(this.text(on ? T.smartControlOn : T.smartControlOff))}">${svg('remote', on ? 'ok' : 'error')}</span>`,
 			);
 		}
 		const power = String(this.#val('sensors.power.power') || '');
@@ -459,17 +518,17 @@ class WasherCard extends IobWebComponent {
 			.join('');
 	}
 
-	/** @returns {string} one icon per writable setting, plus rename */
+	/** @returns {string} the command icons, the grouped settings and rename */
 	#actions() {
 		const writable = this.#writable();
 		const offline = !writable && this.#base && !this.editMode && this.socket;
 		const scOn = this.#val('diagnostics.remoteControl.value') === true;
 		const scOff = this.#val('diagnostics.remoteControl.value') === false;
-		const scTitle = offline
-			? `${this.text(T.smartControlToggle)} – ${this.text(T.readOnly)}`
-			: this.text(T.smartControlToggle);
+		// Smart Control is read-only (it has to be enabled on the appliance); the
+		// icon shows the status and a click explains it. Green on, red off.
+		const scTitle = scOn ? this.text(T.smartControlOn) : this.text(T.smartControlOff);
 		const buttons = [
-			`<button class="action${this.#busy === 'smartControl' ? ' busy' : ''}" data-action="smartControl" title="${esc(scTitle)}" ${writable || this.editMode ? '' : 'disabled'}>${svg('remote', scOn ? 'ok' : 'inactive')}</button>`,
+			`<button class="action" data-action="smartControl" title="${esc(scTitle)}" ${this.editMode ? 'disabled' : ''}>${svg('remote', scOn ? 'ok' : 'error')}</button>`,
 			...COMMANDS.map(c => {
 				const needsSc = c.sc && scOff && !this.editMode;
 				const label = this.text(c.label);
@@ -478,13 +537,37 @@ class WasherCard extends IobWebComponent {
 					: offline
 						? `${label} – ${this.text(T.readOnly)}`
 						: label;
-				return `<button class="action${this.#busy === c.action ? ' busy' : ''}" data-action="${c.action}" title="${esc(title)}" ${(writable && !needsSc) || this.editMode ? '' : 'disabled'}>${svg(c.icon, 'info')}</button>`;
+				const color = c.color === 'sc' ? (scOn ? 'ok' : 'error') : c.color;
+				return `<button class="action${this.#busy === c.action ? ' busy' : ''}" data-action="${c.action}" title="${esc(title)}" ${(writable && !needsSc) || this.editMode ? '' : 'disabled'}>${svg(c.icon, color)}</button>`;
 			}),
-			...SETTINGS.filter(s => s.action !== 'power' || this.#powerWritable()).map(s => {
-				const label = this.text(s.label);
+			...(this.#powerWritable()
+				? (() => {
+						const label = this.text(T.power);
+						const title = offline ? `${label} – ${this.text(T.readOnly)}` : label;
+						return [
+							`<button class="action${this.#busy === 'power' ? ' busy' : ''}" data-action="power" title="${esc(title)}" ${writable || this.editMode ? '' : 'disabled'}>${svg('power', 'info')}</button>`,
+						];
+					})()
+				: []),
+			(() => {
+				const label = this.text(T.generalFunctions);
 				const title = offline ? `${label} – ${this.text(T.readOnly)}` : label;
-				return `<button class="action${this.#busy === s.action ? ' busy' : ''}" data-action="${s.action}" title="${esc(title)}" ${writable || this.editMode ? '' : 'disabled'}>${svg(s.icon, 'info')}</button>`;
-			}),
+				return `<button class="action${this.#busy === 'generalFunctions' ? ' busy' : ''}" data-action="generalFunctions" title="${esc(title)}" ${writable || this.editMode ? '' : 'disabled'}>${svg('sliders', 'info')}</button>`;
+			})(),
+			...(this.#specialPresent().length
+				? (() => {
+						const needsSc = scOff && !this.editMode;
+						const label = this.text(T.specialFunctions);
+						const title = needsSc
+							? `${label} – ${this.text(T.smartControlOff)}`
+							: offline
+								? `${label} – ${this.text(T.readOnly)}`
+								: label;
+						return [
+							`<button class="action${this.#busy === 'specialFunctions' ? ' busy' : ''}" data-action="specialFunctions" title="${esc(title)}" ${(writable && !needsSc) || this.editMode ? '' : 'disabled'}>${svg('bubble', 'info')}</button>`,
+						];
+					})()
+				: []),
 			`<button class="action" data-action="rename" title="${esc(this.text(T.rename))}" ${this.editMode ? 'disabled' : ''}>${svg('edit', 'info')}</button>`,
 		];
 		return `<div class="actions">${buttons.join('')}</div>`;
@@ -509,20 +592,25 @@ class WasherCard extends IobWebComponent {
 			this.#rename().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
 		}
-		if (COMMANDS.some(c => c.action === action) && this.#writable()) {
-			this.#machineCommand(action).catch(err => console.warn(`<${TAG}>: ${err}`));
+		if (action === 'smartControl') {
+			// Read-only: show the status and the "enable on the appliance" hint.
+			this.#smartControlInfo().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
 		}
-		if (action === 'smartControl' && this.#writable()) {
-			this.#toggleSmartControl().catch(err => console.warn(`<${TAG}>: ${err}`));
+		if (COMMANDS.some(c => c.action === action) && this.#writable()) {
+			this.#machineCommand(action).catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
 		}
 		if (action === 'power' && this.#writable()) {
 			this.#togglePower().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
 		}
-		if (action && this.#writable()) {
-			this.#editSetting(action).catch(err => console.warn(`<${TAG}>: ${err}`));
+		if (action === 'specialFunctions' && this.#writable()) {
+			this.#editSpecialFunctions().catch(err => console.warn(`<${TAG}>: ${err}`));
+			return;
+		}
+		if (action === 'generalFunctions' && this.#writable()) {
+			this.#editGeneralFunctions().catch(err => console.warn(`<${TAG}>: ${err}`));
 		}
 	}
 
@@ -575,18 +663,90 @@ class WasherCard extends IobWebComponent {
 	}
 
 	/**
-	 * Toggles Smart Control (remote control) on or off, written with ack false so
-	 * the adapter posts it to the appliance. Whether the appliance accepts it
-	 * depends on the model.
+	 * Shows the Smart Control (remote control) status. It is read-only: the
+	 * appliance does not let Smart Control be turned on over the network, it has
+	 * to be enabled on the appliance itself. When it is off, the hint explains
+	 * that; start, pause, stop and the special functions stay blocked until it is
+	 * on.
 	 */
-	async #toggleSmartControl() {
+	async #smartControlInfo() {
+		const on = this.#val('diagnostics.remoteControl.value') === true;
+		const text = on
+			? this.text(T.smartControlOn)
+			: `${this.text(T.smartControlOff)}\n\n${this.text(T.smartControlHint)}`;
+		const element = this.#themed();
+		const root = element.attachShadow({ mode: 'open' });
+		root.innerHTML = `<style>${DIALOG_STYLE}${HINT_STYLE}</style><div class="bar">${esc(this.text(T.smartControl))}</div><div class="hint">${esc(text)}</div><div class="buttons"><button type="button" class="primary" data-close="1">OK</button></div>`;
+		const close = () =>
+			element.dispatchEvent(new CustomEvent('iob-dialog-close', { detail: true, bubbles: true, composed: true }));
+		root.querySelector('[data-close]')?.addEventListener('click', () => close());
+		await this.openDialog({ title: T.smartControl, element, width: 420 });
+	}
+
+	/**
+	 * One dialog with a checkbox per special function the appliance reports
+	 * (bubble soak, pre-wash, intensive). Changed toggles are written with ack
+	 * false, so the adapter posts them to the appliance (which needs Smart
+	 * Control on and only accepts an "on" the selected program supports).
+	 */
+	async #editSpecialFunctions() {
 		const base = this.#base;
-		if (!base) {
+		const present = this.#specialPresent();
+		if (!base || !present.length) {
 			return;
 		}
-		const next = this.#val('diagnostics.remoteControl.value') !== true;
-		this.#markBusy('smartControl');
-		await this.setState(`${base}.diagnostics.remoteControl.value`, next);
+		const current = present.map(s => ({ fn: s, on: this.#val(s.state) === true }));
+		const chosen = await this.#checkboxDialog(
+			T.specialFunctions,
+			current.map(c => ({ label: this.text(c.fn.label), value: c.fn.action, checked: c.on })),
+		);
+		if (chosen === null) {
+			return;
+		}
+		let wrote = false;
+		for (const c of current) {
+			const next = chosen.includes(c.fn.action);
+			if (next !== c.on) {
+				wrote = true;
+				await this.setState(`${base}.${c.fn.state}`, next);
+			}
+		}
+		if (wrote) {
+			this.#markBusy('specialFunctions');
+		}
+	}
+
+	/**
+	 * A small dialog with a list of checkboxes, rendered by the card so it looks
+	 * the same in every host.
+	 *
+	 * @param {{en: string, de: string}} label dialog bar label
+	 * @param {{label: string, value: string, checked: boolean}[]} items the checkboxes
+	 * @returns {Promise<string[] | null>} the values that are checked, null if cancelled
+	 */
+	async #checkboxDialog(label, items) {
+		const element = this.#themed();
+		const root = element.attachShadow({ mode: 'open' });
+		const rows = items
+			.map(
+				i =>
+					`<label class="check"><input type="checkbox" name="${esc(i.value)}" ${i.checked ? 'checked' : ''}><span>${esc(i.label)}</span></label>`,
+			)
+			.join('');
+		root.innerHTML = `<style>${DIALOG_STYLE}${CHECK_STYLE}</style><form><div class="bar">${esc(this.text(label))}</div>${rows}<div class="buttons"><button type="button" data-close="1">${esc(this.text(T.cancel))}</button><button type="submit" class="primary">${esc(this.text(T.apply))}</button></div></form>`;
+		const form = /** @type {HTMLFormElement} */ (root.querySelector('form'));
+		const close = (/** @type {unknown} */ detail) =>
+			element.dispatchEvent(new CustomEvent('iob-dialog-close', { detail, bubbles: true, composed: true }));
+		form.addEventListener('submit', e => {
+			e.preventDefault();
+			const checked = [...form.querySelectorAll('input[type=checkbox]')]
+				.filter(i => /** @type {HTMLInputElement} */ (i).checked)
+				.map(i => /** @type {HTMLInputElement} */ (i).name);
+			close(checked);
+		});
+		root.querySelector('[data-close]')?.addEventListener('click', () => close(null));
+		const result = await this.openDialog({ title: label, element, width: 360 });
+		return Array.isArray(result) ? result : null;
 	}
 
 	/**
@@ -606,28 +766,96 @@ class WasherCard extends IobWebComponent {
 	}
 
 	/**
-	 * Dialog of a writable setting: a select of the values the appliance reported as allowed (a text field when
-	 * it reported none). The chosen value is written with ack false, so the adapter posts it to the appliance.
-	 *
-	 * @param {string} action data-action of the icon
+	 * One dialog for the everyday settings (program, temperature, spin, rinse),
+	 * each a select of the values the appliance reported as allowed, so the card
+	 * is not flooded with icons. Only settings the appliance reports are shown.
+	 * Changed values are written with ack false, so the adapter posts them.
 	 */
-	async #editSetting(action) {
+	async #editGeneralFunctions() {
 		const base = this.#base;
-		const setting = SETTINGS.find(s => s.action === action);
-		if (!base || !setting || !this.socket) {
+		if (!base || !this.socket) {
 			return;
 		}
-		const stateId = `${base}.${setting.state}`;
-		const obj = await this.socket.getObject(stateId).catch(() => null);
-		const state = await this.socket.getState(stateId).catch(() => null);
-		const options = toOptions(/** @type {any} */ (obj?.common?.states));
-		const value = state && state.val !== null && state.val !== undefined ? String(state.val) : '';
-		const chosen = await this.#dialog(setting.label, options, value);
-		if (chosen === null || chosen === '' || chosen === value) {
+		const socket = this.socket;
+		/** @type {{setting: (typeof GENERAL)[number], options: {label: string, value: string}[], value: string}[]} */
+		const fields = [];
+		for (const setting of GENERAL) {
+			const stateId = `${base}.${setting.state}`;
+			const obj = await socket.getObject(stateId).catch(() => null);
+			if (!obj) {
+				continue;
+			}
+			const state = await socket.getState(stateId).catch(() => null);
+			fields.push({
+				setting,
+				options: toOptions(/** @type {any} */ (obj?.common?.states)),
+				value: state && state.val !== null && state.val !== undefined ? String(state.val) : '',
+			});
+		}
+		if (!fields.length) {
 			return;
 		}
-		this.#markBusy(action);
-		await this.setState(stateId, chosen);
+		const chosen = await this.#multiSelectDialog(
+			T.generalFunctions,
+			fields.map(f => ({
+				name: f.setting.action,
+				label: this.text(f.setting.label),
+				options: f.options,
+				value: f.value,
+			})),
+		);
+		if (chosen === null) {
+			return;
+		}
+		let wrote = false;
+		for (const f of fields) {
+			const value = chosen[f.setting.action];
+			if (value !== undefined && value !== '' && value !== f.value) {
+				wrote = true;
+				await this.setState(`${base}.${f.setting.state}`, value);
+			}
+		}
+		if (wrote) {
+			this.#markBusy('generalFunctions');
+		}
+	}
+
+	/**
+	 * A small dialog with a list of selects, rendered by the card so it looks the
+	 * same in every host.
+	 *
+	 * @param {{en: string, de: string}} label dialog bar label
+	 * @param {{name: string, label: string, options: {label: string, value: string}[], value: string}[]} fields the selects
+	 * @returns {Promise<Record<string, string> | null>} the chosen values by name, null if cancelled
+	 */
+	async #multiSelectDialog(label, fields) {
+		const element = this.#themed();
+		const root = element.attachShadow({ mode: 'open' });
+		const rows = fields
+			.map(f => {
+				const field = f.options.length
+					? `<select name="${esc(f.name)}">${f.options.map(o => `<option value="${esc(o.value)}" ${o.value === f.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`
+					: `<input type="text" name="${esc(f.name)}" value="${esc(f.value)}">`;
+				return `<label>${esc(f.label)}${field}</label>`;
+			})
+			.join('');
+		root.innerHTML = `<style>${DIALOG_STYLE}${MULTI_STYLE}</style><form><div class="bar">${esc(this.text(label))}</div><div class="fields">${rows}</div><div class="buttons"><button type="button" data-close="1">${esc(this.text(T.cancel))}</button><button type="submit" class="primary">${esc(this.text(T.apply))}</button></div></form>`;
+		const form = /** @type {HTMLFormElement} */ (root.querySelector('form'));
+		const close = (/** @type {unknown} */ detail) =>
+			element.dispatchEvent(new CustomEvent('iob-dialog-close', { detail, bubbles: true, composed: true }));
+		form.addEventListener('submit', e => {
+			e.preventDefault();
+			/** @type {Record<string, string>} */
+			const out = {};
+			for (const input of form.querySelectorAll('[name]')) {
+				const el = /** @type {HTMLInputElement | HTMLSelectElement} */ (input);
+				out[el.name] = String(el.value ?? '').trim();
+			}
+			close(out);
+		});
+		root.querySelector('[data-close]')?.addEventListener('click', () => close(null));
+		const result = await this.openDialog({ title: label, element, width: 360 });
+		return result && typeof result === 'object' ? /** @type {Record<string, string>} */ (result) : null;
 	}
 
 	/**
