@@ -745,12 +745,16 @@ class SmartthingsLocal extends utils.Adapter {
 			return;
 		}
 		this.log.info(`[${conn.dev.id}] notification: ${message}`);
-		// Custom adapter scope; the typed scopes are the system ones only.
-		/** @type {any} */ (this)
-			.registerNotification('smartthings-local', category, message)
-			.catch((/** @type {unknown} */ error) =>
-				this.log.debug(`[${conn.dev.id}] could not register notification: ${this.errMsg(error)}`),
-			);
+		// The ioBroker notification system is optional (default on); when turned
+		// off, the message still goes to the chosen messaging providers below.
+		if (/** @type {any} */ (this.config).notifyIoBroker !== false) {
+			// Custom adapter scope; the typed scopes are the system ones only.
+			/** @type {any} */ (this)
+				.registerNotification('smartthings-local', category, message)
+				.catch((/** @type {unknown} */ error) =>
+					this.log.debug(`[${conn.dev.id}] could not register notification: ${this.errMsg(error)}`),
+				);
+		}
 		// Direct dispatch to the messaging providers chosen in the settings (no-op
 		// unless the user enabled it); independent of the ioBroker notification system.
 		sendNotification(this, message).catch((/** @type {unknown} */ error) =>

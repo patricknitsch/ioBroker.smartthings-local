@@ -300,7 +300,9 @@ States (z. B. `<gerät>.config.washer.waterTemperature`) mit `ack: false` gesteu
 Im ioBroker-Admin die Adapter-Instanz öffnen und zum Reiter **Gerätemanager**
 wechseln. Jedes konfigurierte Gerät erscheint als kompakte Karte mit:
 
-- seinem **Verbindungsstatus** (die Karte wird rot, wenn das Gerät offline ist),
+- seinem **Verbindungsstatus**: Das Geräte-Icon trägt ein kleines
+  Online/Offline-Badge (grün verbunden, grau getrennt), und die Karte wird rot,
+  wenn das Gerät offline ist,
 - **Live-Anzeigen** der aktuellen Werte, darunter die **intelligente Steuerung**
   (Smart Control), Zustand, Betrieb, Fortschritt, Restzeit, Waschtemperatur,
   Schleuderdrehzahl, Spülgänge und Kindersicherung,
@@ -375,6 +377,11 @@ Jede Kategorie lässt sich in den Instanzeinstellungen unter
 **Benachrichtigungen** einzeln ein- oder ausschalten (Standard: alle aktiv). Beim
 Verbinden eines Geräts wird für dessen Anfangszustand keine Benachrichtigung
 ausgelöst; gemeldet werden nur anschließende Änderungen.
+
+Mit der Option **ioBroker-Benachrichtigungssystem verwenden** (Standard: an) lässt
+sich die Nutzung des ioBroker-Benachrichtigungssystems abschalten. Ist sie aus,
+gehen die ausgewählten Ereignisse nur noch an die unten gewählten
+Benachrichtigungs-Anbieter (sofern aktiviert).
 
 ### Anbieter auswählen
 

@@ -38,5 +38,7 @@
 	"notifyUseMatrixLabel": "Matrix verwenden",
 	"notifyUseSynoChatLabel": "Synology Chat verwenden",
 	"notifyChannelSynoChatLabel": "Synology-Chat-Kanal",
-	"General": "Allgemein"
+	"General": "Allgemein",
+	"notifyIoBrokerLabel": "ioBroker-Benachrichtigungssystem verwenden",
+	"notifyIoBrokerHelp": "Wenn aus, werden Ereignisse nur an die unten gewählten Benachrichtigungs-Anbieter gesendet (sofern aktiviert), nicht an das ioBroker-Benachrichtigungssystem."
 }

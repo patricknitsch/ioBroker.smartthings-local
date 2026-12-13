@@ -38,5 +38,7 @@
 	"notifyUseMatrixLabel": "Użyj Matrix",
 	"notifyUseSynoChatLabel": "Użyj Synology Chat",
 	"notifyChannelSynoChatLabel": "Kanał Synology Chat",
-	"General": "Ogólne"
+	"General": "Ogólne",
+	"notifyIoBrokerLabel": "Użyj systemu powiadomień ioBroker",
+	"notifyIoBrokerHelp": "Gdy wyłączone, zdarzenia są wysyłane tylko do wybranych poniżej dostawców wiadomości (jeśli włączone), a nie do systemu powiadomień ioBroker."
 }

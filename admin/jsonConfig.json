@@ -129,6 +129,18 @@
 					"lg": 12,
 					"xl": 12
 				},
+				"notifyIoBroker": {
+					"type": "checkbox",
+					"label": "notifyIoBrokerLabel",
+					"help": "notifyIoBrokerHelp",
+					"default": true,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
 				"notifyProgramStarted": {
 					"type": "checkbox",
 					"label": "Notify when a program starts",

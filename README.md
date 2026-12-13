@@ -81,6 +81,8 @@ here only to describe the supported hardware.
 
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Device Manager card: the appliance icon now carries the online/offline badge directly (green when connected, grey when not)
+- (patricknitsch) Notifications: a new checkbox makes the ioBroker notification system optional – when off, events still go to the chosen messaging providers (Telegram, Pushover, …) only
 - (patricknitsch) New drum-clean maintenance readings for the washer: how many wash cycles remain until the next recommended drum clean, and when it was last cleaned – shown in the object tree and in the appliance information of the dashboard card, on appliances that report them
 - (patricknitsch) Admin settings: the notification options moved to their own tab, so the settings page stays clear
 - (patricknitsch) Smart Control status is checked more often, so a change made on the appliance shows up faster

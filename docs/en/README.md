@@ -286,7 +286,9 @@ writable states (e.g. `<device>.config.washer.waterTemperature`) with `ack: fals
 In ioBroker Admin, open the adapter instance and switch to the **Device Manager**
 tab. Each configured appliance appears as a compact card with:
 
-- its **connection status** (the card turns red when the appliance is offline),
+- its **connection status**: the appliance icon carries a small online/offline
+  badge (green when connected, grey when not), and the card turns red when the
+  appliance is offline,
 - **live indicators** for the current values, including **Smart Control**, state,
   power, progress, remaining time, water temperature, spin level, rinse cycles and
   child lock,
@@ -357,6 +359,10 @@ Reported events:
 Each category can be turned on or off individually in the instance settings under
 **Notifications** (default: all on). Connecting a device raises no notification
 for its initial state; only subsequent changes are reported.
+
+The option **Use the ioBroker notification system** (default: on) makes that path
+optional. When it is off, the selected events are only sent to the messaging
+providers chosen below (if enabled), not to the ioBroker notification system.
 
 ### Choosing a provider
 
