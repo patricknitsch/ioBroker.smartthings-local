@@ -81,6 +81,7 @@ here only to describe the supported hardware.
 
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Notifications: get notified when a program finishes, a device reports an error, goes offline or comes back online, or the child lock changes – each can be switched on or off in the settings and is routed through the ioBroker notification system
 - (patricknitsch) Groundwork for supporting more appliance types: each device type now lives in its own module, so a new appliance can be added as a single file
 - (patricknitsch) Washer: start, pause and stop the appliance and choose the program locally – as states and in the Device Manager / dashboard card (starting and pausing need Smart Control enabled on the appliance)
 - (patricknitsch) Resource dump: added a control probe that reports the machine state, Smart Control status and the selectable programs, and safely tests whether local start/pause/stop writes are accepted

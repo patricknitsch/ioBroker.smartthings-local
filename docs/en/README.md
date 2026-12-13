@@ -16,6 +16,7 @@
 12. [MCP and agent help](#12-mcp-and-agent-help)
 13. [Device Manager](#13-device-manager)
 14. [Dashboard card (web component)](#14-dashboard-card-web-component)
+15. [Notifications](#15-notifications)
 
 ---
 
@@ -295,3 +296,25 @@ the Device Manager card:
 In the card settings, choose the **Instance**; the **Appliance** may be left
 empty, in which case the first appliance of the instance is shown. The writing
 actions are disabled while the appliance is disconnected.
+
+---
+
+## 15. Notifications
+
+The adapter reports important events through the **ioBroker notification system**.
+Such notifications show up in the admin UI and are forwarded by a configured
+messaging adapter (e.g. Telegram, Pushover, e-mail), provided one is set up to
+forward them.
+
+Reported events:
+
+| Event | When | Severity |
+|---|---|---|
+| **Program finished** | the device progress reaches "Finish" | info |
+| **Error or fault** | the device reports an alarm (`/alarms/vs/0`) | alert |
+| **Device offline/online** | the connection to the device drops or comes back | info |
+| **Child lock** | the child-lock value changes | info |
+
+Each of the four categories can be turned on or off individually in the instance
+settings under **Notifications** (default: all on). Connecting a device raises no
+notification for its initial state; only subsequent changes are reported.

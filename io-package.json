@@ -109,11 +109,176 @@
 			}
 		]
 	},
+	"notifications": [
+		{
+			"scope": "smartthings-local",
+			"name": {
+				"en": "SmartThings Local",
+				"de": "SmartThings Local",
+				"ru": "SmartThings Local",
+				"pt": "SmartThings Local",
+				"nl": "SmartThings Local",
+				"fr": "SmartThings Local",
+				"it": "SmartThings Local",
+				"es": "SmartThings Local",
+				"pl": "SmartThings Local",
+				"uk": "SmartThings Local",
+				"zh-cn": "SmartThings Local"
+			},
+			"description": {
+				"en": "Notifications about your local appliances",
+				"de": "Benachrichtigungen über deine lokalen Geräte",
+				"ru": "Уведомления о ваших локальных устройствах",
+				"pt": "Notificações sobre os seus aparelhos locais",
+				"nl": "Meldingen over je lokale apparaten",
+				"fr": "Notifications concernant vos appareils locaux",
+				"it": "Notifiche sui tuoi elettrodomestici locali",
+				"es": "Notificaciones sobre tus electrodomésticos locales",
+				"pl": "Powiadomienia o Twoich lokalnych urządzeniach",
+				"uk": "Сповіщення про ваші локальні пристрої",
+				"zh-cn": "关于您本地设备的通知"
+			},
+			"categories": [
+				{
+					"category": "programFinished",
+					"name": {
+						"en": "Program finished",
+						"de": "Programm fertig",
+						"ru": "Программа завершена",
+						"pt": "Programa concluído",
+						"nl": "Programma klaar",
+						"fr": "Programme terminé",
+						"it": "Programma terminato",
+						"es": "Programa finalizado",
+						"pl": "Program zakończony",
+						"uk": "Програму завершено",
+						"zh-cn": "程序已完成"
+					},
+					"description": {
+						"en": "A device has finished its program",
+						"de": "Ein Gerät hat sein Programm beendet",
+						"ru": "Устройство завершило свою программу",
+						"pt": "Um aparelho terminou o seu programa",
+						"nl": "Een apparaat heeft zijn programma voltooid",
+						"fr": "Un appareil a terminé son programme",
+						"it": "Un dispositivo ha terminato il suo programma",
+						"es": "Un dispositivo ha finalizado su programa",
+						"pl": "Urządzenie zakończyło swój program",
+						"uk": "Пристрій завершив свою програму",
+						"zh-cn": "设备已完成其程序"
+					},
+					"severity": "notify",
+					"regex": [],
+					"limit": 10
+				},
+				{
+					"category": "deviceFault",
+					"name": {
+						"en": "Error or fault",
+						"de": "Fehler oder Störung",
+						"ru": "Ошибка или неисправность",
+						"pt": "Erro ou falha",
+						"nl": "Fout of storing",
+						"fr": "Erreur ou panne",
+						"it": "Errore o guasto",
+						"es": "Error o avería",
+						"pl": "Błąd lub usterka",
+						"uk": "Помилка або несправність",
+						"zh-cn": "错误或故障"
+					},
+					"description": {
+						"en": "A device reported an error or fault",
+						"de": "Ein Gerät hat einen Fehler oder eine Störung gemeldet",
+						"ru": "Устройство сообщило об ошибке или неисправности",
+						"pt": "Um aparelho relatou um erro ou falha",
+						"nl": "Een apparaat meldde een fout of storing",
+						"fr": "Un appareil a signalé une erreur ou une panne",
+						"it": "Un dispositivo ha segnalato un errore o un guasto",
+						"es": "Un dispositivo informó de un error o avería",
+						"pl": "Urządzenie zgłosiło błąd lub usterkę",
+						"uk": "Пристрій повідомив про помилку або несправність",
+						"zh-cn": "设备报告了错误或故障"
+					},
+					"severity": "alert",
+					"regex": [],
+					"limit": 10
+				},
+				{
+					"category": "deviceConnection",
+					"name": {
+						"en": "Device offline/online",
+						"de": "Gerät offline/online",
+						"ru": "Устройство офлайн/онлайн",
+						"pt": "Aparelho offline/online",
+						"nl": "Apparaat offline/online",
+						"fr": "Appareil hors ligne/en ligne",
+						"it": "Dispositivo offline/online",
+						"es": "Dispositivo sin conexión/en línea",
+						"pl": "Urządzenie offline/online",
+						"uk": "Пристрій офлайн/онлайн",
+						"zh-cn": "设备离线/在线"
+					},
+					"description": {
+						"en": "A device went offline or came back online",
+						"de": "Ein Gerät ist offline gegangen oder wieder online",
+						"ru": "Устройство отключилось или снова подключилось",
+						"pt": "Um aparelho ficou offline ou voltou a ficar online",
+						"nl": "Een apparaat ging offline of kwam weer online",
+						"fr": "Un appareil est passé hors ligne ou est revenu en ligne",
+						"it": "Un dispositivo è andato offline o è tornato online",
+						"es": "Un dispositivo se desconectó o volvió a conectarse",
+						"pl": "Urządzenie przeszło w tryb offline lub wróciło online",
+						"uk": "Пристрій вимкнувся або знову підключився",
+						"zh-cn": "设备离线或重新上线"
+					},
+					"severity": "notify",
+					"regex": [],
+					"limit": 10
+				},
+				{
+					"category": "childLock",
+					"name": {
+						"en": "Child lock",
+						"de": "Kindersicherung",
+						"ru": "Блокировка от детей",
+						"pt": "Bloqueio para crianças",
+						"nl": "Kinderslot",
+						"fr": "Sécurité enfants",
+						"it": "Sicurezza bambini",
+						"es": "Bloqueo para niños",
+						"pl": "Blokada rodzicielska",
+						"uk": "Блокування від дітей",
+						"zh-cn": "童锁"
+					},
+					"description": {
+						"en": "The child lock of a device changed",
+						"de": "Die Kindersicherung eines Geräts hat sich geändert",
+						"ru": "Блокировка от детей устройства изменилась",
+						"pt": "O bloqueio para crianças de um aparelho mudou",
+						"nl": "Het kinderslot van een apparaat is gewijzigd",
+						"fr": "La sécurité enfants d'un appareil a changé",
+						"it": "La sicurezza bambini di un dispositivo è cambiata",
+						"es": "El bloqueo para niños de un dispositivo cambió",
+						"pl": "Blokada rodzicielska urządzenia zmieniła się",
+						"uk": "Блокування від дітей пристрою змінилося",
+						"zh-cn": "设备的童锁已更改"
+					},
+					"severity": "notify",
+					"regex": [],
+					"limit": 10
+				}
+			]
+		}
+	],
 	"native": {
 		"devices": [],
 		"uuid": "ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9",
 		"reconnectInterval": 15,
-		"resourceDump": false
+		"resourceDump": false,
+		"notifyProgramFinished": true,
+		"notifyDeviceFault": true,
+		"notifyDeviceConnection": true,
+		"notifyChildLock": true
 	},
 	"objects": [],
 	"instanceObjects": [

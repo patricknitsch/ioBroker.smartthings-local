@@ -11,5 +11,11 @@
 	"OCF client UUID": "OCF 客户端 UUID",
 	"Identity sent to the device in the client certificate. Only change this if you know what you are doing.": "在客户端证书中发送给设备的身份标识。请仅在了解其作用时更改。",
 	"Log all device resources (debug)": "记录所有设备资源（调试）",
-	"When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.": "启用后，每个设备的原始 OCF 资源会在连接后写入日志一次。用它来报告不受支持的设备，然后再关闭。"
+	"When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.": "启用后，每个设备的原始 OCF 资源会在连接后写入日志一次。用它来报告不受支持的设备，然后再关闭。",
+	"Notifications": "通知",
+	"Raised through the ioBroker notification system and forwarded by any configured messaging adapter.": "通过 ioBroker 通知系统触发，并由任何已配置的消息适配器转发。",
+	"Notify when a program finishes": "程序完成时通知",
+	"Notify on an error or fault": "发生错误或故障时通知",
+	"Notify when a device goes offline or online": "设备离线或上线时通知",
+	"Notify when the child lock changes": "童锁更改时通知"
 }

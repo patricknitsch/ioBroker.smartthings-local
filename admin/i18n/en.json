@@ -11,5 +11,11 @@
 	"OCF client UUID": "OCF client UUID",
 	"Identity sent to the device in the client certificate. Only change this if you know what you are doing.": "Identity sent to the device in the client certificate. Only change this if you know what you are doing.",
 	"Log all device resources (debug)": "Log all device resources (debug)",
-	"When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.": "When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again."
+	"When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.": "When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device, then turn it off again.",
+	"Notifications": "Notifications",
+	"Raised through the ioBroker notification system and forwarded by any configured messaging adapter.": "Raised through the ioBroker notification system and forwarded by any configured messaging adapter.",
+	"Notify when a program finishes": "Notify when a program finishes",
+	"Notify on an error or fault": "Notify on an error or fault",
+	"Notify when a device goes offline or online": "Notify when a device goes offline or online",
+	"Notify when the child lock changes": "Notify when the child lock changes"
 }
