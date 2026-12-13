@@ -20,6 +20,7 @@ const { SmartthingsDeviceManagement } = require('./lib/deviceManagement');
 const { getWasherOptions } = require('./lib/webComponents');
 const notifications = require('./lib/notifications');
 const { CATEGORIES, notificationMessage } = require('./lib/notificationMessages');
+const { sendNotification } = require('./lib/notificationManager');
 
 const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
 
@@ -559,6 +560,10 @@ class SmartthingsLocal extends utils.Adapter {
 			if (typeof progress === 'string') {
 				next.progress = progress;
 			}
+			const remainingTime = data[`${notifications.PREFIX}remainingTime`];
+			if (typeof remainingTime === 'string') {
+				next.remainingTime = remainingTime;
+			}
 		} else if (res.channel === 'kidsLock') {
 			const kidsLock = data[`${notifications.PREFIX}kidsLock`];
 			if (typeof kidsLock === 'string') {
@@ -607,6 +612,11 @@ class SmartthingsLocal extends utils.Adapter {
 			.catch((/** @type {unknown} */ error) =>
 				this.log.debug(`[${conn.dev.id}] could not register notification: ${this.errMsg(error)}`),
 			);
+		// Direct dispatch to the messaging providers chosen in the settings (no-op
+		// unless the user enabled it); independent of the ioBroker notification system.
+		sendNotification(this, message).catch((/** @type {unknown} */ error) =>
+			this.log.debug(`[${conn.dev.id}] could not send notification: ${this.errMsg(error)}`),
+		);
 	}
 
 	/**

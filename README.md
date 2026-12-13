@@ -81,6 +81,8 @@ here only to describe the supported hardware.
 
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Notifications: choose the messaging provider yourself – send directly to Telegram, Pushover, WhatsApp, Email, Signal, Matrix or Synology Chat and pick the instance per provider (auto-detected when left empty), which helps when several messaging instances run
+- (patricknitsch) Notifications: new "program started" message including the runtime, next to "program finished"
 - (patricknitsch) Smart Control & power: the Smart Control status is now shown on the Device Manager and dashboard card and can be switched on/off there (if the appliance allows it); start, pause and stop all require Smart Control; on models that ignore power on/off, the power switch is shown read-only
 - (patricknitsch) Notifications: get notified when a program finishes, a device reports an error, goes offline or comes back online, or the child lock changes – each can be switched on or off in the settings and is routed through the ioBroker notification system
 - (patricknitsch) Groundwork for supporting more appliance types: each device type now lives in its own module, so a new appliance can be added as a single file

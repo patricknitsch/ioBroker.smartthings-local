@@ -90,9 +90,7 @@
 		"adminUI": {
 			"config": "json"
 		},
-		"webComponents": [
-			"webcomponents/washer-card.json"
-		],
+		"webComponents": ["webcomponents/washer-card.json"],
 		"messagebox": true,
 		"supportedMessages": {
 			"help": true,
@@ -139,6 +137,38 @@
 				"zh-cn": "关于您本地设备的通知"
 			},
 			"categories": [
+				{
+					"category": "programStarted",
+					"name": {
+						"en": "Program started",
+						"de": "Programm gestartet",
+						"ru": "Программа запущена",
+						"pt": "Programa iniciado",
+						"nl": "Programma gestart",
+						"fr": "Programme démarré",
+						"it": "Programma avviato",
+						"es": "Programa iniciado",
+						"pl": "Program uruchomiony",
+						"uk": "Програму запущено",
+						"zh-cn": "程序已启动"
+					},
+					"description": {
+						"en": "A device has started a program (with its runtime)",
+						"de": "Ein Gerät hat ein Programm gestartet (mit Laufzeit)",
+						"ru": "Устройство запустило программу (с указанием времени работы)",
+						"pt": "Um aparelho iniciou um programa (com o seu tempo de execução)",
+						"nl": "Een apparaat heeft een programma gestart (met looptijd)",
+						"fr": "Un appareil a démarré un programme (avec sa durée)",
+						"it": "Un dispositivo ha avviato un programma (con la sua durata)",
+						"es": "Un dispositivo ha iniciado un programa (con su duración)",
+						"pl": "Urządzenie uruchomiło program (z czasem działania)",
+						"uk": "Пристрій запустив програму (із тривалістю)",
+						"zh-cn": "设备已启动程序（含运行时间）"
+					},
+					"severity": "notify",
+					"regex": [],
+					"limit": 10
+				},
 				{
 					"category": "programFinished",
 					"name": {
@@ -275,10 +305,34 @@
 		"uuid": "ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9",
 		"reconnectInterval": 15,
 		"resourceDump": false,
+		"notifyProgramStarted": true,
 		"notifyProgramFinished": true,
 		"notifyDeviceFault": true,
 		"notifyDeviceConnection": true,
-		"notifyChildLock": true
+		"notifyChildLock": true,
+		"notifyEnabled": false,
+		"notifyUseTelegram": false,
+		"notifyInstanceTelegram": "",
+		"notifyUserTelegram": "",
+		"notifyUsePushover": false,
+		"notifyInstancePushover": "",
+		"notifyDevicePushover": "",
+		"notifyTitlePushover": "SmartThings Local",
+		"notifyUseWhatsapp": false,
+		"notifyInstanceWhatsapp": "",
+		"notifyPhoneWhatsapp": "",
+		"notifyUseEmail": false,
+		"notifyInstanceEmail": "",
+		"notifyEmailTo": "",
+		"notifyEmailSubject": "SmartThings Local",
+		"notifyUseSignal": false,
+		"notifyInstanceSignal": "",
+		"notifyPhoneSignal": "",
+		"notifyUseMatrix": false,
+		"notifyInstanceMatrix": "",
+		"notifyUseSynoChat": false,
+		"notifyInstanceSynoChat": "",
+		"notifyChannelSynoChat": ""
 	},
 	"objects": [],
 	"instanceObjects": [
