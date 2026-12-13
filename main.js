@@ -15,7 +15,7 @@ const cert = require('./lib/cert');
 const deviceTypes = require('./lib/deviceTypes');
 const { normalizeDevices, assignIds } = require('./lib/devices');
 const { getAdapterHelp } = require('./lib/help');
-const { collectDumpPaths } = require('./lib/resourceDump');
+const { collectDumpPaths, PREFIX, optionValue, parseEditCourseList, remoteControlOn } = require('./lib/resourceDump');
 const { SmartthingsDeviceManagement } = require('./lib/deviceManagement');
 const { getWasherOptions } = require('./lib/webComponents');
 
@@ -286,6 +286,75 @@ class SmartthingsLocal extends utils.Adapter {
 			}
 		}
 		this.log.info(`[${conn.dev.id}] resource dump end`);
+		await this.controlProbe(conn);
+	}
+
+	/**
+	 * Debug probe for local control. Reports the machine state, Smart Control
+	 * (remote control) status and the live course list, then writes the
+	 * *current* machine state back to /operational/state/vs/0 unchanged. That
+	 * write requests no state transition, so it is safe whether the appliance
+	 * is idle or running, and its response code tells us whether this
+	 * transport accepts control writes (start/pause/stop) at all. Runs only in
+	 * the opt-in resource-dump mode, right after the dump.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 */
+	async controlProbe(conn) {
+		const client = conn.client;
+		if (!client) {
+			return;
+		}
+		this.log.info(`[${conn.dev.id}] control probe start`);
+		/**
+		 * Read one resource, returning its representation or null.
+		 *
+		 * @param {string} path - OCF path to read.
+		 * @returns {Promise<Record<string, unknown> | null>} The representation, or null.
+		 */
+		const read = async path => {
+			try {
+				const r = await client.get(path);
+				return r.code === RESPONSE_2_05 && r.data && typeof r.data === 'object'
+					? /** @type {Record<string, unknown>} */ (r.data)
+					: null;
+			} catch {
+				return null;
+			}
+		};
+
+		const rc = remoteControlOn(await read('remotectrl/0'), await read('remotectrl/vs/0'));
+		this.log.info(
+			`[${conn.dev.id}] PROBE smart-control (remote control) = ${rc === null ? 'not reported' : rc ? 'ON' : 'OFF'}`,
+		);
+
+		const course = await read('course/vs/0');
+		const current = course ? optionValue(course[`${PREFIX}options`], 'Course') : null;
+		const codes = parseEditCourseList((await read('wm/editcourse/vs/0'))?.[`${PREFIX}editCourseList`]);
+		this.log.info(
+			`[${conn.dev.id}] PROBE current course = ${current || 'unknown'}, selectable courses = ${codes.length ? codes.join(', ') : 'none reported'}`,
+		);
+
+		const op = await read('operational/state/vs/0');
+		const state = op ? op[`${PREFIX}state`] : undefined;
+		if (typeof state !== 'string') {
+			this.log.info(`[${conn.dev.id}] PROBE operational state not readable -- skipping safe write-back`);
+			this.log.info(`[${conn.dev.id}] control probe end`);
+			return;
+		}
+		this.log.info(
+			`[${conn.dev.id}] PROBE machine state = ${state}; writing it back unchanged (no-op) to test control writes`,
+		);
+		try {
+			const w = await client.post('operational/state/vs/0', { [`${PREFIX}state`]: state });
+			const ok = w.code === RESPONSE_2_04 || w.code === RESPONSE_2_05;
+			this.log.info(
+				`[${conn.dev.id}] PROBE write /operational/state/vs/0 => ${codeToString(w.code)} -- ${ok ? 'ACCEPTED: local start/pause/stop should work' : 'rejected'}`,
+			);
+		} catch (error) {
+			this.log.info(`[${conn.dev.id}] PROBE write /operational/state/vs/0 => failed (${this.errMsg(error)})`);
+		}
+		this.log.info(`[${conn.dev.id}] control probe end`);
 	}
 
 	/**
