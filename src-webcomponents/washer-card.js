@@ -65,7 +65,10 @@ const T = {
 	pause: { en: 'Pause', de: 'Pause' },
 	stop: { en: 'Stop', de: 'Stoppen' },
 	program: { en: 'Program', de: 'Programm' },
-	smartControlOff: { en: 'Smart Control is off', de: 'Smart Control ist aus' },
+	smartControl: { en: 'Smart Control', de: 'Intelligente Steuerung' },
+	smartControlOn: { en: 'Smart Control is on', de: 'Intelligente Steuerung ist an' },
+	smartControlOff: { en: 'Smart Control is off', de: 'Intelligente Steuerung ist aus' },
+	smartControlToggle: { en: 'Smart Control on/off', de: 'Intelligente Steuerung ein/aus' },
 	power: { en: 'Power', de: 'Betrieb' },
 	remainingTime: { en: 'Remaining time', de: 'Restzeit' },
 	progress: { en: 'Progress', de: 'Fortschritt' },
@@ -116,7 +119,7 @@ const SETTINGS = [
 const COMMANDS = [
 	{ action: 'start', value: 'Run', icon: 'play', label: T.start, sc: true },
 	{ action: 'pause', value: 'Pause', icon: 'pause', label: T.pause, sc: true },
-	{ action: 'stop', value: 'Ready', icon: 'stop', label: T.stop, sc: false },
+	{ action: 'stop', value: 'Ready', icon: 'stop', label: T.stop, sc: true },
 ];
 
 /**
@@ -320,7 +323,13 @@ class WasherCard extends IobWebComponent {
 	 */
 	getObjectIds(settings) {
 		const base = String(settings.washer || '') || this.#autoBase;
-		return base ? [base] : [];
+		return base ? [base, `${base}.sensors.power.power`] : [];
+	}
+
+	/** @returns {boolean} the appliance acts on power on/off (read-only otherwise) */
+	#powerWritable() {
+		const obj = this.objects[`${this.#base}.sensors.power.power`];
+		return !obj || obj.common?.write !== false;
 	}
 
 	/** Without a chosen appliance, take the first one of the instance */
@@ -403,6 +412,13 @@ class WasherCard extends IobWebComponent {
 		const icons = [
 			`<span class="ico" title="${esc(this.text(online ? T.connected : T.disconnected))}">${svg(online ? 'home' : 'cloud', online ? 'ok' : 'error')}</span>`,
 		];
+		const sc = this.#val('diagnostics.remoteControl.value');
+		if (sc !== null && sc !== undefined) {
+			const on = sc === true;
+			icons.push(
+				`<span class="ico" title="${esc(this.text(on ? T.smartControlOn : T.smartControlOff))}">${svg('remote', on ? 'ok' : 'inactive')}</span>`,
+			);
+		}
 		const power = String(this.#val('sensors.power.power') || '');
 		if (power) {
 			const on = power === 'on' || power === 'true';
@@ -447,8 +463,13 @@ class WasherCard extends IobWebComponent {
 	#actions() {
 		const writable = this.#writable();
 		const offline = !writable && this.#base && !this.editMode && this.socket;
+		const scOn = this.#val('diagnostics.remoteControl.value') === true;
 		const scOff = this.#val('diagnostics.remoteControl.value') === false;
+		const scTitle = offline
+			? `${this.text(T.smartControlToggle)} – ${this.text(T.readOnly)}`
+			: this.text(T.smartControlToggle);
 		const buttons = [
+			`<button class="action${this.#busy === 'smartControl' ? ' busy' : ''}" data-action="smartControl" title="${esc(scTitle)}" ${writable || this.editMode ? '' : 'disabled'}>${svg('remote', scOn ? 'ok' : 'inactive')}</button>`,
 			...COMMANDS.map(c => {
 				const needsSc = c.sc && scOff && !this.editMode;
 				const label = this.text(c.label);
@@ -459,7 +480,7 @@ class WasherCard extends IobWebComponent {
 						: label;
 				return `<button class="action${this.#busy === c.action ? ' busy' : ''}" data-action="${c.action}" title="${esc(title)}" ${(writable && !needsSc) || this.editMode ? '' : 'disabled'}>${svg(c.icon, 'info')}</button>`;
 			}),
-			...SETTINGS.map(s => {
+			...SETTINGS.filter(s => s.action !== 'power' || this.#powerWritable()).map(s => {
 				const label = this.text(s.label);
 				const title = offline ? `${label} – ${this.text(T.readOnly)}` : label;
 				return `<button class="action${this.#busy === s.action ? ' busy' : ''}" data-action="${s.action}" title="${esc(title)}" ${writable || this.editMode ? '' : 'disabled'}>${svg(s.icon, 'info')}</button>`;
@@ -490,6 +511,10 @@ class WasherCard extends IobWebComponent {
 		}
 		if (COMMANDS.some(c => c.action === action) && this.#writable()) {
 			this.#machineCommand(action).catch(err => console.warn(`<${TAG}>: ${err}`));
+			return;
+		}
+		if (action === 'smartControl' && this.#writable()) {
+			this.#toggleSmartControl().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
 		}
 		if (action === 'power' && this.#writable()) {
@@ -547,6 +572,21 @@ class WasherCard extends IobWebComponent {
 		const next = String(this.#val('sensors.power.power')).toLowerCase() === 'on' ? 'Off' : 'On';
 		this.#markBusy('power');
 		await this.setState(`${base}.sensors.power.power`, next);
+	}
+
+	/**
+	 * Toggles Smart Control (remote control) on or off, written with ack false so
+	 * the adapter posts it to the appliance. Whether the appliance accepts it
+	 * depends on the model.
+	 */
+	async #toggleSmartControl() {
+		const base = this.#base;
+		if (!base) {
+			return;
+		}
+		const next = this.#val('diagnostics.remoteControl.value') !== true;
+		this.#markBusy('smartControl');
+		await this.setState(`${base}.diagnostics.remoteControl.value`, next);
 	}
 
 	/**

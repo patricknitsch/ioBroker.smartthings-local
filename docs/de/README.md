@@ -117,9 +117,10 @@ Namen abgeleitete ID):
 | `<gerät>.control.course`                       | `program` (Programmwahl, schreibbar)                          |
 | `<gerät>.config.washer`                        | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar)   |
 | `<gerät>.sensors.kidsLock`                     | `kidsLock`                                                    |
-| `<gerät>.sensors.power`                        | `power` (`On`/`Off`, schreibbar)                              |
+| `<gerät>.sensors.power`                        | `power` (`On`/`Off`; schreibbar, sofern das Modell es unterstützt) |
 | `<gerät>.sensors.energy`                       | `instantaneousPower` (W), `cumulativePower` (Wh)              |
-| `<gerät>.diagnostics.remoteControl`            | `value` – Smart Control an/aus                                |
+| `<gerät>.diagnostics.remoteControl`            | `value` – Smart Control an/aus (schreibbar)                   |
+| `<gerät>.diagnostics.alarms`                   | `items` – aktive Störungen (sofern vorhanden)                 |
 | `<gerät>.diagnostics.information`              | rohe Informationsdaten                                        |
 
 States, für die der Adapter keine spezifischen Metadaten hat, werden trotzdem
@@ -143,19 +144,25 @@ neu gelesen und neu beobachtet werden.
 
 ## 7. Werte schreiben
 
-Schreibbare States (bei einer Waschmaschine: `power` mit `On`/`Off` zum Ein-
-und Ausschalten, `sensors.operationalState.state` zum **Starten** (`Run`),
-**Pausieren** (`Pause`) und **Stoppen** (`Ready`), `control.course.program` zur
-**Programmwahl** sowie `waterTemperature`, `spinLevel`, `rinseCycles`) lassen sich
-wie jeder andere ioBroker-State setzen. Wird ein solcher State gesetzt, sendet
-der Adapter den neuen Wert an das Gerät (CoAP POST); bei Erfolg wird der State
-mit `ack = true` bestätigt.
+Schreibbare States (bei einer Waschmaschine: `sensors.operationalState.state`
+zum **Starten** (`Run`), **Pausieren** (`Pause`) und **Stoppen** (`Ready`),
+`control.course.program` zur **Programmwahl** sowie `waterTemperature`,
+`spinLevel`, `rinseCycles`) lassen sich wie jeder andere ioBroker-State setzen.
+Wird ein solcher State gesetzt, sendet der Adapter den neuen Wert an das Gerät
+(CoAP POST); bei Erfolg wird der State mit `ack = true` bestätigt.
 
-> **Smart Control (Fernsteuerung):** Starten und Pausieren akzeptiert das Gerät
-> nur, wenn am Gerät die Fernsteuerung („Smart Control") aktiviert ist. Ist sie
-> aus, protokolliert der Adapter einen Hinweis und sendet den Befehl nicht.
-> Stoppen ist auch ohne Smart Control möglich. Den aktuellen Zustand zeigt
-> `diagnostics.remoteControl.value`.
+> **Smart Control (Fernsteuerung):** Starten, Pausieren **und Stoppen**
+> akzeptiert das Gerät nur, wenn die Fernsteuerung („Smart Control") aktiviert
+> ist. Ist sie aus, protokolliert der Adapter einen Hinweis und sendet den
+> Befehl nicht. Den aktuellen Zustand zeigt `diagnostics.remoteControl.value`;
+> dieser State ist auch schreibbar, um Smart Control ein- oder auszuschalten –
+> ob das Gerät dies lokal zulässt, hängt vom Modell ab (ein abgelehntes
+> Schreiben wird protokolliert).
+
+> **Ein-/Ausschalten (`power`):** Manche Modelle ignorieren das Schreiben von
+> `power` (sie melden `isModelSettingPowerOnOff: false`). Erkennt der Adapter
+> das, bleibt `sensors.power.power` schreibgeschützt und zeigt nur den Zustand
+> an; andernfalls schaltet `On`/`Off` das Gerät ein und aus.
 
 Für Einstellungen mit einer festen Menge erlaubter Werte füllt der Adapter die
 `states`-Liste des States aus der geräteeigenen Ressource der „unterstützten
@@ -278,11 +285,16 @@ Im ioBroker-Admin die Adapter-Instanz öffnen und zum Reiter **Gerätemanager**
 wechseln. Jedes konfigurierte Gerät erscheint als kompakte Karte mit:
 
 - seinem **Verbindungsstatus** (grün, wenn verbunden),
-- **Live-Anzeigen** der aktuellen Werte (Zustand, Betrieb, Fortschritt, Restzeit,
-  Waschtemperatur, Schleuderdrehzahl, Spülgänge, Kindersicherung),
-- einer **Aktion je schreibbarer Einstellung** (Waschtemperatur, Schleuderdrehzahl,
-  Spülgänge): das Icon öffnet einen kleinen Dialog mit den vom Gerät erlaubten
-  Werten; der gewählte Wert wird an das Gerät gesendet,
+- **Live-Anzeigen** der aktuellen Werte, darunter die **intelligente Steuerung**
+  (Smart Control), Zustand, Betrieb, Fortschritt, Restzeit, Waschtemperatur,
+  Schleuderdrehzahl, Spülgänge und Kindersicherung,
+- Aktionen zum **Starten/Pausieren/Stoppen** und zum Umschalten der
+  **intelligenten Steuerung**; Starten, Pausieren und Stoppen sind nur bei
+  aktiver Smart Control möglich,
+- einer **Aktion je schreibbarer Einstellung** (Programm, Waschtemperatur,
+  Schleuderdrehzahl, Spülgänge): das Icon öffnet einen kleinen Dialog mit den vom
+  Gerät erlaubten Werten; der gewählte Wert wird an das Gerät gesendet. Das
+  Ein-/Ausschalten erscheint nur, wenn das Modell es unterstützt,
 - einer **Umbenennen**-Aktion und einer **Mehr**-Schaltfläche mit einer kompakten
   Liste aller Geräteinformationen.
 
@@ -298,11 +310,13 @@ Der Adapter bringt eine Web-Komponente **Waschmaschine** mit, die sich als Karte
 in das Admin-Dashboard (und andere Hosts, die Web-Komponenten einbinden) einfügen
 lässt. Sie zeigt dasselbe wie die Gerätemanager-Karte:
 
-- Kopfzeile mit Name und **Status-Icons** (Verbindung, Betrieb, Kindersicherung),
+- Kopfzeile mit Name und **Status-Icons** (Verbindung, intelligente Steuerung,
+  Betrieb, Kindersicherung),
 - die aktuellen **Werte** (Zustand, Betrieb, Restzeit, Fortschritt,
   Waschtemperatur, Schleuderdrehzahl),
-- ein **Icon je schreibbarer Einstellung** mit einem kleinen Auswahldialog sowie
-  eine **Umbenennen**-Aktion,
+- Schaltflächen zum **Starten/Pausieren/Stoppen** und zum Umschalten der
+  **intelligenten Steuerung**, ein **Icon je schreibbarer Einstellung** mit einem
+  kleinen Auswahldialog sowie eine **Umbenennen**-Aktion,
 - eine **Info**-Schaltfläche mit allen Geräteinformationen.
 
 In den Einstellungen der Karte die **Instanz** wählen; das **Gerät** kann leer

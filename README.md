@@ -81,6 +81,7 @@ here only to describe the supported hardware.
 
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Smart Control & power: the Smart Control status is now shown on the Device Manager and dashboard card and can be switched on/off there (if the appliance allows it); start, pause and stop all require Smart Control; on models that ignore power on/off, the power switch is shown read-only
 - (patricknitsch) Notifications: get notified when a program finishes, a device reports an error, goes offline or comes back online, or the child lock changes – each can be switched on or off in the settings and is routed through the ioBroker notification system
 - (patricknitsch) Groundwork for supporting more appliance types: each device type now lives in its own module, so a new appliance can be added as a single file
 - (patricknitsch) Washer: start, pause and stop the appliance and choose the program locally – as states and in the Device Manager / dashboard card (starting and pausing need Smart Control enabled on the appliance)
