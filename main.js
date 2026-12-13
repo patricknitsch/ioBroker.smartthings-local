@@ -32,6 +32,7 @@ const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
  * @property {ioBroker.Timeout | undefined} reconnectTimer - Pending reconnect.
  * @property {Map<string, import('./lib/deviceTypes').ResourceDef>} resourceByPath - Observed resources.
  * @property {import('./lib/deviceTypes').DeviceTypeDef | null} deviceType - Resolved device type.
+ * @property {boolean} [remoteControlOn] - Last known Smart Control status (undefined = unknown).
  */
 
 class SmartthingsLocal extends utils.Adapter {
@@ -422,6 +423,9 @@ class SmartthingsLocal extends utils.Adapter {
 				continue; // OCF meta keys
 			}
 			const meta = res.props ? res.props[key] : undefined;
+			if (res.onlyKnownProps && !meta) {
+				continue; // this resource only exposes the properties it declares
+			}
 			const leaf = meta ? meta.id : this.sanitizeLeaf(key);
 			const stateId = `${conn.dev.id}.${res.group}.${res.channel}.${leaf}`;
 			const isObject = value !== null && typeof value === 'object';
@@ -452,7 +456,9 @@ class SmartthingsLocal extends utils.Adapter {
 						: meta && meta.states
 							? meta.states
 							: undefined;
-				if (meta && meta.write && allowed) {
+				if (meta && meta.stateLabels) {
+					common.states = { ...meta.stateLabels };
+				} else if (meta && meta.write && allowed) {
 					/** @type {Record<string, string>} */
 					const states = {};
 					for (const v of allowed) {
@@ -467,11 +473,20 @@ class SmartthingsLocal extends utils.Adapter {
 					await this.extendObjectAsync(stateId, {
 						common: { write: true, ...(common.states ? { states: common.states } : {}) },
 					});
-					this.writeMap.set(`${this.namespace}.${stateId}`, { deviceId: conn.dev.id, path: res.path, key });
+					this.writeMap.set(`${this.namespace}.${stateId}`, {
+						deviceId: conn.dev.id,
+						path: res.path,
+						key,
+						writeToken: meta.writeToken,
+					});
 				}
 			}
 
-			await this.writeValue(stateId, meta, value);
+			await this.writeValue(stateId, meta, deviceTypes.readPropValue(meta, value));
+		}
+		if (res.channel === 'remoteControl') {
+			// Track Smart Control so operational-state writes can be gated on it.
+			conn.remoteControlOn = /** @type {any} */ (data).value === true;
 		}
 	}
 
@@ -657,7 +672,13 @@ class SmartthingsLocal extends utils.Adapter {
 			this.log.warn(`Cannot write ${id}: device ${target.deviceId} not connected`);
 			return;
 		}
-		const payload = { [target.key]: String(state.val) };
+		if (target.path === deviceTypes.OPERATIONAL_PATH && conn.remoteControlOn === false) {
+			this.log.warn(
+				`[${target.deviceId}] cannot write ${target.key}: enable Smart Control (remote control) on the appliance first`,
+			);
+			return;
+		}
+		const payload = deviceTypes.buildWriteBody(target.key, state.val, target.writeToken);
 		conn.client
 			.post(target.path, payload)
 			.then(r => {

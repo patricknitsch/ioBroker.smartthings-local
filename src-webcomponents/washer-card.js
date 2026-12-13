@@ -11,6 +11,7 @@
 
 import { IobWebComponent, defineWebComponent, getThemeCssVariables } from '@iobroker/web-components/element';
 import { svg } from '../lib/icons.js';
+import { WASHER_COURSES_TABLE_02 } from '../lib/deviceTypes.js';
 
 const ADAPTER = 'smartthings-local';
 const TAG = 'iob-smartthings-local-washer-card';
@@ -30,6 +31,8 @@ const STATES = [
 	'config.washer.waterTemperature',
 	'config.washer.spinLevel',
 	'config.washer.rinseCycles',
+	'control.course.program',
+	'diagnostics.remoteControl.value',
 ];
 
 /** Shown in the editor of a host while no appliance is chosen */
@@ -45,6 +48,8 @@ const SAMPLE = {
 	'config.washer.waterTemperature': '40',
 	'config.washer.spinLevel': '1200',
 	'config.washer.rinseCycles': '2',
+	'control.course.program': '1C',
+	'diagnostics.remoteControl.value': true,
 };
 
 const T = {
@@ -56,6 +61,11 @@ const T = {
 	on: { en: 'On', de: 'An' },
 	off: { en: 'Off', de: 'Aus' },
 	state: { en: 'State', de: 'Zustand' },
+	start: { en: 'Start', de: 'Starten' },
+	pause: { en: 'Pause', de: 'Pause' },
+	stop: { en: 'Stop', de: 'Stoppen' },
+	program: { en: 'Program', de: 'Programm' },
+	smartControlOff: { en: 'Smart Control is off', de: 'Smart Control ist aus' },
 	power: { en: 'Power', de: 'Betrieb' },
 	remainingTime: { en: 'Remaining time', de: 'Restzeit' },
 	progress: { en: 'Progress', de: 'Fortschritt' },
@@ -87,6 +97,7 @@ const T = {
  */
 const SETTINGS = [
 	{ action: 'power', state: 'sensors.power.power', icon: 'power', label: T.power },
+	{ action: 'program', state: 'control.course.program', icon: 'washer', label: T.program },
 	{
 		action: 'waterTemperature',
 		state: 'config.washer.waterTemperature',
@@ -95,6 +106,17 @@ const SETTINGS = [
 	},
 	{ action: 'spinLevel', state: 'config.washer.spinLevel', icon: 'spin', label: T.spinLevel },
 	{ action: 'rinseCycles', state: 'config.washer.rinseCycles', icon: 'water', label: T.rinseCycles },
+];
+
+/**
+ * Machine-state command buttons (written to the operational state).
+ *
+ * @type {{action: string, value: string, icon: Parameters<typeof svg>[0], label: {en: string, de: string}, sc: boolean}[]}
+ */
+const COMMANDS = [
+	{ action: 'start', value: 'Run', icon: 'play', label: T.start, sc: true },
+	{ action: 'pause', value: 'Pause', icon: 'pause', label: T.pause, sc: true },
+	{ action: 'stop', value: 'Ready', icon: 'stop', label: T.stop, sc: false },
 ];
 
 /**
@@ -109,6 +131,7 @@ const INFO_ROWS = [
 	{ state: 'info.firmwareVersion', label: T.firmware },
 	{ state: 'info.deviceId', label: T.deviceId },
 	{ state: 'sensors.operationalState.state', label: T.state },
+	{ state: 'control.course.program', label: T.program },
 	{ state: 'sensors.operationalState.progressPercentage', label: T.progress },
 	{ state: 'sensors.operationalState.remainingTime', label: T.remainingTime },
 	{ state: 'sensors.power.power', label: T.power },
@@ -403,6 +426,7 @@ class WasherCard extends IobWebComponent {
 		const watts = this.#val('sensors.energy.instantaneousPower');
 		const rows = [
 			[T.state, this.#val('sensors.operationalState.state')],
+			[T.program, this.#programLabel(this.#val('control.course.program'))],
 			[T.power, this.#val('sensors.power.power')],
 			[T.remainingTime, this.#val('sensors.operationalState.remainingTime')],
 			[T.progress, percent === null || percent === undefined || percent === '' ? '' : `${percent} %`],
@@ -423,7 +447,18 @@ class WasherCard extends IobWebComponent {
 	#actions() {
 		const writable = this.#writable();
 		const offline = !writable && this.#base && !this.editMode && this.socket;
+		const scOff = this.#val('diagnostics.remoteControl.value') === false;
 		const buttons = [
+			...COMMANDS.map(c => {
+				const needsSc = c.sc && scOff && !this.editMode;
+				const label = this.text(c.label);
+				const title = needsSc
+					? `${label} – ${this.text(T.smartControlOff)}`
+					: offline
+						? `${label} – ${this.text(T.readOnly)}`
+						: label;
+				return `<button class="action${this.#busy === c.action ? ' busy' : ''}" data-action="${c.action}" title="${esc(title)}" ${(writable && !needsSc) || this.editMode ? '' : 'disabled'}>${svg(c.icon, 'info')}</button>`;
+			}),
 			...SETTINGS.map(s => {
 				const label = this.text(s.label);
 				const title = offline ? `${label} – ${this.text(T.readOnly)}` : label;
@@ -453,6 +488,10 @@ class WasherCard extends IobWebComponent {
 			this.#rename().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
 		}
+		if (COMMANDS.some(c => c.action === action) && this.#writable()) {
+			this.#machineCommand(action).catch(err => console.warn(`<${TAG}>: ${err}`));
+			return;
+		}
 		if (action === 'power' && this.#writable()) {
 			this.#togglePower().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
@@ -471,7 +510,10 @@ class WasherCard extends IobWebComponent {
 		const socket = this.socket;
 		const values = await Promise.all(INFO_ROWS.map(r => socket.getState(`${base}.${r.state}`).catch(() => null)));
 		const blocks = INFO_ROWS.map((r, i) => {
-			const val = values[i]?.val;
+			let val = values[i]?.val;
+			if (r.state === 'control.course.program') {
+				val = this.#programLabel(val);
+			}
 			if (val === null || val === undefined || val === '') {
 				return '';
 			}
@@ -505,6 +547,22 @@ class WasherCard extends IobWebComponent {
 		const next = String(this.#val('sensors.power.power')).toLowerCase() === 'on' ? 'Off' : 'On';
 		this.#markBusy('power');
 		await this.setState(`${base}.sensors.power.power`, next);
+	}
+
+	/**
+	 * Sends a machine-state command (start/pause/stop) by writing the operational
+	 * state with ack false, so the adapter posts it to the appliance.
+	 *
+	 * @param {string} action data-action of the button
+	 */
+	async #machineCommand(action) {
+		const base = this.#base;
+		const command = COMMANDS.find(c => c.action === action);
+		if (!base || !command) {
+			return;
+		}
+		this.#markBusy(action);
+		await this.setState(`${base}.sensors.operationalState.state`, command.value);
 	}
 
 	/**
@@ -575,6 +633,19 @@ class WasherCard extends IobWebComponent {
 			return;
 		}
 		await this.socket.extendObject(base, { common: { name } }).catch(err => console.warn(`<${TAG}>: ${err}`));
+	}
+
+	/**
+	 * The readable program name for a course code.
+	 *
+	 * @param {unknown} code a course hex code
+	 * @returns {string} its program name, or the raw code
+	 */
+	#programLabel(code) {
+		if (code === null || code === undefined || code === '') {
+			return '';
+		}
+		return /** @type {Record<string, string>} */ (WASHER_COURSES_TABLE_02)[String(code)] || String(code);
 	}
 
 	/**

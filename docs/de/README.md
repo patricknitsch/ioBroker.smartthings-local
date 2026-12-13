@@ -110,14 +110,16 @@ Kanäle liegen unter einem Gruppen-Ordner (`sensors`, `config`, `control`,
 erreichbar. Für eine Waschmaschine zum Beispiel (`<gerät>` steht für die aus dem
 Namen abgeleitete ID):
 
-| Kanal                                          | Beispiel-States                                             |
-| ---------------------------------------------- | ----------------------------------------------------------- |
-| `<gerät>.sensors.operationalState`             | `state`, `progress`, `progressPercentage`, `remainingTime`  |
-| `<gerät>.config.washer`                        | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar) |
-| `<gerät>.sensors.kidsLock`                     | `kidsLock`                                                  |
-| `<gerät>.sensors.power`                        | `power` (`On`/`Off`, schreibbar)                            |
-| `<gerät>.sensors.energy`                       | `instantaneousPower` (W), `cumulativePower` (Wh)            |
-| `<gerät>.diagnostics.course`, `.information`   | rohe Course-/Informationsdaten                              |
+| Kanal                                          | Beispiel-States                                               |
+| ---------------------------------------------- | ------------------------------------------------------------- |
+| `<gerät>.sensors.operationalState`             | `state` (schreibbar: Start/Pause/Stopp), `progress`, `progressPercentage`, `remainingTime` |
+| `<gerät>.control.course`                       | `program` (Programmwahl, schreibbar)                          |
+| `<gerät>.config.washer`                        | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar)   |
+| `<gerät>.sensors.kidsLock`                     | `kidsLock`                                                    |
+| `<gerät>.sensors.power`                        | `power` (`On`/`Off`, schreibbar)                              |
+| `<gerät>.sensors.energy`                       | `instantaneousPower` (W), `cumulativePower` (Wh)              |
+| `<gerät>.diagnostics.remoteControl`            | `value` – Smart Control an/aus                                |
+| `<gerät>.diagnostics.information`              | rohe Informationsdaten                                        |
 
 States, für die der Adapter keine spezifischen Metadaten hat, werden trotzdem
 schreibgeschützt angelegt: einfache Werte als Rolle `text`, strukturierte Daten
@@ -141,10 +143,18 @@ neu gelesen und neu beobachtet werden.
 ## 7. Werte schreiben
 
 Schreibbare States (bei einer Waschmaschine: `power` mit `On`/`Off` zum Ein-
-und Ausschalten sowie `waterTemperature`, `spinLevel`, `rinseCycles`) lassen sich
+und Ausschalten, `sensors.operationalState.state` zum **Starten** (`Run`),
+**Pausieren** (`Pause`) und **Stoppen** (`Ready`), `control.course.program` zur
+**Programmwahl** sowie `waterTemperature`, `spinLevel`, `rinseCycles`) lassen sich
 wie jeder andere ioBroker-State setzen. Wird ein solcher State gesetzt, sendet
 der Adapter den neuen Wert an das Gerät (CoAP POST); bei Erfolg wird der State
 mit `ack = true` bestätigt.
+
+> **Smart Control (Fernsteuerung):** Starten und Pausieren akzeptiert das Gerät
+> nur, wenn am Gerät die Fernsteuerung („Smart Control") aktiviert ist. Ist sie
+> aus, protokolliert der Adapter einen Hinweis und sendet den Befehl nicht.
+> Stoppen ist auch ohne Smart Control möglich. Den aktuellen Zustand zeigt
+> `diagnostics.remoteControl.value`.
 
 Für Einstellungen mit einer festen Menge erlaubter Werte füllt der Adapter die
 `states`-Liste des States aus der geräteeigenen Ressource der „unterstützten
