@@ -81,6 +81,7 @@ here only to describe the supported hardware.
 
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Dashboard card: the washer icon shows a small online/offline badge again (green when connected, grey when not)
 - (patricknitsch) Smart Control status now follows changes made on the appliance (it is polled, because the appliance does not push updates for it); before, it was only correct right after a (re)start
 - (patricknitsch) Notifications: choose the messaging provider yourself – send directly to Telegram, Pushover, WhatsApp, Email, Signal, Matrix or Synology Chat and pick the instance per provider (auto-detected when left empty), which helps when several messaging instances run
 - (patricknitsch) Notifications: new "program started" message including the runtime, next to "program finished"

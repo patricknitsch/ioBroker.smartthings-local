@@ -314,7 +314,8 @@ Admin dashboard (and other hosts that embed web components). It shows the same a
 the Device Manager card:
 
 - a header with the name and **status icons** (Smart Control, power, child lock);
-  the connection is already shown by the header colour,
+  in addition the washer icon shows a small online/offline badge (green when
+  connected, grey when not), and the header colour also shows the connection,
 - the current **values** (state, power, remaining time, progress, water
   temperature, spin level),
 - buttons to **start/pause/stop** (colours as in the Device Manager) and a

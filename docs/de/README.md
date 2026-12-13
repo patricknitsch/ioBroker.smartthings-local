@@ -329,7 +329,9 @@ in das Admin-Dashboard (und andere Hosts, die Web-Komponenten einbinden) einfüg
 lässt. Sie zeigt dasselbe wie die Gerätemanager-Karte:
 
 - Kopfzeile mit Name und **Status-Icons** (intelligente Steuerung, Betrieb,
-  Kindersicherung); die Verbindung zeigt bereits die Kopfzeilenfarbe an,
+  Kindersicherung); zusätzlich zeigt das Waschmaschinen-Icon ein kleines
+  Online/Offline-Badge (grün verbunden, grau getrennt), und die Kopfzeilenfarbe
+  zeigt die Verbindung ebenfalls,
 - die aktuellen **Werte** (Zustand, Betrieb, Restzeit, Fortschritt,
   Waschtemperatur, Schleuderdrehzahl),
 - Schaltflächen zum **Starten/Pausieren/Stoppen** (Farben wie im Gerätemanager)

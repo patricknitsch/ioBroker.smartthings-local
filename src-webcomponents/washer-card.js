@@ -200,8 +200,12 @@ const STYLE = `
 	background: var(--iob-primary); color: var(--iob-primary-contrast);
 }
 .header.offline { background: #f44336; color: #fff; }
-.header .pic { width: 32px; height: 32px; border-radius: 50%; background: #fff; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.header .pic { position: relative; width: 32px; height: 32px; border-radius: 50%; background: #fff; flex: none; display: inline-flex; align-items: center; justify-content: center; }
 .header .pic svg { width: 22px; height: 22px; }
+.header .pic .badge { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--iob-primary); box-sizing: border-box; }
+.header.offline .pic .badge { border-color: #f44336; }
+.header .pic .badge.on { background: #4caf50; }
+.header .pic .badge.off { background: #9e9e9e; }
 .title { flex: 1; min-width: 0; }
 .name { font-size: 1em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status { display: flex; align-items: center; gap: 4px; flex: none; }
@@ -451,7 +455,7 @@ class WasherCard extends IobWebComponent {
 		card.className = `card${this.editMode ? ' edit' : ''}`;
 		card.innerHTML = `
 			<div class="header${online ? '' : ' offline'}">
-				<span class="pic">${svg('washer', 'info')}</span>
+				<span class="pic">${svg('washer', 'info')}<span class="badge ${online ? 'on' : 'off'}" title="${esc(this.text(online ? T.connected : T.disconnected))}"></span></span>
 				<div class="title">
 					<div class="name" title="${esc(name)}">${esc(name)}</div>
 				</div>
