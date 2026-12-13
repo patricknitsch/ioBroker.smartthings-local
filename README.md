@@ -3,7 +3,7 @@
 # ioBroker.smartthings-local
 
 [![NPM version](https://img.shields.io/npm/v/iobroker.smartthings-local.svg)](https://www.npmjs.com/package/iobroker.smartthings-local)
-[![Downloads](https://img.shields.io/npm/dm/iobroker.smartthings-local.svg)](https://www.npmjs.com/package/iobroker.smartthings-local)
+[![Downloads](https://img.shields.io/npm/dm/iobroker.smartthings-local.svg)](hgit tag -d v0.3.0tps://www.npmjs.com/package/iobroker.smartthings-local)
 ![Number of Installations](https://iobroker.live/badges/smartthings-local-installed.svg)
 ![Current version in stable repository](https://iobroker.live/badges/smartthings-local-stable.svg)
 
@@ -78,6 +78,10 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+- (patricknitsch) Fix with dev-server
+
 ### 0.4.0 (2026-12-13)
 
 - (patricknitsch) Device Manager card: the appliance icon now carries the online/offline badge directly (green when connected, grey when not)
