@@ -114,12 +114,12 @@ Namen abgeleitete ID):
 | Kanal                                          | Beispiel-States                                               |
 | ---------------------------------------------- | ------------------------------------------------------------- |
 | `<gerät>.sensors.operationalState`             | `state` (schreibbar: Start/Pause/Stopp), `progress`, `progressPercentage`, `remainingTime` |
-| `<gerät>.control.course`                       | `program` (Programmwahl, schreibbar); je nach Gerät `bubbleSoak`, `preWash`, `intensive` (Sonderfunktionen, schreibbar) |
+| `<gerät>.control.course`                       | `program` (Programmwahl, schreibbar); je nach Gerät `bubbleSoak`, `preWash`, `intensive`, `extraRinse`, `quickDrive` (Sonderfunktionen, schreibbar) |
 | `<gerät>.config.washer`                        | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar)   |
 | `<gerät>.sensors.kidsLock`                     | `kidsLock`                                                    |
 | `<gerät>.sensors.power`                        | `power` (`On`/`Off`; schreibbar, sofern das Modell es unterstützt) |
 | `<gerät>.sensors.energy`                       | `instantaneousPower` (W), `cumulativePower` (Wh)              |
-| `<gerät>.diagnostics.remoteControl`            | `value` – Smart Control an/aus (schreibbar)                   |
+| `<gerät>.diagnostics.remoteControl`            | `value` – Smart Control an/aus (schreibgeschützt)             |
 | `<gerät>.diagnostics.alarms`                   | `items` – aktive Störungen (sofern vorhanden)                 |
 | `<gerät>.diagnostics.information`              | rohe Informationsdaten                                        |
 
@@ -151,23 +151,25 @@ zum **Starten** (`Run`), **Pausieren** (`Pause`) und **Stoppen** (`Ready`),
 Wird ein solcher State gesetzt, sendet der Adapter den neuen Wert an das Gerät
 (CoAP POST); bei Erfolg wird der State mit `ack = true` bestätigt.
 
-> **Smart Control (Fernsteuerung):** Starten, Pausieren **und Stoppen**
-> akzeptiert das Gerät nur, wenn die Fernsteuerung („Smart Control") aktiviert
-> ist. Ist sie aus, protokolliert der Adapter einen Hinweis und sendet den
-> Befehl nicht. Den aktuellen Zustand zeigt `diagnostics.remoteControl.value`;
-> dieser State ist auch schreibbar, um Smart Control ein- oder auszuschalten –
-> ob das Gerät dies lokal zulässt, hängt vom Modell ab (ein abgelehntes
-> Schreiben wird protokolliert).
+> **Smart Control (Fernsteuerung):** Starten, Pausieren, Stoppen **und die
+> Sonderfunktionen** akzeptiert das Gerät nur, wenn die Fernsteuerung („Smart
+> Control") aktiviert ist. Ist sie aus, protokolliert der Adapter einen Hinweis
+> und sendet den Befehl nicht. Den aktuellen Zustand zeigt
+> `diagnostics.remoteControl.value`; dieser State ist **schreibgeschützt**: Smart
+> Control lässt sich nicht über das Netzwerk einschalten (ein Schreiben wird vom
+> Gerät zwar bestätigt, aber ignoriert), sondern muss **am Gerät selbst**
+> aktiviert werden.
 
 > **Ein-/Ausschalten (`power`):** Manche Modelle ignorieren das Schreiben von
 > `power` (sie melden `isModelSettingPowerOnOff: false`). Erkennt der Adapter
 > das, bleibt `sensors.power.power` schreibgeschützt und zeigt nur den Zustand
 > an; andernfalls schaltet `On`/`Off` das Gerät ein und aus.
 
-> **Sonderfunktionen (`bubbleSoak`, `preWash`, `intensive`):** Blasen-Einweichen,
-> Vorwäsche und Intensiv werden nur angelegt, wenn das Gerät sie meldet. Sie
-> werden wie Start/Pause/Stopp nur bei aktiviertem Smart Control akzeptiert, und
-> das Gerät nimmt ein Einschalten nur an, wenn das gewählte Programm die Funktion
+> **Sonderfunktionen (`bubbleSoak`, `preWash`, `intensive`, `extraRinse`,
+> `quickDrive`):** Blasen-Einweichen, Vorwäsche, Intensiv, Extra-Spülen und
+> QuickDrive werden nur angelegt, wenn das Gerät sie meldet. Sie werden wie
+> Start/Pause/Stopp nur bei aktiviertem Smart Control akzeptiert, und das Gerät
+> nimmt ein Einschalten nur an, wenn das gewählte Programm die Funktion
 > unterstützt – andernfalls wird das Schreiben abgelehnt und protokolliert.
 
 Für Einstellungen mit einer festen Menge erlaubter Werte füllt der Adapter die
@@ -290,20 +292,23 @@ States (z. B. `<gerät>.config.washer.waterTemperature`) mit `ack: false` gesteu
 Im ioBroker-Admin die Adapter-Instanz öffnen und zum Reiter **Gerätemanager**
 wechseln. Jedes konfigurierte Gerät erscheint als kompakte Karte mit:
 
-- seinem **Verbindungsstatus** (grün, wenn verbunden),
+- seinem **Verbindungsstatus** (die Karte wird rot, wenn das Gerät offline ist),
 - **Live-Anzeigen** der aktuellen Werte, darunter die **intelligente Steuerung**
   (Smart Control), Zustand, Betrieb, Fortschritt, Restzeit, Waschtemperatur,
   Schleuderdrehzahl, Spülgänge und Kindersicherung,
-- Aktionen zum **Starten/Pausieren/Stoppen** und zum Umschalten der
-  **intelligenten Steuerung**; Starten, Pausieren und Stoppen sind nur bei
-  aktiver Smart Control möglich,
-- einer **Aktion je schreibbarer Einstellung** (Programm, Waschtemperatur,
-  Schleuderdrehzahl, Spülgänge): das Icon öffnet einen kleinen Dialog mit den vom
-  Gerät erlaubten Werten; der gewählte Wert wird an das Gerät gesendet. Das
-  Ein-/Ausschalten erscheint nur, wenn das Modell es unterstützt,
+- Aktionen zum **Starten/Pausieren/Stoppen**; die Farben zeigen den Zustand:
+  Starten ist grün, wenn es ausgeführt werden kann, sonst rot, Pause ist blau,
+  Stopp ist rot. Starten, Pausieren und Stoppen sind nur bei aktiver Smart
+  Control möglich,
+- einem **Smart-Control**-Icon (grün an, rot aus): ein Klick zeigt den Status;
+  es ist schreibgeschützt, Smart Control muss am Gerät selbst aktiviert werden,
+- einer **Allgemeine-Funktionen**-Aktion: ein Dialog mit je einer Auswahl für
+  Programm, Waschtemperatur, Schleuderdrehzahl und Spülgänge (nur die vom Gerät
+  erlaubten Werte); das **Ein-/Ausschalten** erscheint als eigenes Icon, wenn das
+  Modell es unterstützt,
 - einer **Sonderfunktionen**-Aktion (nur wenn das Gerät sie meldet): ein Dialog
-  mit je einem Schalter für Blasen-Einweichen, Vorwäsche und Intensiv; wie
-  Start/Pause/Stopp nur bei aktiver Smart Control,
+  mit je einem Schalter für Blasen-Einweichen, Vorwäsche, Intensiv, Extra-Spülen
+  und QuickDrive; wie Start/Pause/Stopp nur bei aktiver Smart Control,
 - einer **Umbenennen**-Aktion und einer **Mehr**-Schaltfläche mit einer kompakten
   Liste aller Geräteinformationen.
 
@@ -319,15 +324,16 @@ Der Adapter bringt eine Web-Komponente **Waschmaschine** mit, die sich als Karte
 in das Admin-Dashboard (und andere Hosts, die Web-Komponenten einbinden) einfügen
 lässt. Sie zeigt dasselbe wie die Gerätemanager-Karte:
 
-- Kopfzeile mit Name und **Status-Icons** (Verbindung, intelligente Steuerung,
-  Betrieb, Kindersicherung),
+- Kopfzeile mit Name und **Status-Icons** (intelligente Steuerung, Betrieb,
+  Kindersicherung); die Verbindung zeigt bereits die Kopfzeilenfarbe an,
 - die aktuellen **Werte** (Zustand, Betrieb, Restzeit, Fortschritt,
   Waschtemperatur, Schleuderdrehzahl),
-- Schaltflächen zum **Starten/Pausieren/Stoppen** und zum Umschalten der
-  **intelligenten Steuerung**, ein **Icon je schreibbarer Einstellung** mit einem
-  kleinen Auswahldialog, ein **Sonderfunktionen**-Icon (sofern das Gerät sie
-  meldet) mit einem Dialog für Blasen-Einweichen, Vorwäsche und Intensiv sowie
-  eine **Umbenennen**-Aktion,
+- Schaltflächen zum **Starten/Pausieren/Stoppen** (Farben wie im Gerätemanager)
+  und ein **Smart-Control**-Icon (grün an, rot aus) mit Statushinweis, ein
+  **Allgemeine-Funktionen**-Icon mit einem Dialog für Programm, Waschtemperatur,
+  Schleuderdrehzahl und Spülgänge, ein **Sonderfunktionen**-Icon (sofern das
+  Gerät sie meldet) mit einem Dialog für Blasen-Einweichen, Vorwäsche, Intensiv,
+  Extra-Spülen und QuickDrive sowie eine **Umbenennen**-Aktion,
 - eine **Info**-Schaltfläche mit allen Geräteinformationen.
 
 In den Einstellungen der Karte die **Instanz** wählen; das **Gerät** kann leer
