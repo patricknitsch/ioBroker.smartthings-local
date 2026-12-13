@@ -353,12 +353,29 @@ Gemeldet werden:
 
 | Ereignis | Wann | Schweregrad |
 |---|---|---|
+| **Programm gestartet** | der Fortschritt verlässt den Leerlauf (mit Angabe der Laufzeit) | Info |
 | **Programm fertig** | der Fortschritt des Geräts erreicht „Finish" | Info |
 | **Fehler oder Störung** | das Gerät meldet einen Alarm (`/alarms/vs/0`) | Alarm |
 | **Gerät offline/online** | die Verbindung zum Gerät bricht ab oder kommt zurück | Info |
 | **Kindersicherung** | der Wert der Kindersicherung ändert sich | Info |
 
-Jede der vier Kategorien lässt sich in den Instanzeinstellungen unter
+Jede Kategorie lässt sich in den Instanzeinstellungen unter
 **Benachrichtigungen** einzeln ein- oder ausschalten (Standard: alle aktiv). Beim
 Verbinden eines Geräts wird für dessen Anfangszustand keine Benachrichtigung
 ausgelöst; gemeldet werden nur anschließende Änderungen.
+
+### Anbieter auswählen
+
+Zusätzlich zum ioBroker-Benachrichtigungssystem kann der Adapter dieselben
+Meldungen **direkt an einen Messaging-Adapter** senden. Dazu in den
+Einstellungen unter **Benachrichtigungs-Anbieter** die Option **Benachrichtigungen
+aktivieren** einschalten und die gewünschten Anbieter (Telegram, Pushover,
+WhatsApp, E-Mail, Signal, Matrix, Synology Chat) markieren.
+
+Je Anbieter lässt sich die **Instanz** wählen. Bleibt die Auswahl leer, nimmt der
+Adapter automatisch die erste laufende Instanz des jeweiligen Adapters – es muss
+also keine Instanznummer angegeben werden. Die ausdrückliche Auswahl ist vor
+allem dann nützlich, wenn **mehrere Instanzen** eines Messaging-Adapters laufen
+und die Meldungen an eine bestimmte gehen sollen. Optionale Felder (z. B.
+Telegram-Benutzer/Chat-ID, E-Mail-Empfänger, Synology-Chat-Kanal) werden, sofern
+gesetzt, mitgesendet.

@@ -338,11 +338,27 @@ Reported events:
 
 | Event | When | Severity |
 |---|---|---|
+| **Program started** | the progress leaves idle (includes the runtime) | info |
 | **Program finished** | the device progress reaches "Finish" | info |
 | **Error or fault** | the device reports an alarm (`/alarms/vs/0`) | alert |
 | **Device offline/online** | the connection to the device drops or comes back | info |
 | **Child lock** | the child-lock value changes | info |
 
-Each of the four categories can be turned on or off individually in the instance
-settings under **Notifications** (default: all on). Connecting a device raises no
-notification for its initial state; only subsequent changes are reported.
+Each category can be turned on or off individually in the instance settings under
+**Notifications** (default: all on). Connecting a device raises no notification
+for its initial state; only subsequent changes are reported.
+
+### Choosing a provider
+
+In addition to the ioBroker notification system, the adapter can send the same
+messages **directly to a messaging adapter**. In the settings, under
+**Notification providers**, turn on **Enable notifications** and tick the
+providers you want (Telegram, Pushover, WhatsApp, Email, Signal, Matrix, Synology
+Chat).
+
+Each provider has an **instance** selector. Leave it empty and the adapter picks
+the first running instance of that adapter automatically – no instance number
+required. Choosing it explicitly is useful above all when **several instances** of
+a messaging adapter run and the messages should go to a specific one. Optional
+fields (e.g. Telegram user/chat ID, email recipient, Synology Chat channel) are
+included when set.
