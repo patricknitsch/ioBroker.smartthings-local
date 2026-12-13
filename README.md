@@ -78,6 +78,10 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) Remove changelog entries of versions that were never published to npm
+
 ### 0.4.1 (2026-12-13)
 - (patricknitsch) Fix with dev-server
 
