@@ -24,6 +24,9 @@ const { sendNotification } = require('./lib/notificationManager');
 
 const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
 
+/** How often resources marked `poll` are re-read (ms). */
+const POLL_INTERVAL_MS = 20000;
+
 /**
  * @typedef {import('./lib/devices').DeviceConfig & { id: string }} Device
  */
@@ -33,6 +36,7 @@ const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
  * @property {Device} dev - Device configuration (with its object id).
  * @property {OcfTcpClient | null} client - Active client or null.
  * @property {ioBroker.Timeout | undefined} reconnectTimer - Pending reconnect.
+ * @property {ioBroker.Interval | undefined} pollTimer - Periodic re-read of `poll` resources.
  * @property {Map<string, import('./lib/deviceTypes/shared').ResourceDef>} resourceByPath - Observed resources.
  * @property {import('./lib/deviceTypes/shared').DeviceTypeDef | null} deviceType - Resolved device type.
  * @property {boolean} [remoteControlOn] - Last known Smart Control status (undefined = unknown).
@@ -154,6 +158,7 @@ class SmartthingsLocal extends utils.Adapter {
 				dev,
 				client: null,
 				reconnectTimer: undefined,
+				pollTimer: undefined,
 				resourceByPath: new Map(),
 				deviceType: null,
 				notify: {},
@@ -219,6 +224,10 @@ class SmartthingsLocal extends utils.Adapter {
 		if (conn.client) {
 			conn.client.close();
 			conn.client = null;
+		}
+		if (conn.pollTimer) {
+			this.clearInterval(conn.pollTimer);
+			conn.pollTimer = undefined;
 		}
 		this.setDeviceConnection(conn.dev.id, false);
 		if (this.closing || conn.reconnectTimer) {
@@ -383,6 +392,10 @@ class SmartthingsLocal extends utils.Adapter {
 	 */
 	async setupResources(conn) {
 		conn.resourceByPath.clear();
+		if (conn.pollTimer) {
+			this.clearInterval(conn.pollTimer);
+			conn.pollTimer = undefined;
+		}
 		if (!conn.deviceType || !conn.client) {
 			return;
 		}
@@ -407,6 +420,43 @@ class SmartthingsLocal extends utils.Adapter {
 				await conn.client.observe(res.path);
 			} catch (error) {
 				this.log.debug(`[${conn.dev.id}] could not observe /${res.path}: ${this.errMsg(error)}`);
+			}
+		}
+		// Some resources (e.g. remote control) are not pushed via OBSERVE; poll
+		// them so their states follow changes made on the appliance.
+		const polled = [...conn.resourceByPath.values()].some(res => res.poll);
+		if (polled) {
+			conn.pollTimer = this.setInterval(() => {
+				this.pollResources(conn).catch(error =>
+					this.log.debug(`[${conn.dev.id}] poll failed: ${this.errMsg(error)}`),
+				);
+			}, POLL_INTERVAL_MS);
+		}
+	}
+
+	/**
+	 * Re-read the `poll` resources of a device and update their states. Used for
+	 * resources the appliance does not push OBSERVE notifications for.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 */
+	async pollResources(conn) {
+		if (!conn.client || !conn.deviceType) {
+			return;
+		}
+		for (const res of conn.resourceByPath.values()) {
+			if (!res.poll || !conn.client) {
+				continue;
+			}
+			let r;
+			try {
+				r = await conn.client.get(res.path);
+			} catch (error) {
+				this.log.debug(`[${conn.dev.id}] poll /${res.path} not read: ${this.errMsg(error)}`);
+				continue;
+			}
+			if (r.code === RESPONSE_2_05 && r.data && typeof r.data === 'object') {
+				await this.applyResource(conn, res, /** @type {Record<string, any>} */ (r.data), false);
 			}
 		}
 	}
@@ -890,6 +940,10 @@ class SmartthingsLocal extends utils.Adapter {
 				if (conn.reconnectTimer) {
 					this.clearTimeout(conn.reconnectTimer);
 					conn.reconnectTimer = undefined;
+				}
+				if (conn.pollTimer) {
+					this.clearInterval(conn.pollTimer);
+					conn.pollTimer = undefined;
 				}
 				if (conn.client) {
 					conn.client.close();
