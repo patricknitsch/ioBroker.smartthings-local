@@ -78,7 +78,6 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-
 ### **WORK IN PROGRESS**
 
 - (patricknitsch) Device Manager card: the appliance icon now carries the online/offline badge directly (green when connected, grey when not)
@@ -87,6 +86,9 @@ here only to describe the supported hardware.
 - (patricknitsch) Admin settings: the notification options moved to their own tab, so the settings page stays clear
 - (patricknitsch) Smart Control status is checked more often, so a change made on the appliance shows up faster
 - (patricknitsch) Dashboard card: the washer icon shows a small online/offline badge again (green when connected, grey when not)
+
+### 0.3.0 (2026-12-13)
+
 - (patricknitsch) Smart Control status now follows changes made on the appliance (it is polled, because the appliance does not push updates for it); before, it was only correct right after a (re)start
 - (patricknitsch) Notifications: choose the messaging provider yourself – send directly to Telegram, Pushover, WhatsApp, Email, Signal, Matrix or Synology Chat and pick the instance per provider (auto-detected when left empty), which helps when several messaging instances run
 - (patricknitsch) Notifications: new "program started" message including the runtime, next to "program finished"

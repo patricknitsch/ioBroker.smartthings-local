@@ -1,362 +1,385 @@
 {
-	"common": {
-		"name": "smartthings-local",
-		"version": "0.2.0",
-		"news": {
-			"0.2.0": {
-				"en": "The adapter now answers a `help` message describing its states, so agents (MCP) can read and control it\nA single instance can now manage several appliances: add each device (IP address or hostname) as a row in the new Devices table",
-				"de": "Der Adapter beantwortet jetzt eine Hilfemeldung mit Status, sodass Agenten (MCP) ihn lesen und steuern können\nEine Instanz kann nun mehrere Geräte verwalten: Fügen Sie jedes Gerät (IP oder Hostname) als Zeile hinzu",
-				"ru": "Теперь адаптер отвечает на сообщение «help» с описанием его состояния, поэтому агенты (MCP) могут читать его и управлять им\nТеперь один экземпляр может управлять несколькими устройствами: добавить каждое устройство (IP-адрес или имя хоста) в виде строки в новой таблице «Устройства»",
-				"pt": "O adaptador agora responde a mensagem de ajuda descrevendo seus estados para que o MCP o leia e controle\nAgora, uma única instância gerencia vários dispositivos: adicione cada linha na nova tabela Devices",
-				"nl": "De adapter beantwoordt nu een „help” -bericht waarin de status wordt beschreven, zodat agenten (MCP) de adapter kunnen lezen en bedienen\nEén exemplaar kan nu meerdere apparaten beheren: voeg elk apparaat (IP-adres of hostnaam) toe als een rij in de tabel met nieuwe apparaten",
-				"fr": "L'adaptateur répond à un message d'aide décrivant son état afin que les agents (MCP) puissent le lire et le contrôler\nUne seule instance peut gérer plusieurs appareils : ajoutez chaque appareil (adresse IP ou nom d'hôte) dans le nouveau tableau",
-				"it": "L'adattatore ora risponde a un «help», così gli agenti (MCP) possono leggerlo e controllarlo\nUn'istanza può ora gestire più appliance: aggiunga ogni dispositivo (IP o nome host) nella nuova tabella",
-				"es": "El adaptador responde ahora a un mensaje de «ayuda» con sus estados para que los agentes (MCP) lo lean y controlen\nUna sola instancia puede gestionar varios dispositivos: añada cada dispositivo (dirección IP o nombre de host) en la nueva tabla",
-				"pl": "Adapter odpowiada teraz na komunikat „help” opisujący jego stany, dzięki czemu agenci (MCP) mogą go odczytać i kontrolować\nPojedyncze wystąpienie może teraz zarządzać kilkoma urządzeniami: dodać każde urządzenie (adres IP lub nazwę hosta) jako wiersz w nowej tabeli Urządzenia",
-				"uk": "Тепер адаптер відповідає на повідомлення `help`, що описує його стан, тому агенти (MCP) можуть читати та керувати ним\nОдин екземпляр тепер може керувати декількома пристроями: додавати кожен пристрій (IP-адресу або ім'я хоста) як рядок у новій таблиці Пристрої",
-				"zh-cn": "适配器现在会回复描述其状态的 “帮助” 消息，因此代理 (MCP) 可以读取和控制它\n现在，单个实例可以管理多个设备：将每台设备（IP 地址或主机名）作为一行添加到新设备表中"
-			},
-			"0.1.0": {
-				"en": "Initial version: local reading, live updates and writing for Samsung washers via OCF (no cloud)",
-				"de": "Erste Version: Lokales Lesen, Updates und Schreiben für Samsung Washer via OCF (ohne Cloud)",
-				"ru": "Первоначальная версия: локальное чтение, обновление в реальном времени и запись для стиральных машин Samsung через OCF (без облака)",
-				"pt": "Versão inicial: leitura local e escrita para lavadoras Samsung via OCF (sem nuvem)",
-				"nl": "Eerste versie: lokaal lezen, live updates en schrijven voor Samsung-wasmachines via OCF (geen cloud)",
-				"fr": "Version initiale : lecture locale, mises à jour en direct et écriture pour les laveuses Samsung via OCF (pas de cloud)",
-				"it": "Versione iniziale: lettura locale, live e scrittura per lavatrici Samsung via OCF (no cloud)",
-				"es": "Versión inicial: lectura local, actualizaciones en vivo y escritura para lavadoras Samsung vía OCF (sin nube)",
-				"pl": "Wersja początkowa: lokalne czytanie, aktualizacje na żywo i pisanie dla pralek Samsung za pośrednictwem OCF (bez chmury)",
-				"uk": "Початкова версія: локальне читання, оновлення в реальному часі та запис для пральних машин Samsung через OCF (без хмари)",
-				"zh-cn": "初始版本：通过 OCF（无云）对三星洗衣机进行本地读取、实时更新和写入"
-			},
-			"0.0.1": {
-				"en": "initial release",
-				"de": "Erstveröffentlichung",
-				"ru": "Начальная версия",
-				"pt": "lançamento inicial",
-				"nl": "Eerste uitgave",
-				"fr": "Première version",
-				"it": "Versione iniziale",
-				"es": "Versión inicial",
-				"pl": "Pierwsze wydanie",
-				"uk": "Початкова версія",
-				"zh-cn": "首次出版"
-			}
-		},
-		"titleLang": {
-			"en": "SmartThings Local",
-			"de": "SmartThings Local",
-			"ru": "SmartThings Local",
-			"pt": "SmartThings Local",
-			"nl": "SmartThings Local",
-			"fr": "SmartThings Local",
-			"it": "SmartThings Local",
-			"es": "SmartThings Local",
-			"pl": "SmartThings Local",
-			"uk": "SmartThings Local",
-			"zh-cn": "SmartThings Local"
-		},
-		"desc": {
-			"en": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-			"de": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-			"ru": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-			"pt": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-			"nl": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-			"fr": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-			"it": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-			"es": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-			"pl": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-			"uk": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
-			"zh-cn": "Local control of Samsung SmartThings home appliances via OCF (no cloud)"
-		},
-		"authors": ["patricknitsch <patricknitsch@web.de>"],
-		"keywords": ["samsung", "smartthings", "ocf", "local", "appliance"],
-		"licenseInformation": {
-			"type": "free",
-			"license": "MIT"
-		},
-		"platform": "Javascript/Node.js",
-		"icon": "smartthings-local.png",
-		"enabled": true,
-		"extIcon": "https://raw.githubusercontent.com/patricknitsch/ioBroker.smartthings-local/main/admin/smartthings-local.png",
-		"readme": "https://github.com/patricknitsch/ioBroker.smartthings-local/blob/main/README.md",
-		"loglevel": "info",
-		"tier": 3,
-		"mode": "daemon",
-		"type": "household",
-		"compact": true,
-		"connectionType": "local",
-		"dataSource": "push",
-		"adminUI": {
-			"config": "json"
-		},
-		"webComponents": ["webcomponents/washer-card.json"],
-		"messagebox": true,
-		"supportedMessages": {
-			"help": true,
-			"deviceManager": true
-		},
-		"dependencies": [
-			{
-				"js-controller": ">=6.0.11"
-			}
-		],
-		"globalDependencies": [
-			{
-				"admin": ">=7.6.20"
-			}
-		]
-	},
-	"notifications": [
-		{
-			"scope": "smartthings-local",
-			"name": {
-				"en": "SmartThings Local",
-				"de": "SmartThings Local",
-				"ru": "SmartThings Local",
-				"pt": "SmartThings Local",
-				"nl": "SmartThings Local",
-				"fr": "SmartThings Local",
-				"it": "SmartThings Local",
-				"es": "SmartThings Local",
-				"pl": "SmartThings Local",
-				"uk": "SmartThings Local",
-				"zh-cn": "SmartThings Local"
-			},
-			"description": {
-				"en": "Notifications about your local appliances",
-				"de": "Benachrichtigungen über deine lokalen Geräte",
-				"ru": "Уведомления о ваших локальных устройствах",
-				"pt": "Notificações sobre os seus aparelhos locais",
-				"nl": "Meldingen over je lokale apparaten",
-				"fr": "Notifications concernant vos appareils locaux",
-				"it": "Notifiche sui tuoi elettrodomestici locali",
-				"es": "Notificaciones sobre tus electrodomésticos locales",
-				"pl": "Powiadomienia o Twoich lokalnych urządzeniach",
-				"uk": "Сповіщення про ваші локальні пристрої",
-				"zh-cn": "关于您本地设备的通知"
-			},
-			"categories": [
-				{
-					"category": "programStarted",
-					"name": {
-						"en": "Program started",
-						"de": "Programm gestartet",
-						"ru": "Программа запущена",
-						"pt": "Programa iniciado",
-						"nl": "Programma gestart",
-						"fr": "Programme démarré",
-						"it": "Programma avviato",
-						"es": "Programa iniciado",
-						"pl": "Program uruchomiony",
-						"uk": "Програму запущено",
-						"zh-cn": "程序已启动"
-					},
-					"description": {
-						"en": "A device has started a program (with its runtime)",
-						"de": "Ein Gerät hat ein Programm gestartet (mit Laufzeit)",
-						"ru": "Устройство запустило программу (с указанием времени работы)",
-						"pt": "Um aparelho iniciou um programa (com o seu tempo de execução)",
-						"nl": "Een apparaat heeft een programma gestart (met looptijd)",
-						"fr": "Un appareil a démarré un programme (avec sa durée)",
-						"it": "Un dispositivo ha avviato un programma (con la sua durata)",
-						"es": "Un dispositivo ha iniciado un programa (con su duración)",
-						"pl": "Urządzenie uruchomiło program (z czasem działania)",
-						"uk": "Пристрій запустив програму (із тривалістю)",
-						"zh-cn": "设备已启动程序（含运行时间）"
-					},
-					"severity": "notify",
-					"regex": [],
-					"limit": 10
-				},
-				{
-					"category": "programFinished",
-					"name": {
-						"en": "Program finished",
-						"de": "Programm fertig",
-						"ru": "Программа завершена",
-						"pt": "Programa concluído",
-						"nl": "Programma klaar",
-						"fr": "Programme terminé",
-						"it": "Programma terminato",
-						"es": "Programa finalizado",
-						"pl": "Program zakończony",
-						"uk": "Програму завершено",
-						"zh-cn": "程序已完成"
-					},
-					"description": {
-						"en": "A device has finished its program",
-						"de": "Ein Gerät hat sein Programm beendet",
-						"ru": "Устройство завершило свою программу",
-						"pt": "Um aparelho terminou o seu programa",
-						"nl": "Een apparaat heeft zijn programma voltooid",
-						"fr": "Un appareil a terminé son programme",
-						"it": "Un dispositivo ha terminato il suo programma",
-						"es": "Un dispositivo ha finalizado su programa",
-						"pl": "Urządzenie zakończyło swój program",
-						"uk": "Пристрій завершив свою програму",
-						"zh-cn": "设备已完成其程序"
-					},
-					"severity": "notify",
-					"regex": [],
-					"limit": 10
-				},
-				{
-					"category": "deviceFault",
-					"name": {
-						"en": "Error or fault",
-						"de": "Fehler oder Störung",
-						"ru": "Ошибка или неисправность",
-						"pt": "Erro ou falha",
-						"nl": "Fout of storing",
-						"fr": "Erreur ou panne",
-						"it": "Errore o guasto",
-						"es": "Error o avería",
-						"pl": "Błąd lub usterka",
-						"uk": "Помилка або несправність",
-						"zh-cn": "错误或故障"
-					},
-					"description": {
-						"en": "A device reported an error or fault",
-						"de": "Ein Gerät hat einen Fehler oder eine Störung gemeldet",
-						"ru": "Устройство сообщило об ошибке или неисправности",
-						"pt": "Um aparelho relatou um erro ou falha",
-						"nl": "Een apparaat meldde een fout of storing",
-						"fr": "Un appareil a signalé une erreur ou une panne",
-						"it": "Un dispositivo ha segnalato un errore o un guasto",
-						"es": "Un dispositivo informó de un error o avería",
-						"pl": "Urządzenie zgłosiło błąd lub usterkę",
-						"uk": "Пристрій повідомив про помилку або несправність",
-						"zh-cn": "设备报告了错误或故障"
-					},
-					"severity": "alert",
-					"regex": [],
-					"limit": 10
-				},
-				{
-					"category": "deviceConnection",
-					"name": {
-						"en": "Device offline/online",
-						"de": "Gerät offline/online",
-						"ru": "Устройство офлайн/онлайн",
-						"pt": "Aparelho offline/online",
-						"nl": "Apparaat offline/online",
-						"fr": "Appareil hors ligne/en ligne",
-						"it": "Dispositivo offline/online",
-						"es": "Dispositivo sin conexión/en línea",
-						"pl": "Urządzenie offline/online",
-						"uk": "Пристрій офлайн/онлайн",
-						"zh-cn": "设备离线/在线"
-					},
-					"description": {
-						"en": "A device went offline or came back online",
-						"de": "Ein Gerät ist offline gegangen oder wieder online",
-						"ru": "Устройство отключилось или снова подключилось",
-						"pt": "Um aparelho ficou offline ou voltou a ficar online",
-						"nl": "Een apparaat ging offline of kwam weer online",
-						"fr": "Un appareil est passé hors ligne ou est revenu en ligne",
-						"it": "Un dispositivo è andato offline o è tornato online",
-						"es": "Un dispositivo se desconectó o volvió a conectarse",
-						"pl": "Urządzenie przeszło w tryb offline lub wróciło online",
-						"uk": "Пристрій вимкнувся або знову підключився",
-						"zh-cn": "设备离线或重新上线"
-					},
-					"severity": "notify",
-					"regex": [],
-					"limit": 10
-				},
-				{
-					"category": "childLock",
-					"name": {
-						"en": "Child lock",
-						"de": "Kindersicherung",
-						"ru": "Блокировка от детей",
-						"pt": "Bloqueio para crianças",
-						"nl": "Kinderslot",
-						"fr": "Sécurité enfants",
-						"it": "Sicurezza bambini",
-						"es": "Bloqueo para niños",
-						"pl": "Blokada rodzicielska",
-						"uk": "Блокування від дітей",
-						"zh-cn": "童锁"
-					},
-					"description": {
-						"en": "The child lock of a device changed",
-						"de": "Die Kindersicherung eines Geräts hat sich geändert",
-						"ru": "Блокировка от детей устройства изменилась",
-						"pt": "O bloqueio para crianças de um aparelho mudou",
-						"nl": "Het kinderslot van een apparaat is gewijzigd",
-						"fr": "La sécurité enfants d'un appareil a changé",
-						"it": "La sicurezza bambini di un dispositivo è cambiata",
-						"es": "El bloqueo para niños de un dispositivo cambió",
-						"pl": "Blokada rodzicielska urządzenia zmieniła się",
-						"uk": "Блокування від дітей пристрою змінилося",
-						"zh-cn": "设备的童锁已更改"
-					},
-					"severity": "notify",
-					"regex": [],
-					"limit": 10
-				}
-			]
-		}
-	],
-	"native": {
-		"devices": [],
-		"uuid": "ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9",
-		"reconnectInterval": 15,
-		"resourceDump": false,
-		"notifyIoBroker": true,
-		"notifyProgramStarted": true,
-		"notifyProgramFinished": true,
-		"notifyDeviceFault": true,
-		"notifyDeviceConnection": true,
-		"notifyChildLock": true,
-		"notifyEnabled": false,
-		"notifyUseTelegram": false,
-		"notifyInstanceTelegram": "",
-		"notifyUserTelegram": "",
-		"notifyUsePushover": false,
-		"notifyInstancePushover": "",
-		"notifyDevicePushover": "",
-		"notifyTitlePushover": "SmartThings Local",
-		"notifyUseWhatsapp": false,
-		"notifyInstanceWhatsapp": "",
-		"notifyPhoneWhatsapp": "",
-		"notifyUseEmail": false,
-		"notifyInstanceEmail": "",
-		"notifyEmailTo": "",
-		"notifyEmailSubject": "SmartThings Local",
-		"notifyUseSignal": false,
-		"notifyInstanceSignal": "",
-		"notifyPhoneSignal": "",
-		"notifyUseMatrix": false,
-		"notifyInstanceMatrix": "",
-		"notifyUseSynoChat": false,
-		"notifyInstanceSynoChat": "",
-		"notifyChannelSynoChat": ""
-	},
-	"objects": [],
-	"instanceObjects": [
-		{
-			"_id": "info",
-			"type": "channel",
-			"common": {
-				"name": "Information"
-			},
-			"native": {}
-		},
-		{
-			"_id": "info.connection",
-			"type": "state",
-			"common": {
-				"role": "indicator.connected",
-				"name": "Device or service connected",
-				"type": "boolean",
-				"read": true,
-				"write": false,
-				"def": false
-			},
-			"native": {}
-		}
-	]
+  "common": {
+    "name": "smartthings-local",
+    "version": "0.3.0",
+    "news": {
+      "0.3.0": {
+        "en": "Smart Control status now follows changes made on the appliance (it is polled, because the appliance does not push updates for it); before, it was only correct right after a (re)start\nNotifications: choose the messaging provider yourself – send directly to Telegram, Pushover, WhatsApp, Email, Signal, Matrix or Synology Chat and pick the instance per provider (auto-detected when left empty), which helps when several messaging instances run\nNotifications: new \"program started\" message including the runtime, next to \"program finished\"\nDevice Manager / dashboard card: the general settings (program, temperature, spin level and rinse cycles) are now grouped behind one \"General functions\" entry, so the card is no longer flooded with icons\nDevice Manager / dashboard card: clearer command colours – Start is green when it can run and red otherwise, Pause is blue, Stop is red, and Smart Control is green when on and red when off\nThe instance icon in the admin is now a house (green when at least one appliance is connected, orange otherwise) instead of a cloud, and the redundant connection icon on the card was removed\nWasher special functions: Bubble Soak, Pre-wash, Intensive, Extra rinse and QuickDrive can now be switched on and off (as states and behind one \"Special functions\" entry on the Device Manager and dashboard card), on appliances that offer them; like start/pause/stop they need Smart Control enabled\nSmart Control: the status is shown on the Device Manager and dashboard card; it is read-only and has to be enabled on the appliance itself (a hint explains this), and start, pause, stop and the special functions require it; on models that ignore power on/off, the power switch is shown read-only\nNotifications: get notified when a program finishes, a device reports an error, goes offline or comes back online, or the child lock changes – each can be switched on or off in the settings and is routed through the ioBroker notification system\nGroundwork for supporting more appliance types: each device type now lives in its own module, so a new appliance can be added as a single file\nWasher: start, pause and stop the appliance and choose the program locally – as states and in the Device Manager / dashboard card (starting and pausing need Smart Control enabled on the appliance)\nResource dump: added a control probe that reports the machine state, Smart Control status and the selectable programs, and safely tests whether local start/pause/stop writes are accepted\nDevice Manager / dashboard card: power is now a single on/off toggle, and the card shows red when the appliance is offline\nWriting a setting no longer logs a \"read-only state\" warning after updating from an older version\nWasher: switch the appliance on or off from the `power` state (and via the Device Manager / dashboard card)\nWasher: new energy sensor with the current power draw (W) and the cumulative energy (Wh)\nThe resource dump now also follows the resources listed in `/oic/res`, so local command interfaces are captured too\nNew web component \"Washer\" card for the admin dashboard: shows status, values and the writable settings of an appliance\nStates are now organised in group folders (Sensors, Configuration, Control, Diagnostics) below each device for a clearer object tree\nOn start, the flat states from before the group folders are removed, so no orphaned objects remain after the update\nDevice Manager: each appliance appears as a card in the admin with its connection status, live values and a dialog per writable setting\nNew debug option \"Log all device resources\": writes the raw OCF resources of each device to the log once after connecting, to help report unsupported devices",
+        "de": "Der Smart Control-Status folgt nun den Änderungen am Gerät (es wird abgefragt, weil es keine Updates gibt); vorher war er nur nach einem (Neu-) Start korrekt\nBenachrichtigungen: Wählen Sie den Anbieter selbst — senden Sie direkt an Telegram, Pushover, WhatsApp, E-Mail, Signal, Matrix oder Synology Chat und wählen Sie die Instanz pro Anbieter (wird automatisch erkannt, wenn leer gelassen), was hilft, wenn mehrere\nMeldungen: neue Meldung „Programm gestartet“ mit Laufzeit neben „Programm beendet“\nGerätemanager/Dashboard-Karte: Die allgemeinen Einstellungen (Programm, Temperatur, Schleuderstufe und Spülgänge) sind nun unter „Allgemeine Funktionen“ zusammengefasst.\nGerätemanager/Dashboard-Karte: klarere Befehlsfarben — Start ist grün, sonst rot, Pause blau, Stop rot, Smart Control grün an und rot aus\nDas Instanzsymbol im Admin ist jetzt ein Haus (grün, wenn mindestens ein Gerät angeschlossen ist, orange) statt einer Cloud, und das Symbol für redundante Verbindungen wurde entfernt\nWaschmaschinen-Sonderfunktionen: Bubble Soak, Prewash, Intensiv, Extra Spülung und QuickDrive können jetzt bei Geräten, die sie anbieten, ein- und ausgeschaltet werden (je nach Status und unter „Sonderfunktionen“ im Gerätemanager und im Armaturenbrett)\nSmart Control: Der Status wird im Gerätemanager und auf der Dashboard-Karte angezeigt; er ist schreibgeschützt und muss am Gerät selbst aktiviert werden (ein Hinweis erklärt das).\nBenachrichtigungen: Lassen Sie sich benachrichtigen, wenn ein Programm endet, ein Gerät einen Fehler meldet, offline oder wieder online ist oder sich die Kindersicherung ändert — jede kann in den Einstellungen ein- oder ausgeschaltet werden\nGrundlage für mehr Gerätetypen: Jeder Gerätetyp hat nun ein eigenes Modul, sodass ein Gerät als Datei hinzugefügt werden kann\nWasher: Gerät starten, anhalten und stoppen und das Programm lokal wählen — je nach Status und im Gerätemanager/Dashboard (für Start und Pause muss Smart Control aktiviert sein)\nResource Dump: Ein Kontrolltest meldet den Maschinen- und Smart-Control-Status und die wählbaren Programme und testet sicher, ob lokale Start-/Pause/Stop-Schreibvorgänge akzeptiert werden\nGerätemanager/Dashboard-Karte: Strom ist jetzt ein-/ausgeschaltet und die Karte ist rot, wenn das Gerät offline ist\nDas Schreiben einer Einstellung warnt nach einem Update von einer älteren Version nicht mehr\nWasher: Gerät im Power-Zustand ein oder aus (und über den Gerätemanager/Dashboard-Karte)\nWasher: neuer Energiesensor mit Stromverbrauch (W) und Gesamtenergie (Wh)\nDer Resource Dump folgt nun auch den Ressourcen in `/oic/res`, also werden auch lokale CDS erfasst\nNeue Web-Karte „Washer“ für das Admin-Dashboard: zeigt Status, Werte und Schreibeinstellungen eines Geräts\nStatus sind nun in Ordnern (Sensors, Configuration, Control, Diagnostics) unter jedem Gerät angeordnet, um den Objektbaum zu übersichtlicher\nBeim Start sind die Gruppenordner gelöscht, sodass nach dem Update keine verwaisten Objekte übrig sind\nGerätemanager: Jedes Gerät erscheint im Admin als Karte mit Verbindungsstatus, Live-Werten und beschreibbarem Dialog\nNeue Debug-Option „Alle Geräteressourcen protokollieren“: Schreibt die OCF-Rohressourcen jedes Geräts einmal nach dem Verbinden, um Geräte zu melden",
+        "ru": "Состояние Smart Control теперь следует за изменениями, внесенными в устройство (оно опрашивается, поскольку устройство не обновляет его); раньше оно было правильным только после (повторного) запуска\nУведомления: выбирайте провайдера обмена сообщениями самостоятельно — отправляйте их напрямую в Telegram, Pushover, WhatsApp, Email, Signal, Matrix или Synology Chat и выберите инстанс для каждого провайдера (автоматически определяется, если оставить пустым), что помогает при запуске нескольких экземпляров сообщений\nУведомления: новое сообщение «программа запущена», включая время выполнения, рядом с надписью «программа завершена»\nДиспетчер устройств/карта панели управления: общие настройки (программа, температура, уровень вращения и циклы полоскания) теперь сгруппированы в одной строке «Общие функции», поэтому карта больше не заполнена значками\nДиспетчер устройств/карточка панели управления: более четкие цвета команд: при запуске кнопки «Пуск» отображается зеленым цветом, в противном случае — красным, пауза — синим цветом, «Стоп» — красным, Smart Control — зеленым во включенном и красным — в выключенном состоянии\nЗначок экземпляра в админке теперь представляет собой домик (зеленый, если подключено хотя бы одно устройство, оранжевый в противном случае), а значок резервного соединения на карте был удален\nСпециальные функции стиральной машины: Bubble Soak, предварительная стирка, интенсивное полоскание, дополнительное полоскание и QuickDrive теперь можно включать и выключать (в виде состояния и за одной записью «Специальные функции» в диспетчере устройств и на карте приборной панели); например, запуск/пауза/остановка, для них необходимо включить Smart Control\nИнтеллектуальное управление: состояние отображается в диспетчере устройств и на карте панели управления; оно доступно только для чтения и должно быть включено на самом устройстве (об этом говорится в подсказке), а также в режиме запуска, паузы, остановки и специальных функций; на моделях, игнорирующих включение/выключение питания, выключатель питания отображается только для чтения\nУведомления: получайте уведомления, когда программа завершается, устройство сообщает об ошибке, переходит в автономный режим или снова подключается к сети, а также при смене блокировки детей — каждое из них можно включить или выключить в настройках и направить через систему уведомлений IOBroker\nОснова для поддержки большего количества типов устройств: каждый тип устройства теперь находится в отдельном модуле, поэтому новое устройство можно добавить в виде одного файла\nСтиральная машина: включите, приостановите и остановите устройство и выберите программу локально — в соответствии с указаниями и на панели управления устройствами/панели управления (для запуска и приостановки необходимо включить Smart Control на устройстве)\nДамп ресурсов: добавлен контрольный зонд, который сообщает о состоянии машины, состоянии Smart Control и выбираемых программах, а также безопасно проверяет, принимаются ли локальные записи в режиме запуска/паузы/остановки\nДиспетчер устройств/карта панели управления: питание теперь осуществляется одним переключателем включения/выключения, а когда устройство отключено, карта отображается красным цветом\nПри записи настройки больше не выводится предупреждение «состояние только для чтения» после обновления старой версии\nСтиральная машина: включите или выключите прибор из состояния «питание» (и через диспетчер устройств/карту панели управления)\nСтиральная машина: новый датчик энергии с текущей потребляемой мощностью (Вт) и кумулятивной энергией (Втч)\nТеперь дамп ресурсов также соответствует ресурсам, перечисленным в `/oic/res`, поэтому локальные командные интерфейсы также записываются\nНовая карточка веб-компонента «Washer» для панели администратора: показывает состояние, значения и доступные для записи настройки устройства\nТеперь состояния организованы в групповые папки («Датчики», «Конфигурация», «Управление», «Диагностика») под каждым устройством, что обеспечивает более четкое дерево объектов\nПри запуске все остается неизменным, как и до удаления групповых папок, поэтому после обновления не остается потерянных объектов\nДиспетчер устройств: каждое устройство отображается в администраторе в виде карточки со статусом подключения, текущими значениями и диалоговым окном для каждого доступного для записи параметра\nНовая опция отладки «Записывать все ресурсы устройства»: исходные ресурсы OCF каждого устройства записываются в журнал один раз после подключения, чтобы помочь выявить неподдерживаемые устройства",
+        "pt": "O status do Smart Control agora segue as alterações feitas no aparelho (é consultado porque o aparelho não o atualiza); antes, só estava correto após um (re) início\nNotificações: escolha você mesmo o provedor de mensagens — envie diretamente para Telegram, Pushover, WhatsApp, Email, Signal, Matrix ou Synology Chat e escolha a instância por provedor (detectada automaticamente em branco).\nNotificações: nova mensagem de “programa iniciado” com tempo de execução ao lado de “fim”\nGerenciador de dispositivos/painel: as configurações gerais (programa, temperatura, nível de rotação e ciclos de enxágue) agora são agrupadas em “Funções gerais” e não há mais ícones\nPlaca do Device Manager/painel: cores de comando mais claras — Iniciar é verde quando executado e vermelho, Pausa é azul, Stop é vermelho, Smart Control é verde e desligado\nO ícone da instância no admin agora é uma casa (verde quando há pelo menos um aparelho conectado, laranja) em vez de uma nuvem, e o ícone de conexão redundante no cartão foi removido\nFunções especiais da lavadora: Bubble Soak, Pre-laving, Intensive, Extra Rinse e QuickDrive agora podem ser ativados e desligados (conforme indicado e atrás de uma entrada de “Funções especiais” no painel) em aparelhos que as oferecem.\nSmart Control: o status é exibido no Device Manager e na placa do painel; é somente para leitura e deve ser ativado no próprio aparelho (uma dica explica isso); em modelos que ignoram ligar/desligar, o botão liga/desliga é exibido somente para leitura\nNotificações: receba notificações quando um programa termina, um dispositivo relata um erro, fica off-line ou volta online, ou quando o bloqueio infantil muda — cada um pode ser ligado ou desligado e enviado pelo IOBroker\nBase para suportar mais tipos de aparelhos: cada tipo agora tem seu próprio módulo e pode ser adicionado em um único arquivo\nLavadora: inicie, pause e pare o aparelho e escolha o programa localmente — conforme indicado e no painel do Device Manager (iniciar e pausar requer Smart Control ativado)\nDespejo de recursos: adicionou uma sonda de controle que relata o estado da máquina, o Smart Control e os programas selecionáveis e testa com segurança se as gravações locais são aceitas\nPlaca Device Manager/painel: agora é só ligar/desligar e a placa fica vermelha quando o aparelho está offline\nA configuração não registra mais um aviso de “somente leitura” após a atualização\nLavadora: ligue ou desligue o aparelho do estado `power` (e via Device Manager/painel)\nLavadora: novo sensor de energia com consumo atual (W) e energia acumulada (Wh)\nO despejo de recursos agora segue os recursos listados em `/oic/res`, então as interfaces de comando locais\nNovo cartão web “Washer” para o painel de administração: mostra status, valores e configurações graváveis de um aparelho\nOs estados agora estão organizados em pastas (Sensores, Controle, Diagnóstico) abaixo de cada dispositivo.\nNo início, o estado plano anterior às pastas do grupo é removido, sem deixar objetos órfãos após a atualização\nDevice Manager: cada aparelho aparece como um cartão no admin com seu status de conexão, valores ativos e um diálogo gravável\nNova opção de depuração “Registrar todos os recursos”: grava os recursos OCF brutos no log uma vez após a conexão, para ajudar a denunciar dispositivos incompatíveis",
+        "nl": "De Smart Control-status volgt nu op wijzigingen die op het apparaat zijn aangebracht (er is een enquête gehouden, omdat het apparaat daarvoor geen updates pusht); voorheen was de status pas correct na een (her) start\nMeldingen: kies zelf de berichtenprovider — stuur rechtstreeks naar Telegram, Pushover, WhatsApp, Email, Signal, Matrix of Synology Chat en kies de instantie per provider (automatisch gedetecteerd wanneer deze leeg blijft), wat helpt als er meerdere berichteninstanties worden uitgevoerd\nMeldingen: nieuw bericht „programma gestart”, inclusief de runtime, naast „programma voltooid”\nApparaatbeheer/dashboardkaart: de algemene instellingen (programma, temperatuur, centrifugeerniveau en spoelcycli) zijn nu gegroepeerd achter één item „Algemene functies”, zodat de kaart niet langer wordt overspoeld met pictogrammen\nApparaatbeheer/dashboardkaart: duidelijkere commandokleuren — Start is groen als het kan worden uitgevoerd en rood anders, Pauze is blauw, Stop is rood en Smart Control is groen wanneer aan en rood wanneer uit\nHet instantiepictogram in de beheerder is nu een huis (groen als er minstens één apparaat is aangesloten, anders oranje) in plaats van een cloud, en het redundante verbindingspictogram op de kaart is verwijderd\nSpeciale functies van de wasmachine: Bubble Soak, Pre-wash, Intensive, Extra rinse en QuickDrive kunnen nu worden in- en uitgeschakeld (zoals vermeld en achter één item „Speciale functies” op de Apparaatbeheerder en de dashboardkaart), op apparaten die deze functies bieden; zoals starten/pauzeren/stoppen moeten ze Smart Control ingeschakeld hebben\nSmart Control: de status wordt weergegeven op de apparaatbeheerder en de dashboardkaart; de status kan alleen worden gelezen en moet op het apparaat zelf worden ingeschakeld (een hint legt dit uit), en starten, pauzeren, stoppen en voor de speciale functies is dit vereist; bij modellen die de voeding negeren of uitschakelen, wordt de stroomschakelaar weergegeven als alleen-lezen\nMeldingen: ontvang een melding wanneer een programma is voltooid, een apparaat een fout meldt, offline gaat of weer online komt, of het kinderslot verandert — elk apparaat kan worden in- of uitgeschakeld in de instellingen en wordt via het IOBroker-meldingssysteem doorgestuurd\nBasiswerk voor de ondersteuning van meer soorten apparaten: elk apparaattype bevindt zich nu in een eigen module, zodat een nieuw apparaat als één bestand kan worden toegevoegd\nWasmachine: start, pauzeer en stop het apparaat en kies lokaal het programma — zoals aangegeven en op de kaart Apparaatbeheer/op het dashboard (voor starten en pauzeren moet Smart Control ingeschakeld zijn op het apparaat)\nResource dump: een controlesonde toegevoegd die de status van de machine, de Smart Control-status en de selecteerbare programma's rapporteert, en veilig test of lokale schrijfbewerkingen voor starten, pauzeren en stoppen worden geaccepteerd\nApparaatbeheerder/dashboardkaart: de voeding is nu één enkele aan/uit-schakelaar, en de kaart wordt rood weergegeven wanneer het apparaat offline is\nAls u een instelling schrijft, wordt er niet langer een waarschuwing „alleen-lezen” geregistreerd na een update vanaf een oudere versie\nWasmachine: schakel het apparaat in of uit via de status „voeding” (en via de apparaatbeheerder/dashboardkaart)\nWasmachine: nieuwe energiesensor met het huidige stroomverbruik (W) en de cumulatieve energie (Wh)\nDe bronnendump volgt nu ook de bronnen die worden vermeld in `/oic/res`, zodat ook de lokale commando-interfaces worden vastgelegd\nNieuwe webcomponent „Washer” -kaart voor het beheerdersdashboard: toont de status, waarden en de beschrijfbare instellingen van een apparaat\nStatussen zijn nu georganiseerd in groepsmappen (sensoren, configuratie, bediening, diagnose) onder elk apparaat voor een overzichtelijkere objectstructuur\nIn het begin worden de platte statussen van vóór de groepsmappen verwijderd, zodat er na de update geen verweesde objecten overblijven\nApparaatbeheer: elk apparaat verschijnt als een kaart in de beheerder met de verbindingsstatus, actuele waarden en een dialoogvenster per schrijfbare instelling\nNieuwe foutopsporingsoptie „Alle apparaatbronnen registreren”: schrijft de onbewerkte OF-bronnen van elk apparaat één keer naar het logboek nadat de verbinding is gemaakt, om te helpen bij het melden van niet-ondersteunde apparaten",
+        "fr": "Le statut Smart Control suit désormais les modifications apportées à l'appliance (elle est sondée, car elle ne propose pas de mises à jour) ; avant, il n'était correct qu'après un (re) démarrage\nNotifications : choisissez vous-même le fournisseur de messagerie. Envoyez directement sur Telegram, Pushover, WhatsApp, Email, Signal, Matrix ou Synology Chat et choisissez l'instance par fournisseur (détectée automatiquement si ce champ est vide), ce qui facilite le fonctionnement de plusieurs messageries\nNotifications : nouveau message « programme démarré », y compris le runtime, à côté de « programme terminé »\nDevice Manager/tableau de bord : les réglages généraux (programme, température, essorage et cycles de rinçage) sont désormais regroupés dans une seule entrée « Fonctions générales ».\nDevice Manager/tableau de bord : couleurs de commande plus claires — Start est vert quand il peut démarrer et rouge sinon, Pause est bleu, Stop est rouge et Smart Control est vert et rouge s'il est éteint\nL'icône de l'instance dans l'admin est désormais une maison (verte quand au moins un appareil est connecté, orange sinon) au lieu d'un cloud, et l'icône de connexion redondante a été supprimée\nFonctions spéciales de la laveuse : Bubble Soak, Pre-wash, Intensive, Extra Rinse et QuickDrive peuvent désormais être activées et désactivées (comme indiqué et derrière une entrée « Fonctions spéciales » sur le Device Manager et la carte du tableau de bord), sur les appareils qui les proposent ; comme Start/Pause/Stop\nSmart Control : l'état est affiché sur le Device Manager et la carte de bord ; il est en lecture seule et doit être activé sur l'appareil lui-même (un indice explique cela), puis démarrer, suspendre, arrêter et les fonctions spéciales l'exigent ; sur les modèles qui ignorent la mise sous/hors tension, l'interrupteur est affiché en lecture seule\nNotifications : soyez avertie lorsqu'un programme se termine, qu'un appareil signale une erreur, se déconnecte ou se reconnecte, ou que la sécurité enfant change. Chacune peut être activée ou désactivée dans les paramètres et est acheminée via le système de notification IObroker\nLes bases d'un plus grand nombre d'appareils : chaque type d'appareil possède désormais son propre module, donc un nouvel appareil peut être ajouté\nLaveuse : démarrez, mettez en pause et arrêtez l'appareil et choisissez le programme localement, comme indiqué et dans le Device Manager/Dashboard (Smart Control doit être activé sur l'appareil)\nResource dump : ajout d'une sonde de contrôle qui indique l'état de la machine, le statut Smart Control et les programmes sélectionnables, et teste en toute sécurité si les écritures locales sont acceptées\nDevice Manager/tableau de bord : l'appareil s'allume et s'éteint en rouge lorsque l'appareil est hors ligne\nLa rédaction d'un réglage n'émet plus d'alerte « lecture seule » après une mise à jour\nLaveuse : allumez ou éteignez l'appareil en mode « alimentation » (et via le Device Manager/la carte de bord)\nLaveuse : nouveau capteur d'énergie avec la consommation (W) et l'énergie cumulée (Wh)\nLe vidage suit désormais les ressources répertoriées dans « /oic/res », donc les interfaces de commande locales sont capturées\nNouvelle carte « Washer » pour le tableau de bord admin : affiche l'état, les valeurs et les paramètres d'écriture d'un appareil\nLes états sont désormais organisés en dossiers (capteurs, configuration, contrôle, diagnostic) sous chaque appareil pour une arborescence plus claire\nAu début, les dossiers du groupe sont supprimés, il ne reste donc aucun objet orphelin après la mise à jour\nDevice Manager : chaque appareil apparaît dans l'admin avec son état de connexion, ses valeurs en temps réel et une boîte de dialogue\nNouvelle option de débogage « Log all device resources » : enregistre les ressources OCF brutes de chaque appareil une fois connecté, afin de signaler les appareils non compatibles",
+        "it": "Lo stato di Smart Control ora segue le modifiche apportate all'appliance (viene interrogato, perché non invia aggiornamenti); prima era corretto solo dopo un (ri) avvio\nNotifiche: scelga tu stesso il provider di messaggistica: invii direttamente a Telegram, Pushover, WhatsApp, Email, Signal, Matrix o Synology Chat e scelga l'istanza per provider (rilevata automaticamente quando è vuota)\nNotifiche: nuovo messaggio «programma avviato» con runtime, accanto a «programma finito»\nDevice Manager/scheda dashboard: le impostazioni generali (programma, temperatura, livello di centrifuga e cicli di risciacquo) sono ora raggruppate in «Funzioni generali»\nDevice Manager/scheda dashboard: colori dei comandi più chiari: Start è verde quando può funzionare e rosso altrimenti, Pause è blu, Stop è rosso e Smart Control è verde e rosso se spento\nL'icona dell'istanza nell'admin ora è una casa (verde se almeno un dispositivo è connesso, arancione) anziché un cloud e l'icona di connessione ridondante sulla scheda è stata rimossa\nLe funzioni speciali della lavatrice: Bubble Soak, Prewash, Intensive, Extra Rinse e QuickDrive possono ora essere attivate e disattivate (come indicato e dietro una voce «Funzioni speciali» in Gestione dispositivi e scheda dashboard); come avvio/pausa/arresto\nSmart Control: lo stato è mostrato su Device Manager e sulla scheda dashboard; è di sola lettura e deve essere abilitato sull'appliance stessa (un suggerimento lo spiega) e le funzioni speciali lo richiedono; sui modelli che ignorano l'accensione/spegnimento\nNotifiche: riceve una notifica quando un programma termina, un dispositivo segnala un errore, va offline o torna online o il blocco bambini cambia: ognuno può essere attivato o disattivato nelle impostazioni e inviato tramite IOBroker\nBase per supportare più tipi di dispositivi: ogni dispositivo ora vive in un modulo, quindi è possibile aggiungerne uno nuovo\nLavatrice: avvia, mette in pausa e spegne l'elettrodomestico e scegli il programma localmente, come indicato e nella scheda Device Manager/dashboard\nResource dump: aggiunta una sonda di controllo che riporta lo stato della macchina, Smart Control e i programmi selezionabili e verifica se sono accettate le scritture locali\nDevice Manager/scheda dashboard: ora si accende e si spegne e la scheda è rossa quando è offline\nL'impostazione non genera più un avviso di sola lettura dopo l'aggiornamento\nLavatrice: accende o spegne l'apparecchio da «power» (e tramite Device Manager/scheda dashboard)\nLavatrice: nuovo sensore di energia con potenza assorbita (W) e cumulativa (Wh)\nIl dump delle risorse ora segue anche le risorse elencate in `/oic/res`, quindi anche le interfacce locali\nNuova scheda web «Washer» per il pannello di amministrazione: mostra stato, valori e impostazioni scrivibili\nGli stati sono ora organizzati in cartelle di gruppo (Sensors, Control, Diagnostics) sotto ogni dispositivo\nAll'avvio, il flat era prima della rimozione delle cartelle di gruppo, dopo l'aggiornamento\nDevice Manager: ogni appliance appare in admin come scheda con stato di connessione, valori attivi e una finestra di dialogo\nNuova opzione di debug «Log all device resources»: scrive le risorse OCF grezze di ogni dispositivo nel log dopo la connessione",
+        "es": "El estado de Smart Control ahora sigue los cambios realizados en el aparato (se sondea, porque el dispositivo no lo actualiza); antes, solo era correcto justo después de un (re) inicio\nNotificaciones: elija el proveedor de mensajería, envíelas directamente a Telegram, Pushover, WhatsApp, Email, Signal, Matrix o Synology Chat y elija la instancia por proveedor (se detecta automáticamente cuando se deja en blanco), lo que ayuda cuando se ejecutan varias instancias de mensajería\nNotificaciones: nuevo mensaje de «programa iniciado» con el tiempo de ejecución, junto a «programa terminado»\nGestor de dispositivos/tarjeta de salpicadero: los ajustes generales (programa, temperatura, nivel de centrifugado y ciclos de enjuague) ahora se agrupan detrás de una entrada de «Funciones generales», por lo que la tarjeta ya no está repleta de iconos\nGestor de dispositivos/tarjeta de salpicadero: colores de comando más claros: Start es verde cuando puede correr y rojo si no, pausa es azul, Stop es rojo y Smart Control es verde y rojo cuando está apagado\nEl icono de instancia del administrador es ahora una casa (verde cuando hay al menos un dispositivo conectado, naranja si no) en lugar de una nube, y se ha quitado el icono de conexión redundante de la tarjeta\nFunciones especiales de la lavadora: baño de burbujas, prelavado, intensivo, enjuague extra y QuickDrive ahora se pueden encender y apagar (como se indica y detrás de una entrada de «funciones especiales» en el administrador de dispositivos y la tarjeta del salpicadero), en los aparatos que las ofrecen; como arrancar, pausar y detener, necesitan tener el Smart Control\nSmart Control: el estado aparece en el administrador de dispositivos y en la tarjeta del salpicadero; es de solo lectura y tiene que estar activado en el propio aparato (un consejo lo explica) y arrancar, pausar, detener y las funciones especiales lo requieren; en los modelos que ignoran el encendido/apagado, el interruptor de alimentación aparece de solo lectura\nNotificaciones: reciba notificaciones cuando un programa termine, un dispositivo informe de un error, se desconecte o vuelva a conectarse, o el bloqueo infantil cambie; cada una se puede activar o desactivar en los ajustes y se envía a través del sistema de notificaciones ioBroker\nBase para admitir más tipos de dispositivos: cada tipo de dispositivo ahora está en su propio módulo, por lo que se puede añadir un nuevo dispositivo en un solo archivo\nLavadora: iniciar, pausar y detener el aparato y elegir el programa localmente, como se indica y en la tarjeta del administrador de dispositivos/tablero (para iniciar y pausar es necesario activar Smart Control en el aparato)\nVolcado de recursos: se ha añadido una sonda de control que informa del estado de la máquina, del Smart Control y de los programas seleccionables, y comprueba de forma segura si se aceptan escrituras locales\nGestor de dispositivos/tarjeta de salpicadero: ahora se enciende y la tarjeta aparece en rojo cuando el aparato está desconectado\nEscribir un ajuste ya no registra un aviso de «solo lectura» tras actualizar desde una versión anterior\nLavadora: encienda o apague el aparato desde el estado «encendido» (y mediante el gestor de dispositivos o la tarjeta del salpicadero)\nLavadora: nuevo sensor de energía con el consumo actual (W) y la energía acumulada (Wh)\nEl volcado de recursos ahora también sigue a los recursos de `/oic/res`, por lo que también se capturan las interfaces de comando locales\nNueva tarjeta «Lavadora» de componentes web para el panel de administración: muestra el estado, los valores y los ajustes grabables de un aparato\nLos estados ahora se organizan en grupos (sensores, configuración, control, diagnóstico) debajo de cada dispositivo para un árbol de objetos más claro\nAl principio, los estados planos de antes de eliminar las carpetas del grupo, no quedan objetos huérfanos tras la actualización\nGestor de dispositivos: cada aparato aparece como una tarjeta en el administrador con su estado de conexión, valores en vivo y un diálogo por ajuste grabable\nNueva opción de depuración «Registrar todos los recursos del dispositivo»: escribe los recursos OCF brutos de cada dispositivo una vez conectado, para ayudar a denunciar",
+        "pl": "Stan Smart Control podąża teraz za zmianami wprowadzonymi na urządzeniu (jest ankietowany, ponieważ urządzenie nie przesyła aktualizacji); wcześniej był poprawny dopiero zaraz po (ponownym) uruchomieniu\nPowiadomienia: sam wybierz dostawcę wiadomości — wyślij bezpośrednio do Telegram, Pushover, WhatsApp, Email, Signal, Matrix lub Synology Chat i wybierz instancję dla każdego dostawcy (automatycznie wykryta, gdy pozostanie pusta), co pomaga w uruchomieniu kilku instancji wiadomości\nPowiadomienia: nowy komunikat „program uruchomiony”, w tym runtime, obok „program zakończony”\nMenedżer urządzeń/karta pulpitu nawigacyjnego: ustawienia ogólne (program, temperatura, poziom wirowania i cykle płukania) są teraz pogrupowane za jednym wpisem „Funkcje ogólne”, więc karta nie jest już zalana ikonami\nMenedżer urządzeń/karta pulpitu nawigacyjnego: wyraźniejsze kolory poleceń — Start jest zielony, gdy może działać, a czerwony w przeciwnym razie, pauza jest niebieska, stop jest czerwona, a funkcja Smart Control jest zielona, gdy jest włączona, a czerwona, gdy jest wyłączona\nIkona instancji w administratorze jest teraz domem (zielony, gdy podłączone jest co najmniej jedno urządzenie, pomarańczowy w przeciwnym razie) zamiast chmury, a ikona nadmiarowego połączenia na karcie została usunięta\nSpecjalne funkcje pralki: Bubble Soak, Pranie wstępne, Intensywne, Dodatkowe płukanie i QuickDrive można teraz włączać i wyłączać (w stanie i za jednym wpisem „Funkcje specjalne” na karcie Menedżera urządzeń i deski rozdzielczej), na urządzeniach, które je oferują; na przykład start/pauza/zatrzymanie wymagają włączenia funkcji Smart Control\nInteligentne sterowanie: stan jest wyświetlany na Menedżerze urządzeń i karcie deski rozdzielczej; jest tylko do odczytu i musi być włączony na samym urządzeniu (wyjaśnia to podpowiedź), a uruchamianie, pauza, zatrzymanie i wymagają tego specjalne funkcje; w modelach ignorujących włączanie/wyłączanie zasilania przełącznik zasilania jest wyświetlany tylko do odczytu\nPowiadomienia: otrzymuj powiadomienia, gdy program się zakończy, urządzenie zgłosi błąd, przejdzie do trybu offline lub wróci do trybu online lub zmianie blokady potomnej — każdy z nich można włączyć lub wyłączyć w ustawieniach i jest kierowany przez system powiadomień ioBroker\nPodstawy do obsługi większej liczby typów urządzeń: każdy typ urządzenia mieszka teraz we własnym module, więc nowe urządzenie można dodać jako pojedynczy plik\nPralka: uruchom, wstrzymaj i zatrzymaj urządzenie oraz wybierz program lokalnie - zgodnie ze stanami i na karcie Menedżera urządzeń/deski rozdzielczej (uruchamianie i wstrzymanie wymaga włączenia Smart Control na urządzeniu)\nZrzut zasobów: dodano sondę kontrolną, która zgłasza stan maszyny, stan Smart Control i wybrane programy oraz bezpiecznie sprawdza, czy lokalne zapisy start/pauze/stop są akceptowane\nMenedżer urządzeń/karta pulpitu nawigacyjnego: zasilanie jest teraz jednym przełącznikiem włączania/wyłączania, a karta pokazuje kolor czerwony, gdy urządzenie jest offline\nPisanie ustawienia nie rejestruje już ostrzeżenia „stan tylko do odczytu” po aktualizacji ze starszej wersji\nPralka: włącz lub wyłącz urządzenie ze stanu „zasilania” (i za pośrednictwem Menedżera urządzeń/karty deski rozdzielczej)\nPodkładka: nowy czujnik energii z prądem poboru mocy (W) i energią skumulowaną (Wh)\nZrzut zasobów podąża teraz również za zasobami wymienionymi w `/oic/res`, więc przechwytywane są również lokalne interfejsy poleceń\nNowa karta komponentu internetowego „Pralka” dla pulpitu administratora: pokazuje stan, wartości i zapisywalne ustawienia urządzenia\nStany są teraz zorganizowane w folderach grupowych (Czujniki, Konfiguracja, Sterowanie, Diagnostyka) poniżej każdego urządzenia, aby uzyskać wyraźniejsze drzewo obiektów\nNa początku stany płaskie poprzedzające foldery grupowe są usuwane, więc po aktualizacji nie pozostają osierocone obiekty\nMenedżer urządzeń: każde urządzenie wyświetla się jako karta w administratorze ze statusem połączenia, wartościami aktywnymi i oknem dialogowym dla zapisywanych ustawień\nNowa opcja debugowania „Zaloguj wszystkie zasoby urządzenia”: zapisuje surowe zasoby OCF każdego urządzenia do dziennika raz po połączeniu, aby pomóc w raportowaniu nieobsługiwanych urządzeń",
+        "uk": "Статус Smart Control тепер слідує за змінами, внесеними на прилад (він опитується, оскільки прилад не надсилає оновлення для нього); раніше він був правильний лише відразу після (повторного) запуску\nСповіщення: виберіть постачальника повідомлень самостійно — надсилайте безпосередньо в Telegram, Pushover, WhatsApp, Email, Signal, Matrix або Synology Chat і виберіть екземпляр для кожного постачальника (автоматично виявляється, якщо залишити порожнім), що допомагає при запуску декількох екземплярів обміну повідомленнями\nСповіщення: нове повідомлення «програма запущена», включаючи час виконання, поруч із пунктом «програма завершена»\nДиспетчер пристроїв/карта приладової панелі: загальні налаштування (програма, температура, рівень віджиму та цикли промивання) тепер згруповані за одним записом «Загальні функції», тому карта більше не заповнена піктограмами\nДиспетчер пристроїв/карта приладової панелі: чіткіші кольори команд - Пуск - зелений, коли він може запускатися, а червоний в іншому випадку, Пауза - синій, Stop - червоний, а Smart Control - зелений, коли він увімкнений, і червоний, коли вимкнено\nПіктограма екземпляра в адміністраторі тепер є будинком (зелений, якщо підключено принаймні один пристрій, оранжевий інакше) замість хмари, а значок зайвого підключення на картці був видалений\nСпеціальні функції пральної машини: замочування бульбашок, попереднє прання, інтенсивне, додаткове полоскання та QuickDrive тепер можна вмикати та вимикати (як стани та за одним пунктом «Спеціальні функції» на диспетчері пристроїв та картці приладової панелі), на приладах, які пропонують їх; наприклад, запуск/пауза/зупинка, їм потрібно включити Smart Control\nSmart Control: статус відображається на диспетчері пристроїв та картці приладової панелі; він доступний лише для читання і повинен бути включений на самому приладі (підказка пояснює це), а запуск, пауза, зупинка та спеціальні функції вимагають цього; на моделях, які ігнорують включення/вимкнення живлення, перемикач живлення відображається лише для читання\nСповіщення: отримуйте сповіщення, коли програма закінчиться, пристрій повідомляє про помилку, переходить в автономний режим або повертається до мережі, або змінюється дитячий замок - кожне з них можна вмикати або вимкнути в налаштуваннях і перенаправлятися через систему сповіщень IObroker\nОснови для підтримки більшої кількості типів пристроїв: кожен тип пристрою тепер живе у своєму власному модулі, тому новий пристрій можна додати як єдиний файл\nПральна машина: запустіть, призупиніть та зупиніть прилад та виберіть програму локально - як стани та на картці диспетчера пристроїв/інформаційної панелі (запуск та пауза потребують включення Smart Control на приладі)\nДамп ресурсів: додано контрольний зонд, який повідомляє про стан машини, стан Smart Control та програми, які можна вибрати, і безпечно перевіряє, чи приймаються локальні записи запуску/пауза/зупинки\nДиспетчер пристроїв/карта приладової панелі: живлення тепер є одним перемикачем увімкнення/вимкнення, а карта відображається червоним кольором, коли прилад перебуває в автономному режимі\nЗапис параметра більше не реєструє попередження «стан лише для читання» після оновлення зі старої версії\nПральна машина: увімкніть або вимкніть прилад зі стану «живлення» (і через диспетчер пристроїв/карту приладової панелі)\nШайба: новий датчик енергії з поточною споживаною потужністю (Вт) та накопичувальною енергією (Wh)\nДамп ресурсів тепер також слідує за ресурсами, переліченими в `/oic/res`, тому локальні інтерфейси команд також захоплюються\nНова картка веб-компонента «Washer» для інформаційної панелі адміністратора: показує статус, значення та параметри запису приладу\nСтани тепер організовані в групові папки (Датчики, Конфігурація, Управління, Діагностика) під кожним пристроєм для більш чіткого дерева об'єктів\nПід час запуску видаляються плоскі стани перед груповими папками, тому після оновлення не залишається жодних осиротілих об'єктів\nДиспетчер пристроїв: кожен пристрій відображається як картка в адміністраторі зі статусом підключення, живими значеннями та діалоговим вікном для кожного параметра, що записується\nНова опція налагодження «Зареєструвати всі ресурси пристрою»: записує необроблені ресурси OCF кожного пристрою до журналу один раз після підключення, щоб допомогти повідомити про непідтримувані пристрої",
+        "zh-cn": "现在，Smart Control 状态遵循设备上所做的更改（对其进行轮询，因为设备不推送更新）；以前，它只在（重新）启动后才是正确的\n通知：自己选择消息提供商 — 直接发送到 Telegram、Pushover、WhatsApp、电子邮件、信号、矩阵或 Synology Chat，然后选择每个提供商的实例（留空时自动检测），这在多个消息传送实例运行时会有所帮助\n通知：新的 “程序已启动” 消息，包括运行时间，位于 “程序已完成” 旁边\n设备管理器/仪表板卡：常规设置（程序、温度、旋转水平和冲洗周期）现在分组在一个 “常规功能” 条目后面，因此卡上不再充斥着大量图标\n设备管理器/仪表板卡：更清晰的命令颜色 — 启动时可以运行时为绿色，否则为红色，暂停为蓝色，停止为红色，智能控制开启时为绿色，关闭时为红色\n现在，管理员中的实例图标是房屋（连接了至少一台设备时为绿色，否则为橙色），而不是云端，并且卡上的冗余连接图标已删除\n洗涤器特殊功能：泡泡浸泡、预洗、强力冲洗、额外冲洗和 QuickDrive 现在可以在提供这些功能的设备上开启和关闭（处于状态，位于设备管理器和仪表板卡上的 “特殊功能” 条目后面）；例如启动/暂停/停止，它们需要启用智能控制\n智能控制：状态显示在设备管理器和仪表板卡上；它是只读的，必须在设备本身上启用（提示可以解释这一点），启动、暂停、停止和特殊功能需要它；在忽略开机/关闭的型号上，电源开关显示为只读\n通知：当程序完成、设备报告错误、离线或重新上线，或者子锁发生变化时收到通知——每项通知都可以在设置中打开或关闭，并通过 IOBroker 通知系统进行路由\n支持更多设备类型的基础：每种设备类型现在都位于自己的模块中，因此可以将新设备添加为单个文件\nWasher：启动、暂停和停止设备，然后在本地选择程序 — 如状态和设备管理器/仪表板卡片中（启动和暂停需要在设备上启用智能控制）\n资源转储：添加了控制探测器，该探测器报告计算机状态、智能控制状态和可选程序，并安全地测试是否接受本地启动/暂停/停止写入\n设备管理器/仪表板卡：电源现在是单一的开/关开关，当设备离线时，该卡显示红色\n从旧版本更新后，写入设置不再记录 “只读状态” 警告\n洗衣机：将设备从 “电源” 状态打开或关闭（以及通过设备管理器/仪表板卡）\n洗衣机：具有当前功耗 (W) 和累积能量 (Wh) 的新能源传感器\n资源转储现在还遵循 `/oic/res` 中列出的资源，因此本地命令接口也会被捕获\n管理员仪表板的新 Web 组件 “Washer” 卡片：显示设备的状态、值和可写设置\n现在，状态按每台设备下方的群组文件夹（传感器、配置、控制、诊断）进行组织，以获得更清晰的对象树\n启动时，群组文件夹被移除之前的平面状态，因此更新后不会残留孤立对象\n设备管理器：每台设备在管理员中都以卡片的形式出现，包括其连接状态、实时值和每个可写设置的对话框\n新的调试选项 “记录所有设备资源”：连接后将每台设备的原始 OCF 资源写入日志一次，以帮助报告不支持的设备"
+      },
+      "0.2.0": {
+        "en": "The adapter now answers a `help` message describing its states, so agents (MCP) can read and control it\nA single instance can now manage several appliances: add each device (IP address or hostname) as a row in the new Devices table",
+        "de": "Der Adapter beantwortet jetzt eine Hilfemeldung mit Status, sodass Agenten (MCP) ihn lesen und steuern können\nEine Instanz kann nun mehrere Geräte verwalten: Fügen Sie jedes Gerät (IP oder Hostname) als Zeile hinzu",
+        "ru": "Теперь адаптер отвечает на сообщение «help» с описанием его состояния, поэтому агенты (MCP) могут читать его и управлять им\nТеперь один экземпляр может управлять несколькими устройствами: добавить каждое устройство (IP-адрес или имя хоста) в виде строки в новой таблице «Устройства»",
+        "pt": "O adaptador agora responde a mensagem de ajuda descrevendo seus estados para que o MCP o leia e controle\nAgora, uma única instância gerencia vários dispositivos: adicione cada linha na nova tabela Devices",
+        "nl": "De adapter beantwoordt nu een „help” -bericht waarin de status wordt beschreven, zodat agenten (MCP) de adapter kunnen lezen en bedienen\nEén exemplaar kan nu meerdere apparaten beheren: voeg elk apparaat (IP-adres of hostnaam) toe als een rij in de tabel met nieuwe apparaten",
+        "fr": "L'adaptateur répond à un message d'aide décrivant son état afin que les agents (MCP) puissent le lire et le contrôler\nUne seule instance peut gérer plusieurs appareils : ajoutez chaque appareil (adresse IP ou nom d'hôte) dans le nouveau tableau",
+        "it": "L'adattatore ora risponde a un «help», così gli agenti (MCP) possono leggerlo e controllarlo\nUn'istanza può ora gestire più appliance: aggiunga ogni dispositivo (IP o nome host) nella nuova tabella",
+        "es": "El adaptador responde ahora a un mensaje de «ayuda» con sus estados para que los agentes (MCP) lo lean y controlen\nUna sola instancia puede gestionar varios dispositivos: añada cada dispositivo (dirección IP o nombre de host) en la nueva tabla",
+        "pl": "Adapter odpowiada teraz na komunikat „help” opisujący jego stany, dzięki czemu agenci (MCP) mogą go odczytać i kontrolować\nPojedyncze wystąpienie może teraz zarządzać kilkoma urządzeniami: dodać każde urządzenie (adres IP lub nazwę hosta) jako wiersz w nowej tabeli Urządzenia",
+        "uk": "Тепер адаптер відповідає на повідомлення `help`, що описує його стан, тому агенти (MCP) можуть читати та керувати ним\nОдин екземпляр тепер може керувати декількома пристроями: додавати кожен пристрій (IP-адресу або ім'я хоста) як рядок у новій таблиці Пристрої",
+        "zh-cn": "适配器现在会回复描述其状态的 “帮助” 消息，因此代理 (MCP) 可以读取和控制它\n现在，单个实例可以管理多个设备：将每台设备（IP 地址或主机名）作为一行添加到新设备表中"
+      },
+      "0.1.0": {
+        "en": "Initial version: local reading, live updates and writing for Samsung washers via OCF (no cloud)",
+        "de": "Erste Version: Lokales Lesen, Updates und Schreiben für Samsung Washer via OCF (ohne Cloud)",
+        "ru": "Первоначальная версия: локальное чтение, обновление в реальном времени и запись для стиральных машин Samsung через OCF (без облака)",
+        "pt": "Versão inicial: leitura local e escrita para lavadoras Samsung via OCF (sem nuvem)",
+        "nl": "Eerste versie: lokaal lezen, live updates en schrijven voor Samsung-wasmachines via OCF (geen cloud)",
+        "fr": "Version initiale : lecture locale, mises à jour en direct et écriture pour les laveuses Samsung via OCF (pas de cloud)",
+        "it": "Versione iniziale: lettura locale, live e scrittura per lavatrici Samsung via OCF (no cloud)",
+        "es": "Versión inicial: lectura local, actualizaciones en vivo y escritura para lavadoras Samsung vía OCF (sin nube)",
+        "pl": "Wersja początkowa: lokalne czytanie, aktualizacje na żywo i pisanie dla pralek Samsung za pośrednictwem OCF (bez chmury)",
+        "uk": "Початкова версія: локальне читання, оновлення в реальному часі та запис для пральних машин Samsung через OCF (без хмари)",
+        "zh-cn": "初始版本：通过 OCF（无云）对三星洗衣机进行本地读取、实时更新和写入"
+      },
+      "0.0.1": {
+        "en": "initial release",
+        "de": "Erstveröffentlichung",
+        "ru": "Начальная версия",
+        "pt": "lançamento inicial",
+        "nl": "Eerste uitgave",
+        "fr": "Première version",
+        "it": "Versione iniziale",
+        "es": "Versión inicial",
+        "pl": "Pierwsze wydanie",
+        "uk": "Початкова версія",
+        "zh-cn": "首次出版"
+      }
+    },
+    "titleLang": {
+      "en": "SmartThings Local",
+      "de": "SmartThings Local",
+      "ru": "SmartThings Local",
+      "pt": "SmartThings Local",
+      "nl": "SmartThings Local",
+      "fr": "SmartThings Local",
+      "it": "SmartThings Local",
+      "es": "SmartThings Local",
+      "pl": "SmartThings Local",
+      "uk": "SmartThings Local",
+      "zh-cn": "SmartThings Local"
+    },
+    "desc": {
+      "en": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+      "de": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+      "ru": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+      "pt": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+      "nl": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+      "fr": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+      "it": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+      "es": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+      "pl": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+      "uk": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
+      "zh-cn": "Local control of Samsung SmartThings home appliances via OCF (no cloud)"
+    },
+    "authors": [
+      "patricknitsch <patricknitsch@web.de>"
+    ],
+    "keywords": [
+      "samsung",
+      "smartthings",
+      "ocf",
+      "local",
+      "appliance"
+    ],
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "smartthings-local.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/patricknitsch/ioBroker.smartthings-local/main/admin/smartthings-local.png",
+    "readme": "https://github.com/patricknitsch/ioBroker.smartthings-local/blob/main/README.md",
+    "loglevel": "info",
+    "tier": 3,
+    "mode": "daemon",
+    "type": "household",
+    "compact": true,
+    "connectionType": "local",
+    "dataSource": "push",
+    "adminUI": {
+      "config": "json"
+    },
+    "webComponents": [
+      "webcomponents/washer-card.json"
+    ],
+    "messagebox": true,
+    "supportedMessages": {
+      "help": true,
+      "deviceManager": true
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.20"
+      }
+    ]
+  },
+  "notifications": [
+    {
+      "scope": "smartthings-local",
+      "name": {
+        "en": "SmartThings Local",
+        "de": "SmartThings Local",
+        "ru": "SmartThings Local",
+        "pt": "SmartThings Local",
+        "nl": "SmartThings Local",
+        "fr": "SmartThings Local",
+        "it": "SmartThings Local",
+        "es": "SmartThings Local",
+        "pl": "SmartThings Local",
+        "uk": "SmartThings Local",
+        "zh-cn": "SmartThings Local"
+      },
+      "description": {
+        "en": "Notifications about your local appliances",
+        "de": "Benachrichtigungen über deine lokalen Geräte",
+        "ru": "Уведомления о ваших локальных устройствах",
+        "pt": "Notificações sobre os seus aparelhos locais",
+        "nl": "Meldingen over je lokale apparaten",
+        "fr": "Notifications concernant vos appareils locaux",
+        "it": "Notifiche sui tuoi elettrodomestici locali",
+        "es": "Notificaciones sobre tus electrodomésticos locales",
+        "pl": "Powiadomienia o Twoich lokalnych urządzeniach",
+        "uk": "Сповіщення про ваші локальні пристрої",
+        "zh-cn": "关于您本地设备的通知"
+      },
+      "categories": [
+        {
+          "category": "programStarted",
+          "name": {
+            "en": "Program started",
+            "de": "Programm gestartet",
+            "ru": "Программа запущена",
+            "pt": "Programa iniciado",
+            "nl": "Programma gestart",
+            "fr": "Programme démarré",
+            "it": "Programma avviato",
+            "es": "Programa iniciado",
+            "pl": "Program uruchomiony",
+            "uk": "Програму запущено",
+            "zh-cn": "程序已启动"
+          },
+          "description": {
+            "en": "A device has started a program (with its runtime)",
+            "de": "Ein Gerät hat ein Programm gestartet (mit Laufzeit)",
+            "ru": "Устройство запустило программу (с указанием времени работы)",
+            "pt": "Um aparelho iniciou um programa (com o seu tempo de execução)",
+            "nl": "Een apparaat heeft een programma gestart (met looptijd)",
+            "fr": "Un appareil a démarré un programme (avec sa durée)",
+            "it": "Un dispositivo ha avviato un programma (con la sua durata)",
+            "es": "Un dispositivo ha iniciado un programa (con su duración)",
+            "pl": "Urządzenie uruchomiło program (z czasem działania)",
+            "uk": "Пристрій запустив програму (із тривалістю)",
+            "zh-cn": "设备已启动程序（含运行时间）"
+          },
+          "severity": "notify",
+          "regex": [],
+          "limit": 10
+        },
+        {
+          "category": "programFinished",
+          "name": {
+            "en": "Program finished",
+            "de": "Programm fertig",
+            "ru": "Программа завершена",
+            "pt": "Programa concluído",
+            "nl": "Programma klaar",
+            "fr": "Programme terminé",
+            "it": "Programma terminato",
+            "es": "Programa finalizado",
+            "pl": "Program zakończony",
+            "uk": "Програму завершено",
+            "zh-cn": "程序已完成"
+          },
+          "description": {
+            "en": "A device has finished its program",
+            "de": "Ein Gerät hat sein Programm beendet",
+            "ru": "Устройство завершило свою программу",
+            "pt": "Um aparelho terminou o seu programa",
+            "nl": "Een apparaat heeft zijn programma voltooid",
+            "fr": "Un appareil a terminé son programme",
+            "it": "Un dispositivo ha terminato il suo programma",
+            "es": "Un dispositivo ha finalizado su programa",
+            "pl": "Urządzenie zakończyło swój program",
+            "uk": "Пристрій завершив свою програму",
+            "zh-cn": "设备已完成其程序"
+          },
+          "severity": "notify",
+          "regex": [],
+          "limit": 10
+        },
+        {
+          "category": "deviceFault",
+          "name": {
+            "en": "Error or fault",
+            "de": "Fehler oder Störung",
+            "ru": "Ошибка или неисправность",
+            "pt": "Erro ou falha",
+            "nl": "Fout of storing",
+            "fr": "Erreur ou panne",
+            "it": "Errore o guasto",
+            "es": "Error o avería",
+            "pl": "Błąd lub usterka",
+            "uk": "Помилка або несправність",
+            "zh-cn": "错误或故障"
+          },
+          "description": {
+            "en": "A device reported an error or fault",
+            "de": "Ein Gerät hat einen Fehler oder eine Störung gemeldet",
+            "ru": "Устройство сообщило об ошибке или неисправности",
+            "pt": "Um aparelho relatou um erro ou falha",
+            "nl": "Een apparaat meldde een fout of storing",
+            "fr": "Un appareil a signalé une erreur ou une panne",
+            "it": "Un dispositivo ha segnalato un errore o un guasto",
+            "es": "Un dispositivo informó de un error o avería",
+            "pl": "Urządzenie zgłosiło błąd lub usterkę",
+            "uk": "Пристрій повідомив про помилку або несправність",
+            "zh-cn": "设备报告了错误或故障"
+          },
+          "severity": "alert",
+          "regex": [],
+          "limit": 10
+        },
+        {
+          "category": "deviceConnection",
+          "name": {
+            "en": "Device offline/online",
+            "de": "Gerät offline/online",
+            "ru": "Устройство офлайн/онлайн",
+            "pt": "Aparelho offline/online",
+            "nl": "Apparaat offline/online",
+            "fr": "Appareil hors ligne/en ligne",
+            "it": "Dispositivo offline/online",
+            "es": "Dispositivo sin conexión/en línea",
+            "pl": "Urządzenie offline/online",
+            "uk": "Пристрій офлайн/онлайн",
+            "zh-cn": "设备离线/在线"
+          },
+          "description": {
+            "en": "A device went offline or came back online",
+            "de": "Ein Gerät ist offline gegangen oder wieder online",
+            "ru": "Устройство отключилось или снова подключилось",
+            "pt": "Um aparelho ficou offline ou voltou a ficar online",
+            "nl": "Een apparaat ging offline of kwam weer online",
+            "fr": "Un appareil est passé hors ligne ou est revenu en ligne",
+            "it": "Un dispositivo è andato offline o è tornato online",
+            "es": "Un dispositivo se desconectó o volvió a conectarse",
+            "pl": "Urządzenie przeszło w tryb offline lub wróciło online",
+            "uk": "Пристрій вимкнувся або знову підключився",
+            "zh-cn": "设备离线或重新上线"
+          },
+          "severity": "notify",
+          "regex": [],
+          "limit": 10
+        },
+        {
+          "category": "childLock",
+          "name": {
+            "en": "Child lock",
+            "de": "Kindersicherung",
+            "ru": "Блокировка от детей",
+            "pt": "Bloqueio para crianças",
+            "nl": "Kinderslot",
+            "fr": "Sécurité enfants",
+            "it": "Sicurezza bambini",
+            "es": "Bloqueo para niños",
+            "pl": "Blokada rodzicielska",
+            "uk": "Блокування від дітей",
+            "zh-cn": "童锁"
+          },
+          "description": {
+            "en": "The child lock of a device changed",
+            "de": "Die Kindersicherung eines Geräts hat sich geändert",
+            "ru": "Блокировка от детей устройства изменилась",
+            "pt": "O bloqueio para crianças de um aparelho mudou",
+            "nl": "Het kinderslot van een apparaat is gewijzigd",
+            "fr": "La sécurité enfants d'un appareil a changé",
+            "it": "La sicurezza bambini di un dispositivo è cambiata",
+            "es": "El bloqueo para niños de un dispositivo cambió",
+            "pl": "Blokada rodzicielska urządzenia zmieniła się",
+            "uk": "Блокування від дітей пристрою змінилося",
+            "zh-cn": "设备的童锁已更改"
+          },
+          "severity": "notify",
+          "regex": [],
+          "limit": 10
+        }
+      ]
+    }
+  ],
+  "native": {
+    "devices": [],
+    "uuid": "ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9",
+    "reconnectInterval": 15,
+    "resourceDump": false,
+    "notifyIoBroker": true,
+    "notifyProgramStarted": true,
+    "notifyProgramFinished": true,
+    "notifyDeviceFault": true,
+    "notifyDeviceConnection": true,
+    "notifyChildLock": true,
+    "notifyEnabled": false,
+    "notifyUseTelegram": false,
+    "notifyInstanceTelegram": "",
+    "notifyUserTelegram": "",
+    "notifyUsePushover": false,
+    "notifyInstancePushover": "",
+    "notifyDevicePushover": "",
+    "notifyTitlePushover": "SmartThings Local",
+    "notifyUseWhatsapp": false,
+    "notifyInstanceWhatsapp": "",
+    "notifyPhoneWhatsapp": "",
+    "notifyUseEmail": false,
+    "notifyInstanceEmail": "",
+    "notifyEmailTo": "",
+    "notifyEmailSubject": "SmartThings Local",
+    "notifyUseSignal": false,
+    "notifyInstanceSignal": "",
+    "notifyPhoneSignal": "",
+    "notifyUseMatrix": false,
+    "notifyInstanceMatrix": "",
+    "notifyUseSynoChat": false,
+    "notifyInstanceSynoChat": "",
+    "notifyChannelSynoChat": ""
+  },
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": "Information"
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": "Device or service connected",
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    }
+  ]
 }

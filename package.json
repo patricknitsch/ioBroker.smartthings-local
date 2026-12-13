@@ -1,6 +1,6 @@
 {
   "name": "iobroker.smartthings-local",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Local control of Samsung SmartThings home appliances via OCF (no cloud)",
   "author": {
     "name": "patricknitsch",
