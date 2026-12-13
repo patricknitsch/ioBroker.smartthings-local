@@ -179,15 +179,39 @@ device information so a resource map can be added.
 
 ## 9. Adding a new device type
 
-A new appliance family is added in `lib/deviceTypes.js`:
+Device types live modularly in the `lib/deviceTypes/` folder: one module per
+appliance family. Shared building blocks are in `lib/deviceTypes/shared.js`
+(prefix, groups, write/read helpers and the `PropMeta`, `ResourceDef`,
+`DeviceTypeDef` typedefs); `lib/deviceTypes/index.js` is the registry that
+collects the modules and resolves the OCF device type to its definition.
+Adding a device is thus **one new file plus one line**.
 
-1. Read the device once (its `/oic/d` reports the OCF device type in `rt`).
-2. Add a `DeviceTypeDef` listing the functional resources (`/<name>/vs/0`
-   paths), the ioBroker channel for each, and per-property metadata (role,
-   type, whether writable, and the companion `supported*` list for writable
-   enums).
-3. Map the OCF device type to it in `BY_RT`.
-4. Add a unit test next to the module.
+**1. Read the device.** Connect the device once; its `/oic/d` reports the
+OCF device type in `rt` (e.g. `oic.d.washer`). For unknown devices the
+adapter logs a resource dump automatically (see
+[Troubleshooting](#11-troubleshooting)); it reveals the paths and property
+keys.
+
+**2. Add a device module.** Create `lib/deviceTypes/<type>.js` (e.g.
+`dryer.js`) exporting a `DeviceTypeDef`. It lists:
+
+- `rt`: the OCF device types the module answers to (an array);
+- `resources`: for each functional resource the OCF path (`/<name>/vs/0`),
+  the ioBroker channel, the group (`sensors`, `config`, `control`,
+  `diagnostics`) and — optionally — the per-property metadata (`PropMeta`:
+  role, type, whether writable, the companion `supported*` list or static
+  `states`, a `writeToken`/`readToken` for values that ride as a token in an
+  options array).
+
+`lib/deviceTypes/washer.js` serves as a template.
+
+**3. Register the module.** In `lib/deviceTypes/index.js` import the module
+at the top and add it to the `DEVICES` list. The OCF-type → definition
+lookup is built automatically from each module's `rt` field; no separate
+table is needed.
+
+**4. Add a unit test.** Next to the module add `lib/deviceTypes/<type>.test.js`
+(see `washer.test.js`) asserting the definition.
 
 The property keys reported by the device use the prefix `x.com.samsung.da.`,
 which is stripped for the ioBroker state id.

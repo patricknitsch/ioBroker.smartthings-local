@@ -11,7 +11,7 @@
 
 import { IobWebComponent, defineWebComponent, getThemeCssVariables } from '@iobroker/web-components/element';
 import { svg } from '../lib/icons.js';
-import { WASHER_COURSES_TABLE_02 } from '../lib/deviceTypes.js';
+import { WASHER_COURSES_TABLE_02 } from '../lib/deviceTypes/index.js';
 
 const ADAPTER = 'smartthings-local';
 const TAG = 'iob-smartthings-local-washer-card';

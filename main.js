@@ -5,7 +5,7 @@
  * Local control of Samsung SmartThings home appliances via OCF (CoAP over
  * TLS/TCP), without the SmartThings cloud. One instance handles any number of
  * devices (configured as a list of IP addresses / hostnames). See
- * lib/ocfTcpClient.js for the protocol and lib/deviceTypes.js for the per-device
+ * lib/ocfTcpClient.js for the protocol and lib/deviceTypes/ for the per-device
  * resource maps.
  */
 
@@ -30,8 +30,8 @@ const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
  * @property {Device} dev - Device configuration (with its object id).
  * @property {OcfTcpClient | null} client - Active client or null.
  * @property {ioBroker.Timeout | undefined} reconnectTimer - Pending reconnect.
- * @property {Map<string, import('./lib/deviceTypes').ResourceDef>} resourceByPath - Observed resources.
- * @property {import('./lib/deviceTypes').DeviceTypeDef | null} deviceType - Resolved device type.
+ * @property {Map<string, import('./lib/deviceTypes/shared').ResourceDef>} resourceByPath - Observed resources.
+ * @property {import('./lib/deviceTypes/shared').DeviceTypeDef | null} deviceType - Resolved device type.
  * @property {boolean} [remoteControlOn] - Last known Smart Control status (undefined = unknown).
  */
 
@@ -413,7 +413,7 @@ class SmartthingsLocal extends utils.Adapter {
 	 * Create/update ioBroker states from a resource representation.
 	 *
 	 * @param {Conn} conn - The device connection state.
-	 * @param {import('./lib/deviceTypes').ResourceDef} res - Resource definition.
+	 * @param {import('./lib/deviceTypes/shared').ResourceDef} res - Resource definition.
 	 * @param {Record<string, any>} data - Decoded representation.
 	 * @param {boolean} createObjects - Whether to create missing objects.
 	 */
@@ -494,7 +494,7 @@ class SmartthingsLocal extends utils.Adapter {
 	 * Write a value to a state, converting type and encoding objects as JSON.
 	 *
 	 * @param {string} stateId - Target state id.
-	 * @param {import('./lib/deviceTypes').PropMeta | undefined} meta - Property metadata.
+	 * @param {import('./lib/deviceTypes/shared').PropMeta | undefined} meta - Property metadata.
 	 * @param {any} value - Raw value from the device.
 	 */
 	async writeValue(stateId, meta, value) {
