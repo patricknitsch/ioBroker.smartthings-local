@@ -83,7 +83,6 @@ here only to describe the supported hardware.
 
 - (patricknitsch) Notifications: choose the messaging provider yourself – send directly to Telegram, Pushover, WhatsApp, Email, Signal, Matrix or Synology Chat and pick the instance per provider (auto-detected when left empty), which helps when several messaging instances run
 - (patricknitsch) Notifications: new "program started" message including the runtime, next to "program finished"
-- (patricknitsch) Smart Control & power: the Smart Control status is now shown on the Device Manager and dashboard card and can be switched on/off there (if the appliance allows it); start, pause and stop all require Smart Control; on models that ignore power on/off, the power switch is shown read-only
 - (patricknitsch) Device Manager / dashboard card: the general settings (program, temperature, spin level and rinse cycles) are now grouped behind one "General functions" entry, so the card is no longer flooded with icons
 - (patricknitsch) Device Manager / dashboard card: clearer command colours – Start is green when it can run and red otherwise, Pause is blue, Stop is red, and Smart Control is green when on and red when off
 - (patricknitsch) The instance icon in the admin is now a house (green when at least one appliance is connected, orange otherwise) instead of a cloud, and the redundant connection icon on the card was removed
