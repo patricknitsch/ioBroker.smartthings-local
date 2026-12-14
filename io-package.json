@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "smartthings-local",
-    "version": "0.4.1",
+    "version": "0.5.0",
     "news": {
+      "0.5.0": {
+        "en": "Updated the development guidelines for AI agents\nThe dashboard card library is no longer installed with the adapter, it is only needed for building (refers to #17)\nAdd file for older changelog entries and dependency updates for the dashboard card\nRemove changelog entries of versions that were never published to npm",
+        "de": "Entwicklungsrichtlinien für KI-Agenten aktualisiert\nDie Dashboard-Kartenbibliothek ist nicht mehr im Adapter, sie wird nur zum Bauen benötigt (siehe #17)\nDatei für ältere Changelogeinträge und Updates zum Dashboard hinzufügen\nChangelog-Einträge von nie auf npm veröffentlichten Versionen entfernen",
+        "ru": "Обновлено руководство по разработке агентов искусственного интеллекта\nБиблиотека карт приборной панели больше не устанавливается вместе с адаптером, она необходима только для сборки (см. #17)\nДобавьте файл для старых записей журнала изменений и обновлений зависимостей для карты панели управления\nУдалите записи из журнала изменений версий, которые никогда не публиковались в npm",
+        "pt": "Atualizou as diretrizes para agentes de IA\nA biblioteca de placas do painel não vem mais instalada com o adaptador, é só para criar (veja #17)\nAdicionar arquivos de changelog antigos e atualizações de dependências no painel\nRemova o changelog de versões que nunca foram publicadas no npm",
+        "nl": "De ontwikkelingsrichtlijnen voor AI-agenten bijgewerkt\nDe kaartbibliotheek op het dashboard wordt niet langer met de adapter geïnstalleerd, deze is alleen nodig voor de bouw (verwijst naar #17)\nBestand toevoegen voor oudere changelog-items en afhankelijkheidsupdates voor de dashboardkaart\nChangelog-items verwijderen van versies die nooit op npm zijn gepubliceerd",
+        "fr": "A mis à jour les règles de développement des agents IA\nLa bibliothèque de cartes du tableau de bord n'est plus installée avec l'adaptateur, elle sert uniquement à créer (référence à #17)\nAjouter un fichier pour les anciens changelog et les dépendances pour le tableau de bord\nSupprimer les entrées du changelog des versions jamais publiées sur npm",
+        "it": "Aggiornate le linee guida per gli agenti AI\nLa libreria di schede Dashboard non è più installata con l'adattatore, serve solo per creare (si riferisce a #17)\nAggiunga un file per le vecchie modifiche e le dipendenze per la dashboard\nRimuovi i changelog delle versioni mai pubblicate su npm",
+        "es": "Actualizó las pautas de desarrollo de agentes de IA\nLa biblioteca de tarjetas del salpicadero ya no se instala con el adaptador, solo es necesaria para construir (consulte #17)\nAñadir un archivo para las entradas antiguas de la lista de cambios y dependencias para la tarjeta\nEliminar las entradas del registro de cambios de las versiones que nunca se publicaron en npm",
+        "pl": "Zaktualizowano wytyczne dotyczące rozwoju agentów AI\nBiblioteka kart deski rozdzielczej nie jest już instalowana wraz z adapterem, jest potrzebna tylko do budowy (odnosi się do #17)\nDodaj plik dla starszych wpisów dziennika zmian i aktualizacji zależności dla karty pulpitu nawigacyjnego\nUsuń wpisy dziennika zmian wersji, które nigdy nie zostały opublikowane w npm",
+        "uk": "Оновлено рекомендації щодо розробки агентів штучного інтелекту\nБібліотека карт приладової панелі більше не встановлюється разом з адаптером, вона потрібна лише для побудови (посилається на #17)\nДодайте файл для старих записів журналу змін та оновлень залежностей для картки інформаційної панелі\nВидаліть записи журналу змін версій, які ніколи не були опубліковані в npm",
+        "zh-cn": "更新了 AI 代理的开发指南\n仪表板卡库不再与适配器一起安装，仅用于构建（参见 #17）\n为仪表板卡片的旧更新日志条目和依赖项更新添加文件\n删除从未发布到 npm 的版本的变更日志条目"
+      },
       "0.4.1": {
         "en": "Fix with dev-server",
         "de": "Fix mit Dev-Server",

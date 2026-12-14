@@ -78,7 +78,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.5.0 (2026-12-14)
 
 - (patricknitsch) Updated the development guidelines for AI agents
 - (patricknitsch) The dashboard card library is no longer installed with the adapter, it is only needed for building (refers to #17)
@@ -126,10 +126,6 @@ here only to describe the supported hardware.
 
 - (patricknitsch) The adapter now answers a `help` message describing its states, so agents (MCP) can read and control it
 - (patricknitsch) A single instance can now manage several appliances: add each device (IP address or hostname) as a row in the new Devices table
-
-### 0.1.0 (2026-12-12)
-
-- (patricknitsch) Initial version: local reading, live updates and writing for Samsung washers via OCF (no cloud)
 
 **Older entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
