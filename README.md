@@ -80,6 +80,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Updated the development guidelines for AI agents
 - (patricknitsch) The dashboard card library is no longer installed with the adapter, it is only needed for building (refers to #17)
 - (patricknitsch) Add file for older changelog entries and dependency updates for the dashboard card
 - (patricknitsch) Remove changelog entries of versions that were never published to npm
