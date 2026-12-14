@@ -80,6 +80,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Add file for older changelog entries and dependency updates for the dashboard card
 - (patricknitsch) Remove changelog entries of versions that were never published to npm
 
 ### 0.4.1 (2026-12-13)
@@ -127,6 +128,8 @@ here only to describe the supported hardware.
 ### 0.1.0 (2026-12-12)
 
 - (patricknitsch) Initial version: local reading, live updates and writing for Samsung washers via OCF (no cloud)
+
+**Older entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
 ## License
 
