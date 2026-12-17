@@ -98,6 +98,8 @@ The appliances speak OCF resources over CoAP framed per RFC 8323 (CoAP over TCP)
 | `lib/deviceTypes.js`      | per-device-family resource maps and property metadata                                     |
 | `lib/devices.js`          | multi-device config helpers (normalize, assign ids)                                       |
 | `lib/help.js`             | answer to the message `help` for agents (MCP)                                             |
+| `lib/health.js`           | answer to the message `getHealth` (admin system health): conditions only the adapter knows |
+| `lib/stateUsages.js`, `lib/stateUsagesCollector.js` | answer to `getStateUsages` (admin "Used in") and the collector js-controller starts while the adapter is stopped |
 | `lib/resourceDump.js`     | debug mode: candidate OCF paths to GET and log for reporting unsupported devices          |
 | `lib/deviceManagement.js` | Device Manager UI (`@iobroker/dm-utils`): device cards, details, writable-setting dialogs |
 | `lib/dmIndicators.js`     | live status indicators of the Device Manager cards and instance toolbar                   |

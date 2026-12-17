@@ -17,6 +17,8 @@
 13. [Gerätemanager](#13-gerätemanager)
 14. [Dashboard-Karte (Web-Komponente)](#14-dashboard-karte-web-komponente)
 15. [Benachrichtigungen](#15-benachrichtigungen)
+16. [Systemzustand von Admin](#16-systemzustand-von-admin)
+17. [Wo States verwendet werden](#17-wo-states-verwendet-werden)
 
 ---
 
@@ -289,8 +291,8 @@ achten ist. Der Befehl liest nur.
 sendTo('smartthings-local.0', 'help', {}, response => log(response.help));
 ```
 
-Die Antwort enthält den Text `help` und die Liste `commands` mit
-`{ command: 'help', write: false }`. Die Geräte werden über ihre schreibbaren
+Die Antwort enthält den Text `help` und die Liste `commands` (`help`, `getHealth`,
+`getStateUsages` und `getWashers`, alle mit `write: false`). Die Geräte werden über ihre schreibbaren
 States (z. B. `<gerät>.config.washer.waterTemperature`) mit `ack: false` gesteuert.
 
 ---
@@ -398,3 +400,38 @@ allem dann nützlich, wenn **mehrere Instanzen** eines Messaging-Adapters laufen
 und die Meldungen an eine bestimmte gehen sollen. Optionale Felder (z. B.
 Telegram-Benutzer/Chat-ID, E-Mail-Empfänger, Synology-Chat-Kanal) werden, sofern
 gesetzt, mitgesendet.
+
+---
+
+## 16. Systemzustand von Admin
+
+Der Adapter beantwortet die Nachricht `getHealth`
+(`common.supportedMessages.health`). Admin fragt sie bei seiner gründlichen
+Prüfung, zeigt die Befunde auf der Seite „System health“ und meldet einen Fehler
+als ioBroker-Benachrichtigung. Die Antwort enthält nur, was Admin nicht selbst
+sieht, und entsteht aus dem, was der Adapter schon weiß, ohne Anfrage an ein
+Gerät. Geräte ohne Verbindung (`<gerät>.info.connection`) meldet Admin selbst.
+
+| Prüfung | Schwere | Wann |
+| --- | --- | --- |
+| `noDevices` | Fehler | Es ist kein Gerät eingerichtet |
+| `certificateFailed` | Fehler | Das Client-Zertifikat konnte nicht erzeugt oder gelesen werden |
+| `unsupportedDevice` | Warnung | Ein verbundenes Gerät hat einen unbekannten Typ (ein Befund je Gerät, Link zu den Issues) |
+| `deviceFault` | Fehler | Ein verbundenes Gerät meldet eine Störung in `/alarms/vs/0` (ein Befund je Gerät) |
+
+Ein Befund verschwindet, sobald der Zustand vorbei ist.
+
+```javascript
+sendTo('smartthings-local.0', 'getHealth', { lang: 'de' }, findings => log(JSON.stringify(findings)));
+```
+
+## 17. Wo States verwendet werden
+
+Der Adapter beantwortet die Nachricht `getStateUsages`
+(`common.supportedMessages.stateUsages`) für den Objekte-Tab von Admin
+(„Verwendung“). Der einzige fremde State der Einstellungen ist der
+`message`-State der Synology-Chat-Instanz der Benachrichtigungen
+(`<instanz>.<kanal>.message`, ohne Kanal `<instanz>.#.message`), gemeldet, wenn
+die Instanz eingetragen ist. Ist der Adapter gestoppt, gibt der js-controller ab
+8.0.1 dieselbe Antwort mit `lib/stateUsagesCollector.js`
+(`common.stateUsagesCollector`).

@@ -15,6 +15,8 @@ const cert = require('./lib/cert');
 const deviceTypes = require('./lib/deviceTypes');
 const { normalizeDevices, assignIds } = require('./lib/devices');
 const { getAdapterHelp } = require('./lib/help');
+const health = require('./lib/health');
+const stateUsages = require('./lib/stateUsages');
 const { collectDumpPaths, PREFIX, optionValue, parseEditCourseList, remoteControlOn } = require('./lib/resourceDump');
 const { SmartthingsDeviceManagement } = require('./lib/deviceManagement');
 const { getWasherOptions } = require('./lib/webComponents');
@@ -72,6 +74,8 @@ class SmartthingsLocal extends utils.Adapter {
 		this.connectedDevices = new Set();
 		/** @type {Map<string, boolean>} deviceId -> last connection state reported as a notification */
 		this.connKnown = new Map();
+		/** Conditions of the start for the answer to getHealth (lib/health.js) */
+		this.startProblems = { noDevices: false, certificateFailed: false };
 
 		/** @type {SmartthingsDeviceManagement} */
 		this.deviceManagement = new SmartthingsDeviceManagement(this);
@@ -83,7 +87,8 @@ class SmartthingsLocal extends utils.Adapter {
 	}
 
 	/**
-	 * Answer adapter messages. Currently only "help" for agents (common.supportedMessages.help).
+	 * Answer adapter messages: "help" for agents (common.supportedMessages.help), "getHealth" and "getStateUsages"
+	 * for admin, "getWashers" for the web component and the Device Manager messages.
 	 *
 	 * @param {ioBroker.Message} obj - The incoming message.
 	 */
@@ -95,6 +100,25 @@ class SmartthingsLocal extends utils.Adapter {
 					obj.from,
 					obj.command,
 					getAdapterHelp(this.namespace, /** @type {any} */ (this.config)),
+					obj.callback,
+				);
+			}
+			return;
+		}
+		if (obj?.command === health.COMMAND) {
+			// system health of admin (common.supportedMessages.health): conditions only the adapter knows
+			if (obj.callback) {
+				this.sendTo(obj.from, obj.command, health.collectHealth(this.healthStatus()), obj.callback);
+			}
+			return;
+		}
+		if (obj?.command === stateUsages.COMMAND) {
+			// objects tab "Used in" of admin (common.supportedMessages.stateUsages)
+			if (obj.callback) {
+				this.sendTo(
+					obj.from,
+					obj.command,
+					stateUsages.collectStateUsages(this.namespace, this.config, obj.message),
 					obj.callback,
 				);
 			}
@@ -115,6 +139,30 @@ class SmartthingsLocal extends utils.Adapter {
 	}
 
 	/**
+	 * The status for the answer to getHealth: the problems of the start and the connected appliances of an unknown
+	 * type or with an active fault.
+	 *
+	 * @returns {Parameters<typeof health.collectHealth>[0]} status
+	 */
+	healthStatus() {
+		const unsupported = [];
+		const faults = [];
+		for (const conn of this.conns.values()) {
+			if (!this.connectedDevices.has(conn.dev.id)) {
+				continue;
+			}
+			const name = conn.dev.name || conn.dev.host || conn.dev.id;
+			if (!conn.deviceType) {
+				unsupported.push(name);
+			}
+			if (conn.notify.alarmActive) {
+				faults.push(name);
+			}
+		}
+		return { ...this.startProblems, unsupported, faults };
+	}
+
+	/**
 	 * Is called when databases are connected and adapter received configuration.
 	 */
 	async onReady() {
@@ -126,6 +174,7 @@ class SmartthingsLocal extends utils.Adapter {
 			this.log.error(
 				'No devices configured. Please add at least one device (IP address or hostname) in the instance settings.',
 			);
+			this.startProblems.noDevices = true;
 			return;
 		}
 
@@ -140,6 +189,7 @@ class SmartthingsLocal extends utils.Adapter {
 			}
 		} catch (error) {
 			this.log.error(`Could not prepare client certificate: ${this.errMsg(error)}`);
+			this.startProblems.certificateFailed = true;
 			return;
 		}
 
