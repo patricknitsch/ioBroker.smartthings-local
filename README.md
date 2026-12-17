@@ -78,8 +78,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 0.6.0 (2026-12-17)
 
 - (patricknitsch) The system health of admin shows what only the adapter knows: no appliance configured, no client certificate, appliances of an unknown type and appliances reporting a fault (message `getHealth`, common.supportedMessages.health)
 - (patricknitsch) The objects tab of admin shows that the notifications use the Synology Chat state, also while the adapter is stopped (message `getStateUsages`, common.supportedMessages.stateUsages and common.stateUsagesCollector)
@@ -128,11 +127,6 @@ here only to describe the supported hardware.
 - (patricknitsch) On start, the flat states from before the group folders are removed, so no orphaned objects remain after the update
 - (patricknitsch) Device Manager: each appliance appears as a card in the admin with its connection status, live values and a dialog per writable setting
 - (patricknitsch) New debug option "Log all device resources": writes the raw OCF resources of each device to the log once after connecting, to help report unsupported devices
-
-### 0.2.0 (2026-12-12)
-
-- (patricknitsch) The adapter now answers a `help` message describing its states, so agents (MCP) can read and control it
-- (patricknitsch) A single instance can now manage several appliances: add each device (IP address or hostname) as a row in the new Devices table
 
 **Older entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
