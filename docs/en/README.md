@@ -17,6 +17,8 @@
 13. [Device Manager](#13-device-manager)
 14. [Dashboard card (web component)](#14-dashboard-card-web-component)
 15. [Notifications](#15-notifications)
+16. [System health of admin](#16-system-health-of-admin)
+17. [Where states are used](#17-where-states-are-used)
 
 ---
 
@@ -275,8 +277,8 @@ The command only reads.
 sendTo('smartthings-local.0', 'help', {}, response => log(response.help));
 ```
 
-The answer contains the text `help` and the list `commands` with
-`{ command: 'help', write: false }`. The appliances are controlled through their
+The answer contains the text `help` and the list `commands` (`help`, `getHealth`,
+`getStateUsages` and `getWashers`, all with `write: false`). The appliances are controlled through their
 writable states (e.g. `<device>.config.washer.waterTemperature`) with `ack: false`.
 
 ---
@@ -378,3 +380,37 @@ required. Choosing it explicitly is useful above all when **several instances** 
 a messaging adapter run and the messages should go to a specific one. Optional
 fields (e.g. Telegram user/chat ID, email recipient, Synology Chat channel) are
 included when set.
+
+---
+
+## 16. System health of admin
+
+The adapter answers the message `getHealth` (`common.supportedMessages.health`).
+Admin asks it during its deep check, shows the findings on the page "System
+health" and reports an error as an ioBroker notification. The answer only holds
+what admin cannot see itself and is built from what the adapter already knows,
+without a request to an appliance. Appliances without connection
+(`<device>.info.connection`) are reported by admin.
+
+| Check | Severity | When |
+| --- | --- | --- |
+| `noDevices` | error | No appliance is configured |
+| `certificateFailed` | error | The client certificate could not be created or read |
+| `unsupportedDevice` | warning | A connected appliance has an unknown type (one finding per appliance, link to the issues) |
+| `deviceFault` | error | A connected appliance reports an active fault in `/alarms/vs/0` (one finding per appliance) |
+
+A finding disappears as soon as the condition is over.
+
+```javascript
+sendTo('smartthings-local.0', 'getHealth', { lang: 'en' }, findings => log(JSON.stringify(findings)));
+```
+
+## 17. Where states are used
+
+The adapter answers the message `getStateUsages`
+(`common.supportedMessages.stateUsages`) for the objects tab of admin ("Used
+in"). The only foreign state of the settings is the `message` state of the
+Synology Chat instance of the notifications (`<instance>.<channel>.message`,
+without a channel `<instance>.#.message`), reported when the instance is set.
+While the adapter is stopped, js-controller 8.0.1 or newer gives the same answer
+with `lib/stateUsagesCollector.js` (`common.stateUsagesCollector`).

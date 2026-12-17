@@ -117,8 +117,11 @@
     "messagebox": true,
     "supportedMessages": {
       "help": true,
-      "deviceManager": true
+      "deviceManager": true,
+      "health": true,
+      "stateUsages": true
     },
+    "stateUsagesCollector": "lib/stateUsagesCollector.js",
     "dependencies": [
       {
         "js-controller": ">=6.0.11"
