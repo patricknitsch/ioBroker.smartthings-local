@@ -83,6 +83,7 @@ here only to describe the supported hardware.
 
 - (patricknitsch) The system health of admin shows what only the adapter knows: no appliance configured, no client certificate, appliances of an unknown type and appliances reporting a fault (message `getHealth`, common.supportedMessages.health)
 - (patricknitsch) The objects tab of admin shows that the notifications use the Synology Chat state, also while the adapter is stopped (message `getStateUsages`, common.supportedMessages.stateUsages and common.stateUsagesCollector)
+- (patricknitsch) Device Manager: every request of the Device Manager is handled once; before, it was handled twice, so a setting could be sent to the appliance twice
 
 ### 0.5.0 (2026-12-14)
 
