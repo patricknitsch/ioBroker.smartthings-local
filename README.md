@@ -80,6 +80,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) The selected program is updated when it is changed or started on the appliance, not only after a restart
 - (patricknitsch) The Device Manager shows the number of connected devices next to the house icon in the header
 
 ### 0.6.0 (2026-12-17)
