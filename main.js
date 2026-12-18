@@ -172,6 +172,7 @@ class SmartthingsLocal extends utils.Adapter {
 	 */
 	async onReady() {
 		await this.setState('info.connection', false, true);
+		await this.setState('info.connectedDevices', 0, true);
 
 		const uuid = (this.config.uuid || '').trim() || DEFAULT_UUID;
 		const devices = assignIds(normalizeDevices(/** @type {any} */ (this.config)));
@@ -957,6 +958,7 @@ class SmartthingsLocal extends utils.Adapter {
 		}
 		await this.setState(`${deviceId}.info.connection`, connected, true);
 		await this.setState('info.connection', this.connectedDevices.size > 0, true);
+		await this.setStateChangedAsync('info.connectedDevices', this.connectedDevices.size, true);
 
 		// Notify on a real change of connection state, but not on the first
 		// known state (so connecting at adapter start raises nothing).
@@ -1058,6 +1060,7 @@ class SmartthingsLocal extends utils.Adapter {
 			}
 			this.connectedDevices.clear();
 			this.setState('info.connection', false, true);
+			this.setState('info.connectedDevices', 0, true);
 			callback();
 		} catch {
 			callback();
