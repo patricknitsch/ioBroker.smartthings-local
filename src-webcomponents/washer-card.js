@@ -26,7 +26,6 @@ const STATES = [
 	'sensors.operationalState.progress',
 	'sensors.operationalState.progressPercentage',
 	'sensors.power.power',
-	'sensors.energy.instantaneousPower',
 	'sensors.kidsLock.kidsLock',
 	'sensors.drumClean.drumCleanRemaining',
 	'sensors.drumClean.drumCleanLastCleaned',
@@ -50,7 +49,6 @@ const SAMPLE = {
 	'sensors.operationalState.progress': 'washing',
 	'sensors.operationalState.progressPercentage': 42,
 	'sensors.power.power': 'On',
-	'sensors.energy.instantaneousPower': 500,
 	'sensors.kidsLock.kidsLock': 'Ready',
 	'sensors.drumClean.drumCleanRemaining': 37,
 	'sensors.drumClean.drumCleanLastCleaned': '2024-11-02T10:15:00',
@@ -96,7 +94,6 @@ const T = {
 	power: { en: 'Power', de: 'Betrieb' },
 	remainingTime: { en: 'Remaining time', de: 'Restzeit' },
 	progress: { en: 'Progress', de: 'Fortschritt' },
-	currentPower: { en: 'Power draw', de: 'Leistung' },
 	energyTotal: { en: 'Energy total', de: 'Energie gesamt' },
 	waterTemperature: { en: 'Water temperature', de: 'Waschtemperatur' },
 	spinLevel: { en: 'Spin level', de: 'Schleuderdrehzahl' },
@@ -178,8 +175,7 @@ const INFO_ROWS = [
 	{ state: 'sensors.operationalState.progressPercentage', label: T.progress },
 	{ state: 'sensors.operationalState.remainingTime', label: T.remainingTime },
 	{ state: 'sensors.power.power', label: T.power },
-	{ state: 'sensors.energy.instantaneousPower', label: T.currentPower },
-	{ state: 'sensors.energy.cumulativePower', label: T.energyTotal, sub: true },
+	{ state: 'sensors.energy.cumulativePower', label: T.energyTotal },
 	{ state: 'sensors.kidsLock.kidsLock', label: T.childLock },
 	{ state: 'sensors.drumClean.drumCleanRemaining', label: T.drumCleanRemaining },
 	{ state: 'sensors.drumClean.drumCleanLastCleaned', label: T.drumCleanLastCleaned },
@@ -511,14 +507,12 @@ class WasherCard extends IobWebComponent {
 	/** @returns {string} the values of the card: small, dimmed rows */
 	#values() {
 		const percent = this.#val('sensors.operationalState.progressPercentage');
-		const watts = this.#val('sensors.energy.instantaneousPower');
 		const rows = [
 			[T.state, this.#val('sensors.operationalState.state')],
 			[T.program, this.#programLabel(this.#val('control.course.program'))],
 			[T.power, this.#val('sensors.power.power')],
 			[T.remainingTime, this.#val('sensors.operationalState.remainingTime')],
 			[T.progress, percent === null || percent === undefined || percent === '' ? '' : `${percent} %`],
-			[T.currentPower, watts === null || watts === undefined || watts === '' ? '' : `${watts} W`],
 			[T.waterTemperature, this.#val('config.washer.waterTemperature')],
 			[T.spinLevel, this.#val('config.washer.spinLevel')],
 		];
