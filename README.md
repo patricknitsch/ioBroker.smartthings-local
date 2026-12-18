@@ -78,7 +78,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.6.1 (2026-12-18)
 
 - (patricknitsch) The Device Manager card shows the selected program; the power draw is no longer shown there or on the dashboard card
 - (patricknitsch) The selected program is updated when it is changed or started on the appliance, not only after a restart
@@ -108,31 +108,6 @@ here only to describe the supported hardware.
 - (patricknitsch) Admin settings: the notification options moved to their own tab, so the settings page stays clear
 - (patricknitsch) Smart Control status is checked more often, so a change made on the appliance shows up faster
 - (patricknitsch) Dashboard card: the washer icon shows a small online/offline badge again (green when connected, grey when not)
-
-### 0.3.0 (2026-12-13)
-
-- (patricknitsch) Smart Control status now follows changes made on the appliance (it is polled, because the appliance does not push updates for it); before, it was only correct right after a (re)start
-- (patricknitsch) Notifications: choose the messaging provider yourself – send directly to Telegram, Pushover, WhatsApp, Email, Signal, Matrix or Synology Chat and pick the instance per provider (auto-detected when left empty), which helps when several messaging instances run
-- (patricknitsch) Notifications: new "program started" message including the runtime, next to "program finished"
-- (patricknitsch) Device Manager / dashboard card: the general settings (program, temperature, spin level and rinse cycles) are now grouped behind one "General functions" entry, so the card is no longer flooded with icons
-- (patricknitsch) Device Manager / dashboard card: clearer command colours – Start is green when it can run and red otherwise, Pause is blue, Stop is red, and Smart Control is green when on and red when off
-- (patricknitsch) The instance icon in the admin is now a house (green when at least one appliance is connected, orange otherwise) instead of a cloud, and the redundant connection icon on the card was removed
-- (patricknitsch) Washer special functions: Bubble Soak, Pre-wash, Intensive, Extra rinse and QuickDrive can now be switched on and off (as states and behind one "Special functions" entry on the Device Manager and dashboard card), on appliances that offer them; like start/pause/stop they need Smart Control enabled
-- (patricknitsch) Smart Control: the status is shown on the Device Manager and dashboard card; it is read-only and has to be enabled on the appliance itself (a hint explains this), and start, pause, stop and the special functions require it; on models that ignore power on/off, the power switch is shown read-only
-- (patricknitsch) Notifications: get notified when a program finishes, a device reports an error, goes offline or comes back online, or the child lock changes – each can be switched on or off in the settings and is routed through the ioBroker notification system
-- (patricknitsch) Groundwork for supporting more appliance types: each device type now lives in its own module, so a new appliance can be added as a single file
-- (patricknitsch) Washer: start, pause and stop the appliance and choose the program locally – as states and in the Device Manager / dashboard card (starting and pausing need Smart Control enabled on the appliance)
-- (patricknitsch) Resource dump: added a control probe that reports the machine state, Smart Control status and the selectable programs, and safely tests whether local start/pause/stop writes are accepted
-- (patricknitsch) Device Manager / dashboard card: power is now a single on/off toggle, and the card shows red when the appliance is offline
-- (patricknitsch) Writing a setting no longer logs a "read-only state" warning after updating from an older version
-- (patricknitsch) Washer: switch the appliance on or off from the `power` state (and via the Device Manager / dashboard card)
-- (patricknitsch) Washer: new energy sensor with the current power draw (W) and the cumulative energy (Wh)
-- (patricknitsch) The resource dump now also follows the resources listed in `/oic/res`, so local command interfaces are captured too
-- (patricknitsch) New web component "Washer" card for the admin dashboard: shows status, values and the writable settings of an appliance
-- (patricknitsch) States are now organised in group folders (Sensors, Configuration, Control, Diagnostics) below each device for a clearer object tree
-- (patricknitsch) On start, the flat states from before the group folders are removed, so no orphaned objects remain after the update
-- (patricknitsch) Device Manager: each appliance appears as a card in the admin with its connection status, live values and a dialog per writable setting
-- (patricknitsch) New debug option "Log all device resources": writes the raw OCF resources of each device to the log once after connecting, to help report unsupported devices
 
 **Older entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
