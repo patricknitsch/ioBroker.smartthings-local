@@ -78,6 +78,10 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) js-controller 7.0.7 and admin 7.8.23 or newer are required
+
 ### 0.6.1 (2026-12-18)
 
 - (patricknitsch) The Device Manager card shows the selected program; the power draw is no longer shown there or on the dashboard card
