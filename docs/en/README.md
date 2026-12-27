@@ -46,7 +46,7 @@ a list of devices in the settings.
 
 ## 2. Requirements
 
-- ioBroker with `js-controller` 7.0.7 or newer and `admin` 7.8.23 or newer.
+- ioBroker with `js-controller` 8.0.2 or newer and `admin` 8.4.0 or newer.
 - The appliance must be connected to your Wi-Fi. This initial setup is done once
   with the SmartThings mobile app; afterwards the cloud is no longer required.
 - ioBroker and the appliance must be on the same local network, and the OCF TLS

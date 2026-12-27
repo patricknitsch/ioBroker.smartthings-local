@@ -48,7 +48,7 @@ sie als Liste von Geräten in den Einstellungen an.
 
 ## 2. Voraussetzungen
 
-- ioBroker mit `js-controller` 7.0.7 oder neuer und `admin` 7.8.23 oder neuer.
+- ioBroker mit `js-controller` 8.0.2 oder neuer und `admin` 8.4.0 oder neuer.
 - Das Gerät muss mit dem WLAN verbunden sein. Diese Ersteinrichtung erfolgt
   einmalig mit der SmartThings-App; danach wird die Cloud nicht mehr benötigt.
 - ioBroker und das Gerät müssen im selben lokalen Netzwerk sein, und der
