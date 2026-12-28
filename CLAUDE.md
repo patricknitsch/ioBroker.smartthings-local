@@ -34,13 +34,16 @@ Run from the repository root:
 | `npm run test:js`          | unit tests (`lib/**/*.test.js`, mocha + chai)                                                                              |
 | `npm run test:package`     | `package.json` / `io-package.json` and the i18n files are valid                                                            |
 | `npm test`                 | both of the above                                                                                                          |
-| `npm run lint`             | ESLint + Prettier (tabs, see `prettier.config.mjs`)                                                                        |
-| `npm run check`            | TypeScript check of the JS code (`checkJs`, incl. the web components with DOM libs); errors in `*.test.js` (missing mocha types) are known, others are not allowed |
+| `npm run lint`             | Oxlint + Oxfmt (tabs, see `oxfmt.config.mts`); must have 0 errors. `npm run format` formats the code                       |
+| `npm run check`            | TypeScript check of the JS code (`checkJs`, incl. the web components with DOM libs); must be clean |
 | `npm run test:integration` | starts the adapter in a test js-controller (slow, CI runs it)                                                              |
 
 CI (`.github/workflows/test-and-release.yml`) runs check-and-lint and the adapter tests on several Node versions under Linux, macOS and Windows.
 
 CI runs the unit tests through the script `test:unit` (the name the ioBroker test action looks for; it calls `test:js`). Don't remove it: the action skips missing scripts silently.
+
+- Oxlint, Oxfmt and TypeScript 7 come with `@iobroker/ox-config` (configs: `oxlint.config.mts`, `oxfmt.config.mts`). Don't add `typescript`, ESLint or Prettier as own dependencies.
+- TypeScript 7 reads JSDoc strictly: `{object}` has no properties (use the real type, e.g. `ioBroker.Adapter`), a constant needs `typeof` (`keyof typeof COLORS`), a class from `require` needs `InstanceType<typeof OcfTcpClient>`.
 
 New behaviour needs a unit test next to the module (`lib/<module>.test.js`).
 
@@ -163,7 +166,7 @@ ioBroker changes faster than your training data: where this file contradicts wha
 
 - Keep dependencies few and maintained, prefer Node.js built-ins. Runtime packages go into `dependencies`, everything else into `devDependencies`.
 - Add packages with `npm install <package>` so `package-lock.json` stays in sync, and commit both files.
-- Do not upgrade major versions of `@iobroker/*` packages, TypeScript or ESLint as a side effect of another task.
+- Do not upgrade major versions of `@iobroker/*` packages, TypeScript or Oxlint / Oxfmt as a side effect of another task.
 
 ### README
 
@@ -172,7 +175,7 @@ ioBroker changes faster than your training data: where this file contradicts wha
 
 ### Typical mistakes of AI agents in ioBroker adapters
 
-- Writing `io-package.json`, the CI workflow or the ESLint configuration from memory instead of keeping the existing files.
+- Writing `io-package.json`, the CI workflow or the Oxlint configuration from memory instead of keeping the existing files.
 - `role: 'state'` everywhere, states without `type`, `read` or `write`, states created below other states, missing parent objects.
 - Ignoring `ack`, or writing commands with `ack: true`.
 - `setObject()` on every start, which deletes the user's settings of the object.
