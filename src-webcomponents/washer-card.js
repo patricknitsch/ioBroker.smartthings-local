@@ -604,7 +604,7 @@ class WasherCard extends IobWebComponent {
 			this.#smartControlInfo().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
 		}
-		if (COMMANDS.some(c => c.action === action) && this.#writable()) {
+		if (action && COMMANDS.some(c => c.action === action) && this.#writable()) {
 			this.#machineCommand(action).catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
 		}
@@ -648,8 +648,9 @@ class WasherCard extends IobWebComponent {
 			return `<div class="block"><div class="row"><b>${esc(this.text(r.label))}:</b> ${esc(val)}</div></div>`;
 		}).filter(Boolean);
 		const element = this.#themed();
-		element.attachShadow({ mode: 'open' }).innerHTML =
-			`<style>${INFO_STYLE}</style>${blocks.length ? `<div class="blocks">${blocks.join('')}</div>` : `<div class="empty">${esc(this.text(T.noInfo))}</div>`}`;
+		element.attachShadow({
+			mode: 'open',
+		}).innerHTML = `<style>${INFO_STYLE}</style>${blocks.length ? `<div class="blocks">${blocks.join('')}</div>` : `<div class="empty">${esc(this.text(T.noInfo))}</div>`}`;
 		const name = String(this.text(/** @type {any} */ (this.objects[base]?.common?.name)) || base);
 		await this.openDialog({ title: name, element, width: 560 });
 	}
@@ -915,7 +916,12 @@ class WasherCard extends IobWebComponent {
 		if (name === null || !name || name === current) {
 			return;
 		}
-		await this.socket.extendObject(base, { common: { name } }).catch(err => console.warn(`<${TAG}>: ${err}`));
+		// the admin socket has extendObject, but the types of the library do not list it
+		const socket =
+			/** @type {typeof this.socket & { extendObject: (id: string, obj: ioBroker.PartialObject) => Promise<void> }} */ (
+				this.socket
+			);
+		await socket.extendObject(base, { common: { name } }).catch(err => console.warn(`<${TAG}>: ${err}`));
 	}
 
 	/**

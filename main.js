@@ -36,7 +36,7 @@ const POLL_INTERVAL_MS = 10000;
 /**
  * @typedef {object} Conn
  * @property {Device} dev - Device configuration (with its object id).
- * @property {OcfTcpClient | null} client - Active client or null.
+ * @property {InstanceType<typeof OcfTcpClient> | null} client - Active client or null.
  * @property {ioBroker.Timeout | undefined} reconnectTimer - Pending reconnect.
  * @property {ioBroker.Interval | undefined} pollTimer - Periodic re-read of `poll` resources.
  * @property {Map<string, import('./lib/deviceTypes/shared').ResourceDef>} resourceByPath - Observed resources.
@@ -77,7 +77,7 @@ class SmartthingsLocal extends utils.Adapter {
 		/** Conditions of the start for the answer to getHealth (lib/health.js) */
 		this.startProblems = { noDevices: false, certificateFailed: false };
 
-		/** @type {SmartthingsDeviceManagement} */
+		/** @type {InstanceType<typeof SmartthingsDeviceManagement>} */
 		this.deviceManagement = new SmartthingsDeviceManagement(this);
 
 		this.on('ready', this.onReady.bind(this));
@@ -805,11 +805,10 @@ class SmartthingsLocal extends utils.Adapter {
 		// off, the message still goes to the chosen messaging providers below.
 		if (/** @type {any} */ (this.config).notifyIoBroker !== false) {
 			// Custom adapter scope; the typed scopes are the system ones only.
-			/** @type {any} */ (this)
-				.registerNotification('smartthings-local', category, message)
-				.catch((/** @type {unknown} */ error) =>
+			/** @type {any} */ (this).registerNotification('smartthings-local', category, message).catch(
+				(/** @type {unknown} */ error) =>
 					this.log.debug(`[${conn.dev.id}] could not register notification: ${this.errMsg(error)}`),
-				);
+			);
 		}
 		// Direct dispatch to the messaging providers chosen in the settings (no-op
 		// unless the user enabled it); independent of the ioBroker notification system.
