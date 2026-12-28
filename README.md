@@ -78,7 +78,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.7.0 (2026-12-28)
 
 - (patricknitsch) The development tools were updated (TypeScript 7), no change for users
 - (patricknitsch) The automatic tests before every release now include the unit tests on Linux, Windows and macOS
@@ -106,15 +106,6 @@ here only to describe the supported hardware.
 
 ### 0.4.1 (2026-12-13)
 - (patricknitsch) Fix with dev-server
-
-### 0.4.0 (2026-12-13)
-
-- (patricknitsch) Device Manager card: the appliance icon now carries the online/offline badge directly (green when connected, grey when not)
-- (patricknitsch) Notifications: a new checkbox makes the ioBroker notification system optional – when off, events still go to the chosen messaging providers (Telegram, Pushover, …) only
-- (patricknitsch) New drum-clean maintenance readings for the washer: how many wash cycles remain until the next recommended drum clean, and when it was last cleaned – shown in the object tree and in the appliance information of the dashboard card, on appliances that report them
-- (patricknitsch) Admin settings: the notification options moved to their own tab, so the settings page stays clear
-- (patricknitsch) Smart Control status is checked more often, so a change made on the appliance shows up faster
-- (patricknitsch) Dashboard card: the washer icon shows a small online/offline badge again (green when connected, grey when not)
 
 **Older entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
