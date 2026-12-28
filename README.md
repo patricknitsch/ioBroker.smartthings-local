@@ -80,6 +80,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) The automatic tests before every release now include the unit tests on Linux, Windows and macOS
 - (patricknitsch) js-controller 8.0.2 and admin 8.4.0 or newer are required, so that all functions work (system health, "Used in", help for AI agents)
 
 ### 0.6.1 (2026-12-18)
