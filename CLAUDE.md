@@ -105,7 +105,10 @@ The appliances speak OCF resources over CoAP framed per RFC 8323 (CoAP over TCP)
 | `lib/help.js`             | answer to the message `help` for agents (MCP)                                             |
 | `lib/health.js`           | answer to the message `getHealth` (admin system health): conditions only the adapter knows |
 | `lib/stateUsages.js`, `lib/stateUsagesCollector.js` | answer to `getStateUsages` (admin "Used in") and the collector js-controller starts while the adapter is stopped |
-| `lib/resourceDump.js`     | debug mode: candidate OCF paths to GET and log for reporting unsupported devices          |
+| `lib/resourceDump.js`     | candidate OCF paths of the device report, paths that are never read                       |
+| `lib/deviceReport.js`     | device report: reads all resources of an appliance for an issue (Device Manager, debug mode) |
+| `lib/redact.js`           | removes private data from a device report                                                 |
+| `scripts/deviceReportBot.js` | checks the reports posted in issues (`.github/workflows/device-report.yml`, no npm packages) |
 | `lib/deviceManagement.js` | Device Manager UI (`@iobroker/dm-utils`): device cards, details, writable-setting dialogs |
 | `lib/dmIndicators.js`     | live status indicators of the Device Manager cards and instance toolbar                   |
 | `lib/icons.js`            | SVG icon paths shared by the Device Manager indicators (and later the web component)      |

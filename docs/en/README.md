@@ -196,8 +196,23 @@ The adapter needs a resource map for each appliance family. Currently supported:
 | Washer      | `oic.d.washer` |
 
 If your appliance is not recognized, the adapter still connects and exposes the
-device information, but no functional states. Please open an issue with the
-device information so a resource map can be added.
+device information, but no functional states. Please send a **device report**, so
+that support can be added:
+
+1. Switch the appliance on and wait until it is connected.
+2. In the [Device Manager](#13-device-manager), click **Create device report** on
+   the card of the appliance. The adapter reads everything the appliance offers;
+   it only reads and changes nothing. This can take up to two minutes.
+3. Click **Copy** and paste the text into the
+   [device report form](https://github.com/patricknitsch/ioBroker.smartthings-local/issues/new?template=device_report.yml).
+
+Serial numbers, network and account data are removed from the report. Please look
+through the text anyway, the issue is public. A bot checks the report and answers
+in the issue, e.g. when it is incomplete.
+
+If the adapter does not connect at all, use the same form and choose "No" for the
+connection. The adapter needs the OCF interface over TCP/TLS; appliances that offer
+only UDP/DTLS or the older interface on port 8888 are not supported yet.
 
 ---
 
@@ -211,10 +226,8 @@ collects the modules and resolves the OCF device type to its definition.
 Adding a device is thus **one new file plus one line**.
 
 **1. Read the device.** Connect the device once; its `/oic/d` reports the
-OCF device type in `rt` (e.g. `oic.d.washer`). For unknown devices the
-adapter logs a resource dump automatically (see
-[Troubleshooting](#11-troubleshooting)); it reveals the paths and property
-keys.
+OCF device type in `rt` (e.g. `oic.d.washer`). The device report (see
+[section 8](#8-supported-devices)) reveals the paths and property keys.
 
 **2. Add a device module.** Create `lib/deviceTypes/<type>.js` (e.g.
 `dryer.js`) exporting a `DeviceTypeDef`. It lists:
@@ -305,6 +318,8 @@ tab. Each configured appliance appears as a compact card with:
 - a **Special functions** action (only when the appliance reports them): a dialog
   with one toggle each for Bubble Soak, Pre-wash, Intensive, Extra rinse and
   QuickDrive; like start/pause/stop they need Smart Control on,
+- a **Create device report** action: reads all data of the appliance for an issue
+  on GitHub (see [section 8](#8-supported-devices)),
 - a **Rename** action, and a **More** button with a compact list of all device
   information.
 

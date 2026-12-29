@@ -17,7 +17,8 @@ const { normalizeDevices, assignIds } = require('./lib/devices');
 const { getAdapterHelp } = require('./lib/help');
 const health = require('./lib/health');
 const stateUsages = require('./lib/stateUsages');
-const { collectDumpPaths, PREFIX, optionValue, parseEditCourseList, remoteControlOn } = require('./lib/resourceDump');
+const { createDeviceReport } = require('./lib/deviceReport');
+const { PREFIX, optionValue, parseEditCourseList, remoteControlOn } = require('./lib/resourceDump');
 const { SmartthingsDeviceManagement } = require('./lib/deviceManagement');
 const { getWasherOptions } = require('./lib/webComponents');
 const notifications = require('./lib/notifications');
@@ -323,7 +324,7 @@ class SmartthingsLocal extends utils.Adapter {
 		if (!conn.deviceType) {
 			this.log.warn(
 				`[${dev.id}] unknown device type (rt=${JSON.stringify(dInfo.rt)}). Only device information is available. ` +
-					`Please report this device so a resource map can be added.`,
+					`Please create a device report in the Device Manager and post it on GitHub, so that support can be added.`,
 			);
 		} else {
 			this.log.info(`[${dev.id}] connected to ${dInfo.n || conn.deviceType.name} (type ${conn.deviceType.id})`);
@@ -338,9 +339,24 @@ class SmartthingsLocal extends utils.Adapter {
 	}
 
 	/**
-	 * Debug mode: GET every candidate OCF resource of a device and log the raw
-	 * representation, so an unsupported device can be reported. Opt-in via the
-	 * "resourceDump" setting; runs once per connect.
+	 * Read every OCF resource of a connected appliance for an issue, without
+	 * private data (see lib/deviceReport.js). Used by the Device Manager.
+	 *
+	 * @param {string} deviceId - The device id.
+	 * @returns {Promise<import('./lib/deviceReport').DeviceReport | null>} The report, null when not connected.
+	 */
+	async createDeviceReport(deviceId) {
+		const conn = this.conns.get(deviceId);
+		if (!conn || !conn.client || !this.connectedDevices.has(deviceId)) {
+			return null;
+		}
+		return createDeviceReport(conn.client, { adapterVersion: this.version || '', deviceType: conn.deviceType });
+	}
+
+	/**
+	 * Debug mode: write the device report to the log, one line per resource, so
+	 * an unsupported device can be reported. Opt-in via the "resourceDump"
+	 * setting; runs once per connect.
 	 *
 	 * @param {Conn} conn - The device connection state.
 	 */
@@ -348,26 +364,16 @@ class SmartthingsLocal extends utils.Adapter {
 		if (!conn.client) {
 			return;
 		}
-		let resLinks;
-		try {
-			const res = await conn.client.get('oic/res');
-			resLinks = Array.isArray(res.data) ? res.data : undefined;
-		} catch {
-			resLinks = undefined;
+		this.log.info(`[${conn.dev.id}] resource dump start -- please copy the lines below`);
+		const report = await createDeviceReport(conn.client, {
+			adapterVersion: this.version || '',
+			deviceType: conn.deviceType,
+		});
+		for (const [path, data] of Object.entries(report.resources)) {
+			this.log.info(`[${conn.dev.id}] DUMP ${path} => ${JSON.stringify(data)}`);
 		}
-		const paths = collectDumpPaths(resLinks, conn.deviceType);
-		this.log.info(`[${conn.dev.id}] resource dump start (${paths.length} paths) -- please copy the lines below`);
-		for (const path of paths) {
-			try {
-				const r = await conn.client.get(path);
-				if (r.code === RESPONSE_2_05 && r.data !== undefined) {
-					this.log.info(`[${conn.dev.id}] DUMP /${path} => ${JSON.stringify(r.data)}`);
-				} else {
-					this.log.info(`[${conn.dev.id}] DUMP /${path} => ${codeToString(r.code)} (no data)`);
-				}
-			} catch (error) {
-				this.log.info(`[${conn.dev.id}] DUMP /${path} => not available (${this.errMsg(error)})`);
-			}
+		for (const [reason, paths] of Object.entries(report.unavailable)) {
+			this.log.info(`[${conn.dev.id}] DUMP not available (${reason}): ${paths.join(', ')}`);
 		}
 		this.log.info(`[${conn.dev.id}] resource dump end`);
 		await this.controlProbe(conn);
