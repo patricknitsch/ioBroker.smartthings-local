@@ -90,7 +90,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.8.0 (2026-12-29)
 
 - (patricknitsch) The README states that the connection over UDP/DTLS has only been tested with simulated appliances so far
 - (patricknitsch) Added support for appliances that offer their local interface only over UDP/DTLS; the protocol and the port are detected automatically
@@ -123,9 +123,6 @@ here only to describe the supported hardware.
 - (patricknitsch) The dashboard card library is no longer installed with the adapter, it is only needed for building (refers to #17)
 - (patricknitsch) Add file for older changelog entries and dependency updates for the dashboard card
 - (patricknitsch) Remove changelog entries of versions that were never published to npm
-
-### 0.4.1 (2026-12-13)
-- (patricknitsch) Fix with dev-server
 
 **Older entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 

@@ -1,4 +1,7 @@
 # Older changes
+## 0.4.1 (2026-12-13)
+- (patricknitsch) Fix with dev-server
+
 ## 0.4.0 (2026-12-13)
 
 - (patricknitsch) Device Manager card: the appliance icon now carries the online/offline badge directly (green when connected, grey when not)
