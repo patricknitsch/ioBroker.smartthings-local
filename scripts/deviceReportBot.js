@@ -71,8 +71,10 @@ const FAMILY_BY_RT = {
  * @property {string[]} deviceTypes - The rt values of /oic/d.
  * @property {string} model - The model.
  * @property {string} adapterVersion - Version of the adapter that made the report.
+ * @property {string} protocol - Protocol of the connection, empty when the report does not name it.
  * @property {string[]} paths - The functional resources.
- * @property {string[]} unmapped - Functional resources the adapter does not use yet.
+ * @property {string[]} empty - Functional resources without content.
+ * @property {string[]} unmapped - Functional resources with content the adapter does not use yet.
  * @property {boolean} complete - Whether all paths were read.
  * @property {boolean} privateData - Whether private data is left in the report.
  */
@@ -143,6 +145,22 @@ function findReport(text) {
 	}
 }
 
+/** Names of the protocols a report can hold. */
+const PROTOCOLS = new Map([
+	['tcp', 'TCP/TLS'],
+	['udp', 'UDP/DTLS'],
+]);
+
+/**
+ * Whether a representation has no content.
+ *
+ * @param {unknown} rep - The representation.
+ * @returns {boolean} True for null, {} and [].
+ */
+function isEmpty(rep) {
+	return rep === null || (typeof rep === 'object' && !Object.keys(rep).length);
+}
+
 /**
  * Evaluate a report.
  *
@@ -159,6 +177,7 @@ function analyzeReport(report) {
 	const paths = Object.keys(resources)
 		.filter(p => !p.startsWith('/oic/'))
 		.sort();
+	const empty = paths.filter(p => isEmpty(resources[p]));
 	const modelNum = resources['/information/vs/0']?.['x.com.samsung.da.modelNum'];
 	return {
 		family: known ? FAMILY_BY_RT[known] : null,
@@ -166,8 +185,10 @@ function analyzeReport(report) {
 		deviceTypes,
 		model: String(resources['/oic/p']?.mnmo || String(modelNum || '').split('|')[0]),
 		adapterVersion: String(report.adapterVersion || ''),
+		protocol: PROTOCOLS.get(report.protocol) || '',
 		paths,
-		unmapped: paths.filter(p => !mapped.has(p)),
+		empty,
+		unmapped: paths.filter(p => !mapped.has(p) && !empty.includes(p)),
 		complete: report.complete === true,
 		privateData:
 			JSON.stringify(redact(resources)) !== JSON.stringify(resources) ||
@@ -239,8 +260,9 @@ function buildAnswer(found, noConnection) {
 		`| Device type (\`/oic/d\`) | ${a.deviceTypes.slice(0, 5).map(inlineCode).join(', ') || '-'} |`,
 		`| Model | ${inlineCode(a.model)} |`,
 		`| Adapter version | ${inlineCode(a.adapterVersion)} |`,
+		`| Connection | ${a.protocol || 'not named in the report'} |`,
 		`| Supported by the adapter | ${a.supported ? 'yes' : 'not yet'} |`,
-		`| Resources | ${a.paths.length}, of these ${a.unmapped.length} not used yet |`,
+		`| Resources | ${a.paths.length}, of these ${a.unmapped.length} with data that is not used yet and ${a.empty.length} empty |`,
 		`| All paths read | ${a.complete ? 'yes' : 'no, the time was over before the end'} |`,
 	);
 	if (a.unmapped.length) {

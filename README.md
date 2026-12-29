@@ -90,6 +90,11 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) The device report names the protocol of the connection (TCP/TLS or UDP/DTLS), and the automatic check of the reports shows it (refers to #41)
+- (patricknitsch) The automatic check of the device reports no longer counts resources without data as unused (refers to #41)
+
 ### 0.8.0 (2026-12-29)
 
 - (patricknitsch) The README states that the connection over UDP/DTLS has only been tested with simulated appliances so far
