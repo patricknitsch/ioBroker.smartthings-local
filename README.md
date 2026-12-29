@@ -90,6 +90,11 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) Washers that do not measure the current power no longer show -500 W; the state is empty instead (refers to #41)
+- (patricknitsch) Added the names of two washer programs: "Trommelreinigung+" and "Eco Baumwolle" (refers to #41)
+
 ### 0.8.0 (2026-12-29)
 
 - (patricknitsch) The README states that the connection over UDP/DTLS has only been tested with simulated appliances so far
