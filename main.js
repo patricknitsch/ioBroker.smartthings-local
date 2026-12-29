@@ -3,14 +3,15 @@
 /*
  * ioBroker adapter: smartthings-local
  * Local control of Samsung SmartThings home appliances via OCF (CoAP over
- * TLS/TCP), without the SmartThings cloud. One instance handles any number of
- * devices (configured as a list of IP addresses / hostnames). See
- * lib/ocfTcpClient.js for the protocol and lib/deviceTypes/ for the per-device
+ * TLS/TCP or DTLS/UDP), without the SmartThings cloud. One instance handles any
+ * number of devices (configured as a list of IP addresses / hostnames). See
+ * lib/ocfClient.js for the protocol and lib/deviceTypes/ for the per-device
  * resource maps.
  */
 
 const utils = require('@iobroker/adapter-core');
-const { OcfTcpClient, RESPONSE_2_05, RESPONSE_2_04, codeToString } = require('./lib/ocfTcpClient');
+const { OcfClient } = require('./lib/ocfClient');
+const { RESPONSE_2_05, RESPONSE_2_04, codeToString } = require('./lib/ocfTcpClient');
 const cert = require('./lib/cert');
 const deviceTypes = require('./lib/deviceTypes');
 const { normalizeDevices, assignIds } = require('./lib/devices');
@@ -37,7 +38,8 @@ const POLL_INTERVAL_MS = 10000;
 /**
  * @typedef {object} Conn
  * @property {Device} dev - Device configuration (with its object id).
- * @property {InstanceType<typeof OcfTcpClient> | null} client - Active client or null.
+ * @property {InstanceType<typeof OcfClient> | null} client - Active client or null.
+ * @property {'tcp' | 'udp'} [protocol] - Protocol of the last connection (kept for the reconnect).
  * @property {ioBroker.Timeout | undefined} reconnectTimer - Pending reconnect.
  * @property {ioBroker.Interval | undefined} pollTimer - Periodic re-read of `poll` resources.
  * @property {Map<string, import('./lib/deviceTypes/shared').ResourceDef>} resourceByPath - Observed resources.
@@ -241,9 +243,10 @@ class SmartthingsLocal extends utils.Adapter {
 		const { dev } = conn;
 		this.log.info(`[${dev.id}] connecting to ${dev.host}:${dev.port} ...`);
 
-		const client = new OcfTcpClient({
+		const client = new OcfClient({
 			host: dev.host,
 			port: dev.port,
+			protocol: conn.protocol || dev.protocol,
 			cert: /** @type {Buffer} */ (this.clientCert),
 			key: /** @type {Buffer} */ (this.clientKey),
 			// Use the adapter's managed timers so pending request/observe
@@ -254,6 +257,8 @@ class SmartthingsLocal extends utils.Adapter {
 		conn.client = client;
 
 		client.on('ready', () => {
+			conn.protocol = client.protocol === 'udp' ? 'udp' : 'tcp';
+			this.log.debug(`[${dev.id}] connection over ${conn.protocol}, port ${client.port}`);
 			this.onConnected(conn).catch(error => {
 				this.log.warn(`[${dev.id}] setup after connect failed: ${this.errMsg(error)}`);
 				this.scheduleReconnect(conn);
@@ -298,7 +303,7 @@ class SmartthingsLocal extends utils.Adapter {
 	}
 
 	/**
-	 * Runs once the TLS handshake and CSM exchange for one device completed.
+	 * Runs once the connection to one device is established.
 	 *
 	 * @param {Conn} conn - The device connection state.
 	 */

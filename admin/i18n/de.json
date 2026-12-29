@@ -40,5 +40,9 @@
 	"notifyChannelSynoChatLabel": "Synology-Chat-Kanal",
 	"General": "Allgemein",
 	"notifyIoBrokerLabel": "ioBroker-Benachrichtigungssystem verwenden",
-	"notifyIoBrokerHelp": "Wenn aus, werden Ereignisse nur an die unten gewählten Benachrichtigungs-Anbieter gesendet (sofern aktiviert), nicht an das ioBroker-Benachrichtigungssystem."
+	"notifyIoBrokerHelp": "Wenn aus, werden Ereignisse nur an die unten gewählten Benachrichtigungs-Anbieter gesendet (sofern aktiviert), nicht an das ioBroker-Benachrichtigungssystem.",
+	"Protocol": "Protokoll",
+	"Automatic": "Automatisch",
+	"TCP/TLS": "TCP/TLS",
+	"UDP/DTLS": "UDP/DTLS"
 }

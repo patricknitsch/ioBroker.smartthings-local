@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guide for Claude Code in this repository: ioBroker adapter `smartthings-local`. It controls Samsung SmartThings home appliances over their **local** OCF interface (CoAP over TLS/TCP, client-certificate authenticated), without the SmartThings cloud.
+Guide for Claude Code in this repository: ioBroker adapter `smartthings-local`. It controls Samsung SmartThings home appliances over their **local** OCF interface (CoAP over TLS/TCP or DTLS/UDP, client-certificate authenticated), without the SmartThings cloud.
 
 The maintainer writes in German. Answer in German.
 
@@ -72,6 +72,7 @@ npm run build
 
 The appliances speak OCF resources over CoAP framed per RFC 8323 (CoAP over TCP), inside TLS 1.2, authenticated by a self-signed **client** certificate (the device does not validate the chain). Representations are CBOR (content-format 60). Functional resources are not advertised in `/oic/res`; they live at known `/<name>/vs/0` paths per device family. OCF Observe gives live push updates; writes are a `POST` of a CBOR object.
 
+- Many appliances offer only UDP: plain CoAP (RFC 7252) over DTLS 1.2 with the same certificate (`lib/ocfDtlsClient.js`, DTLS by `werift-dtls`). The port is assigned by the appliance; it names it in the unencrypted `/oic/res` on UDP 5683. The appliances need: one request at a time (paced), one DTLS record per datagram, the same token for all blocks of a response, always the same local port.
 - A self-signed client certificate is generated once and stored in the instance data directory (`lib/cert.js`). The OCF UUID in its subject is the device identity.
 - Content negotiation: the device wants `Accept: application/cbor` (60) and **no** OCF version options.
 
@@ -99,6 +100,10 @@ The appliances speak OCF resources over CoAP framed per RFC 8323 (CoAP over TCP)
 | ------------------------- | ----------------------------------------------------------------------------------------- |
 | `main.js`                 | adapter class: start, connect/reconnect, object tree, state changes, writes               |
 | `lib/ocfTcpClient.js`     | OCF-over-TCP/TLS client (codec, CSM, GET/POST/OBSERVE, Block2); no ioBroker dependency    |
+| `lib/ocfClient.js`        | connection to an appliance: TCP/TLS or UDP/DTLS, detects the protocol                     |
+| `lib/ocfDtlsClient.js`    | OCF-over-UDP/DTLS client (port discovery, handshake, liveness check)                      |
+| `lib/coapUdp.js`          | CoAP over datagrams (codec, acknowledgements, retransmission, Block2, OBSERVE)            |
+| `test/dtlsAppliance.js`   | simulated UDP/DTLS appliance for the unit tests                                           |
 | `lib/cert.js`             | self-signed client certificate (generate once, load)                                      |
 | `lib/deviceTypes.js`      | per-device-family resource maps and property metadata                                     |
 | `lib/devices.js`          | multi-device config helpers (normalize, assign ids)                                       |

@@ -47,6 +47,18 @@
 							"min": 1,
 							"max": 65535,
 							"default": 49154
+						},
+						{
+							"type": "select",
+							"attr": "protocol",
+							"title": "Protocol",
+							"width": 140,
+							"options": [
+								{ "label": "Automatic", "value": "auto" },
+								{ "label": "TCP/TLS", "value": "tcp" },
+								{ "label": "UDP/DTLS", "value": "udp" }
+							],
+							"default": "auto"
 						}
 					],
 					"xs": 12,

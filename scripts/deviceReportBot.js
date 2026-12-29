@@ -192,9 +192,10 @@ function buildAnswer(found, noConnection) {
 				'Thank you! The adapter does not connect to this appliance, so a device report is not possible yet. Please check:',
 				'',
 				'- The appliance is switched on, connected to Wi-Fi and has the IP address set in the adapter.',
+				'- The protocol is set to `Automatic`, so that the adapter tries both TCP/TLS and UDP/DTLS.',
 				'- The port. The default is `49154`, some appliances use another one.',
 				'',
-				'The adapter needs the local interface over TCP/TLS. Many appliances offer only UDP/DTLS or the older interface on port 8888; these are not supported yet. Please add the exact model and the lines of the adapter log about the connection.',
+				'Appliances that offer only the older interface on port 8888, or that require a pre-shared key, are not supported yet. Please add the exact model and the lines of the adapter log about the connection.',
 			);
 		} else {
 			labels.push(LABEL_MISSING);
