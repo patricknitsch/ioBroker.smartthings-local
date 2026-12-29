@@ -90,7 +90,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.8.1 (2026-12-29)
 
 - (patricknitsch) The device report names the protocol of the connection (TCP/TLS or UDP/DTLS), and the automatic check of the reports shows it (refers to #41)
 - (patricknitsch) The automatic check of the device reports no longer counts resources without data as unused (refers to #41)
@@ -123,13 +123,6 @@ here only to describe the supported hardware.
 - (patricknitsch) The system health of admin shows what only the adapter knows: no appliance configured, no client certificate, appliances of an unknown type and appliances reporting a fault (message `getHealth`, common.supportedMessages.health)
 - (patricknitsch) The objects tab of admin shows that the notifications use the Synology Chat state, also while the adapter is stopped (message `getStateUsages`, common.supportedMessages.stateUsages and common.stateUsagesCollector)
 - (patricknitsch) Device Manager: every request of the Device Manager is handled once; before, it was handled twice, so a setting could be sent to the appliance twice
-
-### 0.5.0 (2026-12-14)
-
-- (patricknitsch) Updated the development guidelines for AI agents
-- (patricknitsch) The dashboard card library is no longer installed with the adapter, it is only needed for building (refers to #17)
-- (patricknitsch) Add file for older changelog entries and dependency updates for the dashboard card
-- (patricknitsch) Remove changelog entries of versions that were never published to npm
 
 **Older entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
