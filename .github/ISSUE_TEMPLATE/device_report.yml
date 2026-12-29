@@ -1,0 +1,51 @@
+name: Device report
+description: Report an appliance that is not supported yet or lacks functions
+title: '[Device]: '
+labels: ['device-support']
+body:
+    - type: markdown
+      attributes:
+          value: |
+              **Thank you for reporting your appliance!** Support is added with the help of a device report, which contains everything the appliance offers on the local network.
+
+              1. Add the appliance in the settings of the adapter and wait until it is connected.
+              2. Open the **Device Manager**, click **Create device report** on the card of the appliance and then **Copy**.
+              3. Paste the text into the field "Device report" below.
+
+              Serial numbers, network and account data are removed from the report. Please look through it anyway, this issue is public. The report is checked automatically; the result appears as a comment.
+
+    - type: input
+      id: model
+      attributes:
+          label: Appliance and model
+          description: The model is on the type plate of the appliance
+          placeholder: e.g., dryer DV90T8240SH
+      validations:
+          required: true
+
+    - type: dropdown
+      id: connected
+      attributes:
+          label: Does the adapter connect to the appliance?
+          description: The appliance is shown as connected in the Device Manager
+          options:
+              - 'Yes'
+              - 'No'
+      validations:
+          required: true
+
+    - type: textarea
+      id: report
+      attributes:
+          label: Device report
+          description: Paste the whole text here or drag it in as a .json or .txt file. If the adapter does not connect, add the lines of the adapter log about the connection instead.
+      validations:
+          required: true
+
+    - type: textarea
+      id: wishes
+      attributes:
+          label: Functions
+          description: What would you like to see or control? What is missing or wrong?
+      validations:
+          required: false

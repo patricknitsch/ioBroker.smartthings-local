@@ -1,0 +1,39 @@
+# Checks the device reports posted in issues: answers with a summary and sets
+# labels (scripts/deviceReportBot.js). The text of an issue is untrusted, so it
+# is never used in this file; the script reads it from the event file.
+name: Device Report
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+# One check at a time per issue; the newest event wins
+concurrency:
+  group: device-report-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Comments count only from the author of the issue
+    if: >-
+      !github.event.issue.pull_request &&
+      (github.event_name == 'issues' || github.event.comment.user.id == github.event.issue.user.id)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+      - run: node scripts/deviceReportBot.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

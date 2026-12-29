@@ -203,8 +203,25 @@ unterstützt:
 | Waschmaschine | `oic.d.washer` |
 
 Wird dein Gerät nicht erkannt, verbindet sich der Adapter trotzdem und stellt die
-Geräteinformationen bereit, jedoch keine funktionalen States. Bitte öffne ein
-Issue mit den Geräteinformationen, damit eine Ressourcen-Map ergänzt werden kann.
+Geräteinformationen bereit, jedoch keine funktionalen States. Bitte sende einen
+**Gerätebericht**, damit die Unterstützung ergänzt werden kann:
+
+1. Das Gerät einschalten und warten, bis es verbunden ist.
+2. Im [Gerätemanager](#13-gerätemanager) auf der Karte des Geräts auf
+   **Gerätebericht erstellen** klicken. Der Adapter liest alles, was das Gerät
+   anbietet; er liest nur und ändert nichts. Das kann bis zu zwei Minuten dauern.
+3. Auf **Kopieren** klicken und den Text in das
+   [Formular für Geräteberichte](https://github.com/patricknitsch/ioBroker.smartthings-local/issues/new?template=device_report.yml)
+   einfügen.
+
+Seriennummern, Netzwerk- und Kontodaten werden aus dem Bericht entfernt. Bitte sieh
+den Text trotzdem durch, das Issue ist öffentlich. Ein Bot prüft den Bericht und
+antwortet im Issue, z. B. wenn er unvollständig ist.
+
+Verbindet sich der Adapter gar nicht, nutze dasselbe Formular und wähle bei der
+Verbindung „No". Der Adapter benötigt die OCF-Schnittstelle über TCP/TLS; Geräte,
+die nur UDP/DTLS oder die ältere Schnittstelle auf Port 8888 anbieten, werden noch
+nicht unterstützt.
 
 ---
 
@@ -219,10 +236,9 @@ gemeldeten OCF-Typ findet. Ein neues Gerät ist damit **eine neue Datei plus
 eine Zeile**.
 
 **1. Das Gerät auslesen.** Das Gerät einmal verbinden; sein `/oic/d` meldet
-den OCF-Gerätetyp in `rt` (z. B. `oic.d.washer`). Der Adapter protokolliert
-für unbekannte Geräte automatisch einen Ressourcen-Dump (siehe
-[Fehlersuche](#11-fehlersuche)), aus dem die Pfade und
-Eigenschaftsschlüssel hervorgehen.
+den OCF-Gerätetyp in `rt` (z. B. `oic.d.washer`). Aus dem Gerätebericht (siehe
+[Abschnitt 8](#8-unterstützte-geräte)) gehen die Pfade und
+Eigenschaftsschlüssel hervor.
 
 **2. Ein Gerätemodul anlegen.** Eine Datei `lib/deviceTypes/<typ>.js`
 erstellen (z. B. `dryer.js`), die eine `DeviceTypeDef` exportiert. Sie
@@ -321,6 +337,8 @@ wechseln. Jedes konfigurierte Gerät erscheint als kompakte Karte mit:
 - einer **Sonderfunktionen**-Aktion (nur wenn das Gerät sie meldet): ein Dialog
   mit je einem Schalter für Blasen-Einweichen, Vorwäsche, Intensiv, Extra-Spülen
   und QuickDrive; wie Start/Pause/Stopp nur bei aktiver Smart Control,
+- einer Aktion **Gerätebericht erstellen**: liest alle Daten des Geräts für ein
+  Issue auf GitHub (siehe [Abschnitt 8](#8-unterstützte-geräte)),
 - einer **Umbenennen**-Aktion und einer **Mehr**-Schaltfläche mit einer kompakten
   Liste aller Geräteinformationen.
 

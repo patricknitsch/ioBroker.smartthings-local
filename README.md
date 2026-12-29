@@ -31,7 +31,14 @@ The adapter needs a resource map for each appliance family. Currently supported:
 
 Other Samsung appliances that expose the same local OCF interface can be added.
 If your device is not recognized, the adapter still exposes its device
-information; please open an issue so a resource map can be added.
+information. Please send a device report so that support can be added:
+
+1. Add the appliance in the settings and wait until it is connected.
+2. In the **Device Manager**, click **Create device report** on its card and copy the text.
+3. Paste it into the [device report form](https://github.com/patricknitsch/ioBroker.smartthings-local/issues/new?template=device_report.yml) on GitHub.
+
+Serial numbers, network and account data are removed from the report. A bot
+checks it and answers in the issue.
 
 ### Requirements
 
@@ -39,6 +46,8 @@ information; please open an issue so a resource map can be added.
   its OCF TLS port (default `49154`).
 - The device must already be connected to Wi-Fi (via the SmartThings app). After
   that the cloud is no longer needed for this adapter.
+- The appliance must offer its OCF interface over TCP/TLS. Appliances that offer
+  only UDP/DTLS or the older interface on port 8888 are not supported yet.
 
 ### Configuration
 
@@ -78,6 +87,12 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) The Device Manager can create a device report with all data of an appliance, to request support for it on GitHub; private data is removed
+- (patricknitsch) The debug option "Log all device resources" reads many more resources and no longer writes private data to the log
+- (patricknitsch) New form for device reports on GitHub; the reports are checked automatically
+
 ### 0.7.0 (2026-12-28)
 
 - (patricknitsch) The development tools were updated (TypeScript 7), no change for users
