@@ -40,5 +40,9 @@
 	"notifyChannelSynoChatLabel": "Synology Chat-kanaal",
 	"General": "Algemeen",
 	"notifyIoBrokerLabel": "ioBroker-meldingssysteem gebruiken",
-	"notifyIoBrokerHelp": "Indien uit, worden gebeurtenissen alleen naar de hieronder gekozen berichtendiensten gestuurd (indien ingeschakeld), niet naar het ioBroker-meldingssysteem."
+	"notifyIoBrokerHelp": "Indien uit, worden gebeurtenissen alleen naar de hieronder gekozen berichtendiensten gestuurd (indien ingeschakeld), niet naar het ioBroker-meldingssysteem.",
+	"Protocol": "Protocol",
+	"Automatic": "Automatisch",
+	"TCP/TLS": "TCP/TLS",
+	"UDP/DTLS": "UDP/DTLS"
 }

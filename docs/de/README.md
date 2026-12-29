@@ -30,8 +30,9 @@ direkt über diese Schnittstelle an und nutzt die SmartThings-Cloud **nicht**.
 
 Technisch spricht das Gerät OCF-Ressourcen (Open Connectivity Foundation) über
 CoAP, gerahmt nach RFC 8323 (CoAP over TCP), innerhalb einer mit einem
-Client-Zertifikat authentifizierten TLS-1.2-Verbindung. Die Werte sind als CBOR
-kodiert. Der Adapter
+Client-Zertifikat authentifizierten TLS-1.2-Verbindung. Viele Geräte bieten
+stattdessen CoAP über UDP (RFC 7252) mit DTLS 1.2 an; der Adapter unterstützt
+beides. Die Werte sind als CBOR kodiert. Der Adapter
 
 - liest die Geräteinformationen und die funktionalen Ressourcen,
 - abonniert **OCF Observe**, sodass Änderungen live gepusht werden (kein
@@ -52,7 +53,8 @@ sie als Liste von Geräten in den Einstellungen an.
 - Das Gerät muss mit dem WLAN verbunden sein. Diese Ersteinrichtung erfolgt
   einmalig mit der SmartThings-App; danach wird die Cloud nicht mehr benötigt.
 - ioBroker und das Gerät müssen im selben lokalen Netzwerk sein, und der
-  OCF-TLS-Port des Geräts (Standard `49154`) muss erreichbar sein.
+  OCF-Port des Geräts (Standard `49154`) muss über TCP oder UDP erreichbar sein.
+  Bei UDP sollte auch Port `5683` erreichbar sein: Dort fragt der Adapter den Port ab.
 
 ---
 
@@ -83,7 +85,8 @@ Zeile hinzu:
 | **Aktiv**                    | Ob dieses Gerät verbunden werden soll. Standard an.                                                           |
 | **Name**                     | Anzeigename. Er wird auch zur Objekt-ID dieses Geräts (siehe unten). Bleibt er leer, wird der Host verwendet. |
 | **IP-Adresse oder Hostname** | Adresse des Geräts im lokalen Netzwerk.                                                                       |
-| **Port**                     | OCF-TLS-Port des Geräts. Standard `49154`.                                                                    |
+| **Port**                     | OCF-Port des Geräts. Standard `49154`. Bei UDP/DTLS fragt der Adapter das Gerät zuerst nach seinem Port.      |
+| **Protokoll**                | `Automatisch` versucht erst TCP/TLS, dann UDP/DTLS. Wähle eines davon, um nur dieses zu nutzen.               |
 
 Folgende Einstellungen gelten für alle Geräte:
 
@@ -219,9 +222,9 @@ den Text trotzdem durch, das Issue ist öffentlich. Ein Bot prüft den Bericht u
 antwortet im Issue, z. B. wenn er unvollständig ist.
 
 Verbindet sich der Adapter gar nicht, nutze dasselbe Formular und wähle bei der
-Verbindung „No". Der Adapter benötigt die OCF-Schnittstelle über TCP/TLS; Geräte,
-die nur UDP/DTLS oder die ältere Schnittstelle auf Port 8888 anbieten, werden noch
-nicht unterstützt.
+Verbindung „No". Geräte, die nur die ältere Schnittstelle auf Port 8888 anbieten
+oder statt eines Zertifikats einen Pre-Shared Key verlangen, werden noch nicht
+unterstützt.
 
 ---
 

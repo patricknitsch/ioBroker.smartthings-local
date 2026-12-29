@@ -40,5 +40,9 @@
 	"notifyChannelSynoChatLabel": "Канал Synology Chat",
 	"General": "Загальні",
 	"notifyIoBrokerLabel": "Використовувати систему сповіщень ioBroker",
-	"notifyIoBrokerHelp": "Якщо вимкнено, події надсилаються лише вибраним нижче провайдерам повідомлень (якщо увімкнено), а не в систему сповіщень ioBroker."
+	"notifyIoBrokerHelp": "Якщо вимкнено, події надсилаються лише вибраним нижче провайдерам повідомлень (якщо увімкнено), а не в систему сповіщень ioBroker.",
+	"Protocol": "Протокол",
+	"Automatic": "Автоматично",
+	"TCP/TLS": "TCP/TLS",
+	"UDP/DTLS": "UDP/DTLS"
 }

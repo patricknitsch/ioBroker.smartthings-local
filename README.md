@@ -16,7 +16,7 @@
 Local control of Samsung SmartThings home appliances via OCF – without the SmartThings cloud.
 
 This adapter talks to the appliance directly on your local network over its OCF
-interface (CoAP over TLS, authenticated by a client certificate). It reads the
+interface (CoAP over TLS or DTLS, authenticated by a client certificate). It reads the
 appliance state, receives live updates via OCF Observe (push, no polling), and
 can write selected settings back to the device. No SmartThings account, no cloud
 connection and no internet access are required once the adapter runs.
@@ -43,18 +43,19 @@ checks it and answers in the issue.
 ### Requirements
 
 - The appliance must be on the same local network as ioBroker and reachable on
-  its OCF TLS port (default `49154`).
+  its OCF port (default `49154`), over TCP/TLS or UDP/DTLS.
 - The device must already be connected to Wi-Fi (via the SmartThings app). After
   that the cloud is no longer needed for this adapter.
-- The appliance must offer its OCF interface over TCP/TLS. Appliances that offer
-  only UDP/DTLS or the older interface on port 8888 are not supported yet.
+- Appliances that offer only the older interface on port 8888, or that require a
+  pre-shared key instead of a certificate, are not supported yet.
 
 ### Configuration
 
 | Setting                    | Description                                                                                                        |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Device IP address          | IP address of the appliance on your local network (give it a static lease in your router).                         |
-| Port                       | OCF TLS port of the device, default `49154`.                                                                       |
+| Port                       | OCF port of the device, default `49154`. With UDP/DTLS the adapter also asks the appliance for its port.           |
+| Protocol                   | `Automatic` tries TCP/TLS first and then UDP/DTLS. Choose one of them to use only that.                            |
 | Reconnect interval         | Seconds to wait before reconnecting after a connection loss.                                                       |
 | OCF client UUID (advanced) | Identity sent to the device in the client certificate. Leave at the default unless you have a reason to change it. |
 
@@ -89,6 +90,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Added support for appliances that offer their local interface only over UDP/DTLS; the protocol and the port are detected automatically
 - (patricknitsch) The Device Manager can create a device report with all data of an appliance, to request support for it on GitHub; private data is removed
 - (patricknitsch) The debug option "Log all device resources" reads many more resources and no longer writes private data to the log
 - (patricknitsch) New form for device reports on GitHub; the reports are checked automatically

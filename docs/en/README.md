@@ -30,7 +30,9 @@ that interface and does **not** use the SmartThings cloud.
 
 Technically the appliance speaks OCF (Open Connectivity Foundation) resources
 over CoAP, framed per RFC 8323 (CoAP over TCP), inside a TLS 1.2 connection that
-is authenticated by a client certificate. Values are encoded as CBOR. The adapter
+is authenticated by a client certificate. Many appliances offer CoAP over UDP
+(RFC 7252) with DTLS 1.2 instead; the adapter supports both.
+Values are encoded as CBOR. The adapter
 
 - reads the device information and the functional resources,
 - subscribes to **OCF Observe** so changes are pushed live (no polling), and
@@ -49,8 +51,9 @@ a list of devices in the settings.
 - ioBroker with `js-controller` 8.0.2 or newer and `admin` 8.4.0 or newer.
 - The appliance must be connected to your Wi-Fi. This initial setup is done once
   with the SmartThings mobile app; afterwards the cloud is no longer required.
-- ioBroker and the appliance must be on the same local network, and the OCF TLS
-  port of the appliance (default `49154`) must be reachable.
+- ioBroker and the appliance must be on the same local network, and the OCF
+  port of the appliance (default `49154`) must be reachable over TCP or UDP. With
+  UDP, port `5683` should be reachable too: there the adapter asks for the port.
 
 ---
 
@@ -80,7 +83,8 @@ appliances; use the **+** button to add a row for each device:
 | **Active**                 | Whether this device should be connected. Default on.                                                       |
 | **Name**                   | Friendly name. It also becomes the object id for this device (see below). If left empty, the host is used. |
 | **IP address or hostname** | Address of the appliance on your local network.                                                            |
-| **Port**                   | OCF TLS port of the device. Default `49154`.                                                               |
+| **Port**                   | OCF port of the device. Default `49154`. With UDP/DTLS the adapter first asks the device for its port.     |
+| **Protocol**               | `Automatic` tries TCP/TLS first, then UDP/DTLS. Choose one of them to use only that.                       |
 
 The following settings apply to all devices:
 
@@ -211,8 +215,8 @@ through the text anyway, the issue is public. A bot checks the report and answer
 in the issue, e.g. when it is incomplete.
 
 If the adapter does not connect at all, use the same form and choose "No" for the
-connection. The adapter needs the OCF interface over TCP/TLS; appliances that offer
-only UDP/DTLS or the older interface on port 8888 are not supported yet.
+connection. Appliances that offer only the older interface on port 8888, or that
+require a pre-shared key instead of a certificate, are not supported yet.
 
 ---
 
