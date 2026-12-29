@@ -125,7 +125,7 @@ For a washer, for example, the channels below `<device>` are:
 | `sensors.kidsLock`                    | `kidsLock`                                                  |
 | `sensors.drumClean`                   | `drumCleanRemaining` (wash cycles until the next recommended drum clean), `drumCleanLastCleaned` (time of the last drum clean) – only on appliances that report them |
 | `sensors.power`                       | `power` (`On`/`Off`; writable when the model supports it)   |
-| `sensors.energy`                      | `instantaneousPower` (W), `cumulativePower` (Wh)            |
+| `sensors.energy`                      | `instantaneousPower` (W; empty when the model does not measure it), `cumulativePower` (Wh) |
 | `diagnostics.remoteControl`           | `value` – Smart Control on/off (read-only)                  |
 | `diagnostics.alarms`                  | `items` – active faults (when present)                      |
 | `diagnostics.information`             | raw information data                                        |

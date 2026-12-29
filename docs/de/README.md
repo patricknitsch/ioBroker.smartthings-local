@@ -127,7 +127,7 @@ Namen abgeleitete ID):
 | `<gerät>.sensors.kidsLock`                     | `kidsLock`                                                    |
 | `<gerät>.sensors.drumClean`                    | `drumCleanRemaining` (Waschgänge bis zur nächsten empfohlenen Trommelreinigung), `drumCleanLastCleaned` (Zeitpunkt der letzten Trommelreinigung) – nur bei Geräten, die diese Werte melden |
 | `<gerät>.sensors.power`                        | `power` (`On`/`Off`; schreibbar, sofern das Modell es unterstützt) |
-| `<gerät>.sensors.energy`                       | `instantaneousPower` (W), `cumulativePower` (Wh)              |
+| `<gerät>.sensors.energy`                       | `instantaneousPower` (W; leer, wenn das Modell sie nicht misst), `cumulativePower` (Wh) |
 | `<gerät>.diagnostics.remoteControl`            | `value` – Smart Control an/aus (schreibgeschützt)             |
 | `<gerät>.diagnostics.alarms`                   | `items` – aktive Störungen (sofern vorhanden)                 |
 | `<gerät>.diagnostics.information`              | rohe Informationsdaten                                        |
