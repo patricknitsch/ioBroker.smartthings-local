@@ -66,7 +66,9 @@ grants local access.
 ### A note on AI-assisted development
 
 Parts of this adapter were developed with the help of AI tools (Claude). All code
-was reviewed and tested by the maintainer against real hardware before release.
+was reviewed and tested by the maintainer against real hardware before release,
+except for the connection over UDP/DTLS: it is new and has only been tested with
+simulated appliances so far.
 
 ## Disclaimer
 
@@ -90,6 +92,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) The README states that the connection over UDP/DTLS has only been tested with simulated appliances so far
 - (patricknitsch) Added support for appliances that offer their local interface only over UDP/DTLS; the protocol and the port are detected automatically
 - (patricknitsch) The Device Manager can create a device report with all data of an appliance, to request support for it on GitHub; private data is removed
 - (patricknitsch) The debug option "Log all device resources" reads many more resources and no longer writes private data to the log
