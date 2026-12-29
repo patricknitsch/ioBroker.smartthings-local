@@ -92,6 +92,8 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) The device report names the protocol of the connection (TCP/TLS or UDP/DTLS), and the automatic check of the reports shows it (refers to #41)
+- (patricknitsch) The automatic check of the device reports no longer counts resources without data as unused (refers to #41)
 - (patricknitsch) Washers that do not measure the current power no longer show -500 W; the state is empty instead (refers to #41)
 - (patricknitsch) Added the names of two washer programs: "Trommelreinigung+" and "Eco Baumwolle" (refers to #41)
 

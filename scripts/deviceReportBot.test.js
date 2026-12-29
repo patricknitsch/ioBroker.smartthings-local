@@ -85,6 +85,19 @@ describe('deviceReportBot: analyzeReport', () => {
 		expect(a).to.include({ family: 'washer', supported: true });
 		expect(a.unmapped).to.deep.equal(['/mode/vs/0']);
 	});
+	it('does not count empty resources as unused', () => {
+		const a = analyzeReport(makeReport({ '/mode/vs/0': {}, '/x/vs/0': [], '/y/vs/0': null }));
+		expect(a.empty).to.deep.equal(['/mode/vs/0', '/x/vs/0', '/y/vs/0']);
+		expect(a.unmapped).to.deep.equal(['/course/vs/0', '/power/vs/0']);
+		expect(a.paths).to.have.length(5);
+	});
+	it('names the protocol of the connection', () => {
+		const report = makeReport();
+		expect(buildAnswer({ report }, false).comment).to.include('| Connection | not named in the report |');
+		expect(buildAnswer({ report: { ...report, protocol: 'udp' } }, false).comment).to.include('| Connection | UDP/DTLS |');
+		expect(analyzeReport({ ...report, protocol: 'tcp' }).protocol).to.equal('TCP/TLS');
+		expect(analyzeReport({ ...report, protocol: '@someone' }).protocol).to.equal('');
+	});
 	it('finds private data', () => {
 		expect(analyzeReport(makeReport({ '/x/vs/0': { serialNum: 'ABC123DEF' } })).privateData).to.equal(true);
 	});

@@ -355,7 +355,11 @@ class SmartthingsLocal extends utils.Adapter {
 		if (!conn || !conn.client || !this.connectedDevices.has(deviceId)) {
 			return null;
 		}
-		return createDeviceReport(conn.client, { adapterVersion: this.version || '', deviceType: conn.deviceType });
+		return createDeviceReport(conn.client, {
+			adapterVersion: this.version || '',
+			protocol: conn.protocol,
+			deviceType: conn.deviceType,
+		});
 	}
 
 	/**
@@ -372,8 +376,10 @@ class SmartthingsLocal extends utils.Adapter {
 		this.log.info(`[${conn.dev.id}] resource dump start -- please copy the lines below`);
 		const report = await createDeviceReport(conn.client, {
 			adapterVersion: this.version || '',
+			protocol: conn.protocol,
 			deviceType: conn.deviceType,
 		});
+		this.log.info(`[${conn.dev.id}] DUMP protocol: ${report.protocol}`);
 		for (const [path, data] of Object.entries(report.resources)) {
 			this.log.info(`[${conn.dev.id}] DUMP ${path} => ${JSON.stringify(data)}`);
 		}
