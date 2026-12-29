@@ -129,7 +129,7 @@ describe('deviceReportBot: issue form', () => {
 	it('matches the texts of the form', () => {
 		const form = require('node:fs').readFileSync(`${__dirname}/../.github/ISSUE_TEMPLATE/device_report.yml`, 'utf8');
 		expect(form).to.include('label: Does the adapter connect to the appliance?');
-		expect(form).to.include('label: Device report\n');
+		expect(form).to.match(/label: Device report\r?\n/);
 	});
 });
 
