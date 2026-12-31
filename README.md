@@ -90,7 +90,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.8.2 (2026-12-31)
 
 - (patricknitsch) **Changed look:** the dashboard tile looks like the tiles of devices: symbol on a round plate, big value, name and status, tinted while the device is on. It arranges itself for 1×1, 2×½, 2×1, 1×2 and 2×2 instead of being squeezed, and can take the height of its content where the host offers it
 - (patricknitsch) Dashboard tile: history of the last hours on the tile, with minimum and maximum of today; a click on the tile opens the details with all functions and the history of every value (1 h to 7 days). Period and another state for the history are chosen in the settings
@@ -123,12 +123,6 @@ here only to describe the supported hardware.
 - (patricknitsch) The Device Manager card shows the selected program; the power draw is no longer shown there or on the dashboard card
 - (patricknitsch) The selected program is updated when it is changed or started on the appliance, not only after a restart
 - (patricknitsch) The Device Manager shows the number of connected devices next to the house icon in the header
-
-### 0.6.0 (2026-12-17)
-
-- (patricknitsch) The system health of admin shows what only the adapter knows: no appliance configured, no client certificate, appliances of an unknown type and appliances reporting a fault (message `getHealth`, common.supportedMessages.health)
-- (patricknitsch) The objects tab of admin shows that the notifications use the Synology Chat state, also while the adapter is stopped (message `getStateUsages`, common.supportedMessages.stateUsages and common.stateUsagesCollector)
-- (patricknitsch) Device Manager: every request of the Device Manager is handled once; before, it was handled twice, so a setting could be sent to the appliance twice
 
 **Older entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
