@@ -355,12 +355,13 @@ Einstellung hier zu schreiben ist dasselbe wie den entsprechenden State mit
 
 Der Adapter bringt eine Web-Komponente **Waschmaschine** mit, die sich als Karte
 in das Admin-Dashboard (und andere Hosts, die Web-Komponenten einbinden) einfügen
-lässt. Sie zeigt dasselbe wie die Gerätemanager-Karte:
+lässt. Sie sieht aus wie die Kacheln von devices und zeigt dasselbe wie die
+Gerätemanager-Karte:
 
-- Kopfzeile mit Name und **Status-Icons** (intelligente Steuerung, Betrieb,
-  Kindersicherung); zusätzlich zeigt das Waschmaschinen-Icon ein kleines
-  Online/Offline-Badge (grün verbunden, grau getrennt), und die Kopfzeilenfarbe
-  zeigt die Verbindung ebenfalls,
+- Name, Zustand, Programm und **Status-Icons** (intelligente Steuerung, Betrieb,
+  Kindersicherung); groß die Restzeit (oder der Zustand, wenn nichts läuft) und
+  unten ein Fortschrittsbalken. Die Kachel ist getönt, solange ein Programm
+  läuft, und rot, wenn das Gerät getrennt ist,
 - die aktuellen **Werte** (Zustand, Betrieb, Restzeit, Fortschritt,
   Waschtemperatur, Schleuderdrehzahl),
 - Schaltflächen zum **Starten/Pausieren/Stoppen** (Farben wie im Gerätemanager)
@@ -369,9 +370,23 @@ lässt. Sie zeigt dasselbe wie die Gerätemanager-Karte:
   Schleuderdrehzahl und Spülgänge, ein **Sonderfunktionen**-Icon (sofern das
   Gerät sie meldet) mit einem Dialog für Blasen-Einweichen, Vorwäsche, Intensiv,
   Extra-Spülen und QuickDrive sowie eine **Umbenennen**-Aktion,
-- eine **Info**-Schaltfläche mit allen Geräteinformationen; dort erscheinen auch
+- **Details** (Klick auf die Kachel) mit allen Geräteinformationen; dort erscheinen auch
   die Trommelreinigungs-Werte (fällig in … Waschgängen, letzte Reinigung), sofern
   das Gerät sie meldet.
+
+| Größe | Aufteilung |
+|---|---|
+| 1×1 | Symbol, Status-Symbole, großer Wert, Name, Status; Verlauf als blasse Linie dahinter |
+| 2×½ | alles in einer Zeile |
+| 2×1 | dazu die Werte und Funktionen |
+| 1×2, 2×2 | dazu ein Diagramm mit Achsen (ohne Verlauf bekommen die Werte den Platz) |
+| Höhe nach Inhalt | in Hosts, die `autoHeight` unterstützen |
+
+Ein Klick auf die Kachel öffnet die Details: Funktionen, alle Werte und der Verlauf jedes Zahlenwerts (1 h bis 7 Tage, blätterbar), darunter die Geräteinformationen.
+Der Verlauf kommt vom Standard-History-Adapter von ioBroker (Systemeinstellungen). Zeichnet er den Datenpunkt nicht auf, bleibt die Linie weg.
+
+Das Gerät meldet seine Leistung nicht zuverlässig. Steckt es an einer Messdose, in den
+Einstellungen deren Leistung als **Anderer Datenpunkt für den Verlauf** wählen.
 
 In den Einstellungen der Karte die **Instanz** wählen; das **Gerät** kann leer
 bleiben, dann wird das erste Gerät der Instanz angezeigt. Schreibende Aktionen

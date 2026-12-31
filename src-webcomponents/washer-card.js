@@ -11,6 +11,7 @@
 
 import { IobWebComponent, defineWebComponent, getThemeCssVariables } from '@iobroker/web-components/element';
 import { svg } from '../lib/icons.js';
+import { TILE_STYLE, TileDetail, TileHistory, esc, num, renderTile } from './tile.js';
 import { WASHER_COURSES_TABLE_02 } from '../lib/deviceTypes/index.js';
 
 const ADAPTER = 'smartthings-local';
@@ -93,6 +94,7 @@ const T = {
 	},
 	power: { en: 'Power', de: 'Betrieb' },
 	remainingTime: { en: 'Remaining time', de: 'Restzeit' },
+	duration: { en: 'Program duration', de: 'Programmdauer' },
 	progress: { en: 'Progress', de: 'Fortschritt' },
 	energyTotal: { en: 'Energy total', de: 'Energie gesamt' },
 	waterTemperature: { en: 'Water temperature', de: 'Waschtemperatur' },
@@ -113,9 +115,17 @@ const T = {
 	moreInfo: { en: 'Appliance information', de: 'Geräteinformationen' },
 	noWasher: { en: 'No appliance found', de: 'Kein Gerät gefunden' },
 	readOnly: { en: 'Appliance offline – settings disabled', de: 'Gerät offline – Einstellungen gesperrt' },
-	noInfo: { en: 'No information yet', de: 'Noch keine Informationen' },
+	ready: { en: 'Ready', de: 'Bereit' },
+	running: { en: 'Running', de: 'Läuft' },
+	paused: { en: 'Paused', de: 'Pausiert' },
 	nameOf: { en: 'Name of the appliance', de: 'Name des Geräts' },
 };
+
+/** State of the progress in percent */
+const PROGRESS = 'sensors.operationalState.progressPercentage';
+
+/** Machine states of the appliance, in lower case */
+const STATE_LABELS = { ready: T.ready, run: T.running, pause: T.paused };
 
 /**
  * Everyday settings grouped behind one icon (program, temperature, spin, rinse),
@@ -140,7 +150,7 @@ const GENERAL = [
  */
 const COMMANDS = [
 	{ action: 'start', value: 'Run', icon: 'play', label: T.start, sc: true, color: 'sc' },
-	{ action: 'pause', value: 'Pause', icon: 'pause', label: T.pause, sc: true, color: 'info' },
+	{ action: 'pause', value: 'Pause', icon: 'pause', label: T.pause, sc: true, color: 'currentColor' },
 	{ action: 'stop', value: 'Ready', icon: 'stop', label: T.stop, sc: true, color: 'error' },
 ];
 
@@ -183,65 +193,6 @@ const INFO_ROWS = [
 	{ state: 'config.washer.spinLevel', label: T.spinLevel },
 	{ state: 'config.washer.rinseCycles', label: T.rinseCycles },
 ];
-
-const STYLE = `
-:host { display: block; width: 100%; height: 100%; }
-* { box-sizing: border-box; }
-.card {
-	container-type: size;
-	width: 100%; height: 100%;
-	display: flex; flex-direction: column;
-	overflow: hidden;
-	background: var(--iob-paper);
-	color: var(--iob-text);
-	font-family: var(--iob-font-family);
-	font-size: var(--iob-font-size);
-	border: 1px solid var(--iob-divider);
-	border-radius: calc(var(--iob-border-radius) * 2);
-}
-.header {
-	display: flex; align-items: center; gap: 8px;
-	padding: 6px 8px 6px 10px;
-	background: var(--iob-primary); color: var(--iob-primary-contrast);
-}
-.header.offline { background: #f44336; color: #fff; }
-.header .pic { position: relative; width: 32px; height: 32px; border-radius: 50%; background: #fff; flex: none; display: inline-flex; align-items: center; justify-content: center; }
-.header .pic svg { width: 22px; height: 22px; }
-.header .pic .badge { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--iob-primary); box-sizing: border-box; }
-.header.offline .pic .badge { border-color: #f44336; }
-.header .pic .badge.on { background: #4caf50; }
-.header .pic .badge.off { background: #9e9e9e; }
-.title { flex: 1; min-width: 0; }
-.name { font-size: 1em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.status { display: flex; align-items: center; gap: 4px; flex: none; }
-.status .ico { display: inline-flex; align-items: center; padding: 2px; border-radius: 10px; background: rgba(255,255,255,.92); }
-.status svg { width: 14px; height: 14px; }
-.info-btn {
-	width: 26px; height: 26px; padding: 3px; flex: none; border: 0; border-radius: 50%;
-	background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-}
-.info-btn:hover { background: rgba(255,255,255,.2); }
-.info-btn svg { width: 20px; height: 20px; }
-.values {
-	flex: 1; min-height: 0; overflow: auto; padding: 6px 10px;
-	display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 12px; align-content: start;
-}
-.value { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; font-size: 12px; opacity: .7; white-space: nowrap; }
-.value .label { overflow: hidden; text-overflow: ellipsis; }
-.actions { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px 6px; border-top: 1px solid var(--iob-divider); }
-.action {
-	width: 34px; height: 34px; padding: 6px; border: 0; border-radius: 50%;
-	background: transparent; cursor: pointer;
-	display: inline-flex; align-items: center; justify-content: center;
-}
-.action:hover { background: var(--iob-divider); }
-.action svg { width: 22px; height: 22px; }
-.action.busy { animation: pulse 1s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .5; } }
-button:disabled { cursor: default; opacity: .4; }
-.empty { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--iob-text-secondary); padding: 12px; text-align: center; }
-.edit button { pointer-events: none; }
-`;
 
 /** Styles of the info dialog: its element is moved into the dialog of the host, outside the card */
 const INFO_STYLE = `
@@ -293,24 +244,6 @@ const MULTI_STYLE = `
 `;
 
 /**
- * @param {unknown} value text
- * @returns {string} HTML-escaped text
- */
-function esc(value) {
-	return String(value ?? '').replace(
-		/[&<>"']/g,
-		c =>
-			/** @type {Record<string, string>} */ ({
-				'&': '&amp;',
-				'<': '&lt;',
-				'>': '&gt;',
-				'"': '&quot;',
-				"'": '&#39;',
-			})[c],
-	);
-}
-
-/**
  * Turns the `common.states` of a state into select options.
  *
  * @param {Record<string, string> | string[] | undefined} states the state's `common.states`
@@ -340,11 +273,17 @@ class WasherCard extends IobWebComponent {
 	/** @type {ReturnType<typeof globalThis.setTimeout> | undefined} */
 	#busyTimer;
 
+	/** History shown on the tile */
+	#history = new TileHistory(() => this.render());
+
+	/** @type {TileDetail | null} the detail dialog while it is open */
+	#detail = null;
+
 	/** Builds the shadow root and the click handler. */
 	constructor() {
 		super();
 		const root = this.attachShadow({ mode: 'open' });
-		root.innerHTML = `<style>${STYLE}</style><div class="card"></div>`;
+		root.innerHTML = `<style>${TILE_STYLE}</style><div class="card"></div>`;
 		root.addEventListener('click', e => this.#onClick(/** @type {Event} */ (e)));
 	}
 
@@ -353,6 +292,7 @@ class WasherCard extends IobWebComponent {
 		super.disconnectedCallback();
 		globalThis.clearTimeout(this.#busyTimer);
 		this.#busy = '';
+		this.#history.stop();
 	}
 
 	/** @returns {string} instance of the settings, `smartthings-local.0` if none */
@@ -372,7 +312,7 @@ class WasherCard extends IobWebComponent {
 	 */
 	getStateIds(settings) {
 		const base = String(settings.washer || '') || this.#autoBase;
-		return base ? STATES.map(s => `${base}.${s}`) : [];
+		return base ? [...STATES.map(s => `${base}.${s}`), String(settings.history || '')] : [];
 	}
 
 	/**
@@ -399,6 +339,50 @@ class WasherCard extends IobWebComponent {
 			const value = this.#val(s.state);
 			return value !== null && value !== undefined;
 		});
+	}
+
+	/** @returns {string} state chosen in the settings for the history instead of the main value */
+	get #historyState() {
+		return String(this.settings.history || '');
+	}
+
+	/** @returns {number} period of the history on the tile in hours, 0: none */
+	get #hours() {
+		return num(this.settings.chartHours) ?? 24;
+	}
+
+	/**
+	 * Loads the history of the tile
+	 *
+	 * @param {string} state state of the main value, relative to the device
+	 */
+	#loadHistory(state) {
+		if (this.#base) {
+			this.#history.show(this.socket, this.#historyState || `${this.#base}.${state}`, this.#hours);
+		} else if (this.#hours > 0) {
+			this.#history.sample();
+		} else {
+			this.#history.stop();
+		}
+	}
+
+	/** @returns {import('./tile.js').DetailRow[]} the state chosen for the history as a row of the detail dialog */
+	#historyRow() {
+		const id = this.#historyState;
+		if (!id) {
+			return [];
+		}
+		const common = /** @type {any} */ (this.objects[id]?.common);
+		const unit = String(common?.unit || '');
+		const n = num(this.states[id]?.val);
+		return [
+			{
+				id,
+				label: this.text(common?.name) || id,
+				value: n === null ? '–' : `${n.toLocaleString(this.systemLang, { maximumFractionDigits: 1 })} ${unit}`,
+				unit,
+			},
+		];
 	}
 
 	/** Without a chosen appliance, take the first one of the instance */
@@ -455,20 +439,67 @@ class WasherCard extends IobWebComponent {
 			return;
 		}
 		const online = this.#val('info.connection') !== false;
-		const name = String(this.text(/** @type {any} */ (this.objects[base]?.common?.name)) || base || 'Washer');
+		const running = this.#running();
+		const progress = num(this.#val(PROGRESS));
+		this.#loadHistory(PROGRESS);
+		const remaining = running ? this.#remaining() : '';
+		const name = this.#name();
+		const tile = renderTile({
+			state: !online ? 'offline' : running ? 'on' : 'off',
+			edit: this.editMode,
+			icon: svg('washer', 'currentColor'),
+			name,
+			status: this.#status(),
+			main: remaining ? { value: remaining, unit: 'h' } : { value: this.#stateLabel() },
+			badges: this.#statusIcons(),
+			actions: this.#actions(),
+			values: this.#values().map(v => ({
+				...v,
+				shown: v.label === this.text(remaining ? T.remainingTime : T.state),
+			})),
+			history: this.#history,
+			historyUnit: this.#historyRow()[0]?.unit,
+			progress: running ? progress : null,
+			lang: this.systemLang,
+			info: this.text(T.moreInfo),
+		});
+		card.className = tile.className;
+		card.innerHTML = tile.html;
+		this.#detail?.update();
+	}
 
-		card.className = `card${this.editMode ? ' edit' : ''}`;
-		card.innerHTML = `
-			<div class="header${online ? '' : ' offline'}">
-				<span class="pic">${svg('washer', 'info')}<span class="badge ${online ? 'on' : 'off'}" title="${esc(this.text(online ? T.connected : T.disconnected))}"></span></span>
-				<div class="title">
-					<div class="name" title="${esc(name)}">${esc(name)}</div>
-				</div>
-				<div class="status">${this.#statusIcons()}</div>
-				<button class="info-btn" data-info="1" title="${esc(this.text(T.moreInfo))}">${svg('info', 'info')}</button>
-			</div>
-			<div class="values">${this.#values()}</div>
-			${this.#actions()}`;
+	/** @returns {string} name of the appliance; its type until the object is read */
+	#name() {
+		return String(this.text(/** @type {any} */ (this.objects[this.#base]?.common?.name)) || this.text(T.washer));
+	}
+
+	/** @returns {boolean} a program is running or paused */
+	#running() {
+		const state = String(this.#val('sensors.operationalState.state') || '').toLowerCase();
+		return this.#val('info.connection') !== false && (state === 'run' || state === 'pause');
+	}
+
+	/** @returns {string} state of the machine in the language of the system */
+	#stateLabel() {
+		const state = String(this.#val('sensors.operationalState.state') ?? '');
+		const label = /** @type {Record<string, {en: string, de: string}>} */ (STATE_LABELS)[state.toLowerCase()];
+		return label ? this.text(label) : state || '–';
+	}
+
+	/** @returns {string} remaining time as h:mm: the appliance reports hh:mm:ss */
+	#remaining() {
+		const m = String(this.#val('sensors.operationalState.remainingTime') ?? '').match(/^(\d+):(\d{2})/);
+		return m ? `${Number(m[1])}:${m[2]}` : '';
+	}
+
+	/** @returns {string} state and program, or that the appliance is offline */
+	#status() {
+		if (this.#val('info.connection') === false) {
+			return this.text(T.disconnected);
+		}
+		const program = this.#programLabel(this.#val('control.course.program'));
+		// while nothing runs, the state is the big value already
+		return (this.#running() ? [this.#stateLabel(), program] : [program]).filter(Boolean).join(' · ');
 	}
 
 	/**
@@ -487,14 +518,15 @@ class WasherCard extends IobWebComponent {
 				`<span class="ico" title="${esc(this.text(on ? T.smartControlOn : T.smartControlOff))}">${svg('remote', on ? 'ok' : 'error')}</span>`,
 			);
 		}
-		const power = String(this.#val('sensors.power.power') || '');
+		// the appliance reports "On" / "Off"
+		const power = String(this.#val('sensors.power.power') || '').toLowerCase();
 		if (power) {
 			const on = power === 'on' || power === 'true';
 			icons.push(
 				`<span class="ico" title="${esc(this.text(on ? T.on : T.off))}">${svg('power', on ? 'ok' : 'inactive')}</span>`,
 			);
 		}
-		const lock = String(this.#val('sensors.kidsLock.kidsLock') || '');
+		const lock = String(this.#val('sensors.kidsLock.kidsLock') || '').toLowerCase();
 		if (lock) {
 			const locked = lock === 'locked' || lock === 'on' || lock === 'true';
 			icons.push(
@@ -504,25 +536,31 @@ class WasherCard extends IobWebComponent {
 		return icons.join('');
 	}
 
-	/** @returns {string} the values of the card: small, dimmed rows */
+	/** @returns {{state: string, label: string, value: string, unit?: string, decimals?: number}[]} the values of the card */
 	#values() {
-		const percent = this.#val('sensors.operationalState.progressPercentage');
+		const percent = num(this.#val(PROGRESS));
+		const power = String(this.#val('sensors.power.power') ?? '');
+		const onOff = { on: T.on, off: T.off }[power.toLowerCase()];
+		const temperature = this.#val('config.washer.waterTemperature');
+		/** @type {[{en: string, de: string}, unknown, string?][]} */
 		const rows = [
-			[T.state, this.#val('sensors.operationalState.state')],
+			[T.state, this.#stateLabel()],
 			[T.program, this.#programLabel(this.#val('control.course.program'))],
-			[T.power, this.#val('sensors.power.power')],
-			[T.remainingTime, this.#val('sensors.operationalState.remainingTime')],
-			[T.progress, percent === null || percent === undefined || percent === '' ? '' : `${percent} %`],
-			[T.waterTemperature, this.#val('config.washer.waterTemperature')],
+			[this.#running() ? T.remainingTime : T.duration, this.#remaining() && `${this.#remaining()} h`],
+			[T.progress, percent === null || !this.#running() ? '' : `${percent} %`, PROGRESS],
+			// "Cold" and the like have no unit
+			[T.waterTemperature, num(temperature) === null ? temperature : `${temperature} °C`],
 			[T.spinLevel, this.#val('config.washer.spinLevel')],
+			[T.power, onOff ? this.text(onOff) : power],
 		];
 		return rows
 			.filter(([, value]) => value !== null && value !== undefined && value !== '')
-			.map(
-				([label, value]) =>
-					`<div class="value"><span class="label">${esc(this.text(/** @type {{en: string, de: string}} */ (label)))}</span><span>${esc(value)}</span></div>`,
-			)
-			.join('');
+			.map(([label, value, state]) => ({
+				state: state || '',
+				label: this.text(label),
+				value: String(value),
+				...(state ? { unit: '%', decimals: 0 } : {}),
+			}));
 	}
 
 	/** @returns {string} the command icons, the grouped settings and rename */
@@ -535,7 +573,7 @@ class WasherCard extends IobWebComponent {
 		// icon shows the status and a click explains it. Green on, red off.
 		const scTitle = scOn ? this.text(T.smartControlOn) : this.text(T.smartControlOff);
 		const buttons = [
-			`<button class="action" data-action="smartControl" title="${esc(scTitle)}" ${this.editMode ? 'disabled' : ''}>${svg('remote', scOn ? 'ok' : 'error')}</button>`,
+			`<button class="action" data-action="smartControl" data-label="${esc(this.text(T.smartControl))}" title="${esc(scTitle)}" ${this.editMode ? 'disabled' : ''}>${svg('remote', scOn ? 'ok' : 'error')}</button>`,
 			...COMMANDS.map(c => {
 				const needsSc = c.sc && scOff && !this.editMode;
 				const label = this.text(c.label);
@@ -545,21 +583,21 @@ class WasherCard extends IobWebComponent {
 						? `${label} – ${this.text(T.readOnly)}`
 						: label;
 				const color = c.color === 'sc' ? (scOn ? 'ok' : 'error') : c.color;
-				return `<button class="action${this.#busy === c.action ? ' busy' : ''}" data-action="${c.action}" title="${esc(title)}" ${(writable && !needsSc) || this.editMode ? '' : 'disabled'}>${svg(c.icon, color)}</button>`;
+				return `<button class="action${this.#busy === c.action ? ' busy' : ''}" data-action="${c.action}" data-label="${esc(label)}" title="${esc(title)}" ${(writable && !needsSc) || this.editMode ? '' : 'disabled'}>${svg(c.icon, color)}</button>`;
 			}),
 			...(this.#powerWritable()
 				? (() => {
 						const label = this.text(T.power);
 						const title = offline ? `${label} – ${this.text(T.readOnly)}` : label;
 						return [
-							`<button class="action${this.#busy === 'power' ? ' busy' : ''}" data-action="power" title="${esc(title)}" ${writable || this.editMode ? '' : 'disabled'}>${svg('power', 'info')}</button>`,
+							`<button class="action${this.#busy === 'power' ? ' busy' : ''}" data-action="power" data-label="${esc(label)}" title="${esc(title)}" ${writable || this.editMode ? '' : 'disabled'}>${svg('power', 'currentColor')}</button>`,
 						];
 					})()
 				: []),
 			(() => {
 				const label = this.text(T.generalFunctions);
 				const title = offline ? `${label} – ${this.text(T.readOnly)}` : label;
-				return `<button class="action${this.#busy === 'generalFunctions' ? ' busy' : ''}" data-action="generalFunctions" title="${esc(title)}" ${writable || this.editMode ? '' : 'disabled'}>${svg('sliders', 'info')}</button>`;
+				return `<button class="action${this.#busy === 'generalFunctions' ? ' busy' : ''}" data-action="generalFunctions" data-label="${esc(label)}" title="${esc(title)}" ${writable || this.editMode ? '' : 'disabled'}>${svg('sliders', 'currentColor')}</button>`;
 			})(),
 			...(this.#specialPresent().length
 				? (() => {
@@ -571,13 +609,13 @@ class WasherCard extends IobWebComponent {
 								? `${label} – ${this.text(T.readOnly)}`
 								: label;
 						return [
-							`<button class="action${this.#busy === 'specialFunctions' ? ' busy' : ''}" data-action="specialFunctions" title="${esc(title)}" ${(writable && !needsSc) || this.editMode ? '' : 'disabled'}>${svg('bubble', 'info')}</button>`,
+							`<button class="action${this.#busy === 'specialFunctions' ? ' busy' : ''}" data-action="specialFunctions" data-label="${esc(label)}" title="${esc(title)}" ${(writable && !needsSc) || this.editMode ? '' : 'disabled'}>${svg('bubble', 'currentColor')}</button>`,
 						];
 					})()
 				: []),
-			`<button class="action" data-action="rename" title="${esc(this.text(T.rename))}" ${this.editMode ? 'disabled' : ''}>${svg('edit', 'info')}</button>`,
+			`<button class="action" data-action="rename" data-label="${esc(this.text(T.rename))}" title="${esc(this.text(T.rename))}" ${this.editMode ? 'disabled' : ''}>${svg('edit', 'currentColor')}</button>`,
 		];
-		return `<div class="actions">${buttons.join('')}</div>`;
+		return buttons.join('');
 	}
 
 	/** @param {Event} e click somewhere in the card */
@@ -586,15 +624,20 @@ class WasherCard extends IobWebComponent {
 			return;
 		}
 		const target = /** @type {HTMLElement} */ (e.target).closest('button');
-		if (!target || target.hasAttribute('disabled')) {
+		if (target?.hasAttribute('disabled')) {
 			return;
 		}
-		if (target.dataset.info) {
+		// the whole tile opens the details, as in devices
+		if (!target || target.dataset.info) {
 			// read-only: also while the appliance is offline
 			this.#showInfo().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
 		}
-		const action = target.dataset.action;
+		this.#onAction(target.dataset.action || '');
+	}
+
+	/** @param {string} action data-action of the icon, on the card or in the details */
+	#onAction(action) {
 		if (action === 'rename') {
 			this.#rename().catch(err => console.warn(`<${TAG}>: ${err}`));
 			return;
@@ -621,7 +664,7 @@ class WasherCard extends IobWebComponent {
 		}
 	}
 
-	/** Info dialog as the Device Manager details: points bold, in blocks over the width */
+	/** Details as in devices: functions, values, history; below them the information about the appliance */
 	async #showInfo() {
 		const base = this.#base;
 		if (!base || !this.socket) {
@@ -647,12 +690,31 @@ class WasherCard extends IobWebComponent {
 			}
 			return `<div class="block"><div class="row"><b>${esc(this.text(r.label))}:</b> ${esc(val)}</div></div>`;
 		}).filter(Boolean);
-		const element = this.#themed();
-		element.attachShadow({
-			mode: 'open',
-		}).innerHTML = `<style>${INFO_STYLE}</style>${blocks.length ? `<div class="blocks">${blocks.join('')}</div>` : `<div class="empty">${esc(this.text(T.noInfo))}</div>`}`;
-		const name = String(this.text(/** @type {any} */ (this.objects[base]?.common?.name)) || base);
-		await this.openDialog({ title: name, element, width: 560 });
+		this.#detail = new TileDetail(
+			this.#themed(),
+			() => ({
+				status: this.#status(),
+				actions: this.#actions(),
+				rows: [
+					...this.#historyRow(),
+					...this.#values().map(r => ({ ...r, id: r.state ? `${base}.${r.state}` : undefined })),
+				],
+			}),
+			{
+				socket,
+				lang: this.systemLang,
+				text: text => this.text(text),
+				onAction: action => this.#onAction(action),
+			},
+			{
+				info: blocks.length ? `<div class="blocks">${blocks.join('')}</div>` : '',
+				infoStyle: INFO_STYLE,
+				historyId: this.#historyState || `${base}.${PROGRESS}`,
+				hours: this.#hours,
+			},
+		);
+		await this.openDialog({ title: this.#name(), element: this.#detail.element, width: 560 });
+		this.#detail = null;
 	}
 
 	/** @returns {HTMLElement} element of a dialog that takes the theme along: it leaves the card */

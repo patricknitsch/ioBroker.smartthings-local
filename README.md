@@ -90,6 +90,12 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) **Changed look:** the dashboard tile looks like the tiles of devices: symbol on a round plate, big value, name and status, tinted while the device is on. It arranges itself for 1×1, 2×½, 2×1, 1×2 and 2×2 instead of being squeezed, and can take the height of its content where the host offers it
+- (patricknitsch) Dashboard tile: history of the last hours on the tile, with minimum and maximum of today; a click on the tile opens the details with all functions and the history of every value (1 h to 7 days). Period and another state for the history are chosen in the settings
+- (patricknitsch) Dashboard tile: the power symbol no longer stays grey while the appliance is on; state and power are shown in the language of the system
+
 ### 0.8.1 (2026-12-29)
 
 - (patricknitsch) The device report names the protocol of the connection (TCP/TLS or UDP/DTLS), and the automatic check of the reports shows it (refers to #41)

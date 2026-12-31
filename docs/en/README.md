@@ -336,12 +336,13 @@ with `ack: false`.
 ## 14. Dashboard card (web component)
 
 The adapter ships a **Washer** web component that can be placed as a card in the
-Admin dashboard (and other hosts that embed web components). It shows the same as
-the Device Manager card:
+Admin dashboard (and other hosts that embed web components). It looks like the
+tiles of devices and shows the same as the Device Manager card:
 
-- a header with the name and **status icons** (Smart Control, power, child lock);
-  in addition the washer icon shows a small online/offline badge (green when
-  connected, grey when not), and the header colour also shows the connection,
+- name, state, program and **status icons** (Smart Control, power, child lock); the
+  remaining time as the big value (or the state while nothing runs) and a progress
+  bar at the bottom. The tile is tinted while a program runs and red while the
+  appliance is disconnected,
 - the current **values** (state, power, remaining time, progress, water
   temperature, spin level),
 - buttons to **start/pause/stop** (colours as in the Device Manager) and a
@@ -350,9 +351,23 @@ the Device Manager card:
   rinse cycles, a **Special functions** icon (when the appliance reports them)
   with a dialog for Bubble Soak, Pre-wash, Intensive, Extra rinse and QuickDrive,
   plus a **Rename** action,
-- an **Info** button with all device information; it also shows the drum-clean
+- **details** (click on the tile) with all device information; they also show the drum-clean
   maintenance readings (due in … wash cycles, last cleaned) when the appliance
   reports them.
+
+| Size | Layout |
+|---|---|
+| 1×1 | symbol, status icons, big value, name, status; the history as a pale line behind them |
+| 2×½ | all in one line |
+| 2×1 | also the values and functions |
+| 1×2, 2×2 | also a chart with axes (without a history the values get the room) |
+| Height by content | in hosts that support `autoHeight` |
+
+A click on the tile opens the details: functions, all values and the history of every number (1 h to 7 days, with paging), below them the device information.
+The history comes from the default history adapter of ioBroker (system settings). If it does not record the state, there is no line.
+
+The appliance does not report its power reliably. If it is plugged into a metering socket,
+choose the power of the socket as **Other state for the history** in the settings.
 
 In the card settings, choose the **Instance**; the **Appliance** may be left
 empty, in which case the first appliance of the instance is shown. The writing

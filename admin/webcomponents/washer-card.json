@@ -2,32 +2,112 @@
 	"$schema": "https://raw.githubusercontent.com/ioBroker/web-components/main/schemas/manifest.json",
 	"manifestVersion": 1,
 	"tag": "iob-smartthings-local-washer-card",
-	"name": { "en": "Washer", "de": "Waschmaschine" },
+	"name": {
+		"en": "Washer",
+		"de": "Waschmaschine"
+	},
 	"description": {
-		"en": "Samsung washer: status, values and settings, like the Device Manager card",
-		"de": "Samsung Waschmaschine: Status, Werte und Einstellungen wie in der Device-Manager-Karte"
+		"en": "Samsung washer: status, values and settings and history",
+		"de": "Samsung Waschmaschine: Status, Werte und Einstellungen und Verlauf"
 	},
 	"icon": "washer-card.svg",
 	"module": "washer-card.js",
-	"size": { "width": 360, "height": 220 },
+	"size": {
+		"width": 330,
+		"height": 160,
+		"autoHeight": true
+	},
 	"settings": {
 		"type": "panel",
 		"items": {
 			"instance": {
 				"type": "instance",
 				"adapter": "smartthings-local",
-				"label": { "en": "Instance", "de": "Instanz" }
+				"label": {
+					"en": "Instance",
+					"de": "Instanz"
+				}
 			},
 			"washer": {
 				"type": "selectSendTo",
 				"command": "getWashers",
 				"instance": "${data.instance}",
-				"alsoDependsOn": ["instance"],
-				"label": { "en": "Appliance", "de": "Gerät" },
+				"alsoDependsOn": [
+					"instance"
+				],
+				"label": {
+					"en": "Appliance",
+					"de": "Gerät"
+				},
 				"help": {
 					"en": "Empty: the first appliance of the instance",
 					"de": "Leer: das erste Gerät der Instanz"
 				}
+			},
+			"chartHours": {
+				"type": "select",
+				"label": {
+					"en": "History on the tile",
+					"de": "Verlauf auf der Kachel"
+				},
+				"default": "24",
+				"options": [
+					{
+						"value": "0",
+						"label": {
+							"en": "Off",
+							"de": "Aus"
+						}
+					},
+					{
+						"value": "6",
+						"label": {
+							"en": "6 h",
+							"de": "6 h"
+						}
+					},
+					{
+						"value": "12",
+						"label": {
+							"en": "12 h",
+							"de": "12 h"
+						}
+					},
+					{
+						"value": "24",
+						"label": {
+							"en": "24 h",
+							"de": "24 h"
+						}
+					},
+					{
+						"value": "72",
+						"label": {
+							"en": "3 days",
+							"de": "3 Tage"
+						}
+					},
+					{
+						"value": "168",
+						"label": {
+							"en": "7 days",
+							"de": "7 Tage"
+						}
+					}
+				]
+			},
+			"history": {
+				"type": "objectId",
+				"types": "state",
+				"label": {
+					"en": "Other state for the history",
+					"de": "Anderer Datenpunkt für den Verlauf"
+				},
+				"help": {
+					"en": "Empty: the progress. For example the power of the metering socket of the appliance",
+					"de": "Leer: der Fortschritt. Zum Beispiel die Leistung der Messdose des Geräts"
+				},
+				"hidden": "data.chartHours === '0'"
 			}
 		}
 	}

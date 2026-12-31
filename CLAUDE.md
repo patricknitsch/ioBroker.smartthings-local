@@ -65,6 +65,7 @@ npm run build
 ```
 
 - Commit the bundled `admin/webcomponents/washer-card.js` together with the source.
+- `src-webcomponents/tile.js` (look of the tile, history, detail dialog) is the same file in grohe-smarthome, schlueter-thermostat and smartthings-local: copy every change to the others.
 - The card reuses `lib/icons.js`; keep both views (card and Device Manager) in sync.
 - `io-package.json` → `common.webComponents` lists the manifest; `common.messagebox` must stay `true` for the card's `getWashers` `selectSendTo`.
 
