@@ -105,6 +105,7 @@ The appliances speak OCF resources over CoAP framed per RFC 8323 (CoAP over TCP)
 | `lib/ocfDtlsClient.js`    | OCF-over-UDP/DTLS client (port discovery, handshake, liveness check)                      |
 | `lib/coapUdp.js`          | CoAP over datagrams (codec, acknowledgements, retransmission, Block2, OBSERVE)            |
 | `test/dtlsAppliance.js`   | simulated UDP/DTLS appliance for the unit tests                                           |
+| `lib/ovenCooking.js`      | start of an oven: startable modes, checks before the start, the write                     |
 | `lib/handshake.js`        | what a rejected TLS/DTLS handshake means, wait time before the next attempt               |
 | `lib/cert.js`             | self-signed client certificate (generate once, load)                                      |
 | `lib/deviceTypes/`        | per-device-family resource maps and property metadata                                     |

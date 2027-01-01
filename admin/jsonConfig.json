@@ -103,6 +103,17 @@
 					"lg": 6,
 					"xl": 6
 				},
+				"allowOvenStart": {
+					"type": "checkbox",
+					"label": "Allow starting ovens",
+					"help": "When on, an oven can be started remotely, also by scripts and voice assistants. Only use this while someone is at home.",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 6,
+					"xl": 6
+				},
 				"resourceDump": {
 					"type": "checkbox",
 					"label": "Log all device resources (debug)",

@@ -44,5 +44,7 @@
 	"Protocol": "协议",
 	"Automatic": "自动",
 	"TCP/TLS": "TCP/TLS",
-	"UDP/DTLS": "UDP/DTLS"
+	"UDP/DTLS": "UDP/DTLS",
+	"Allow starting ovens": "允许启动烤箱",
+	"When on, an oven can be started remotely, also by scripts and voice assistants. Only use this while someone is at home.": "启用后，可以远程启动烤箱，包括通过脚本和语音助手。仅在家中有人时使用。"
 }

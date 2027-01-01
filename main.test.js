@@ -48,7 +48,7 @@ describe('main – appliances', () => {
 	 * Connects an appliance with the given resources; a missing path times out.
 	 *
 	 * @param {Record<string, unknown>} resources representation by path
-	 * @returns {Promise<{ adapter: any, objects: Record<string, any>, states: Record<string, unknown>, conn: any }>}
+	 * @returns {Promise<{ adapter: any, objects: Record<string, any>, states: Record<string, unknown>, conn: any, posts: any[] }>}
 	 */
 	async function connect(resources) {
 		const adapter = /** @type {any} */ (loadAdapter()({}));
@@ -59,6 +59,11 @@ describe('main – appliances', () => {
 		adapter.setState = async (id, state) => void (states[id] = state?.val === undefined ? state : state.val);
 		adapter.setStateChangedAsync = adapter.setState;
 		adapter.setInterval = () => undefined;
+		adapter.setTimeout = () => undefined;
+		adapter.clearTimeout = () => undefined;
+		adapter.getObjectAsync = async id => objects[id];
+		adapter.getStateAsync = async id => (id in states ? { val: states[id] } : null);
+		const posts = [];
 		const client = {
 			get: async path => {
 				if (!(path in resources)) {
@@ -67,11 +72,15 @@ describe('main – appliances', () => {
 				return { code: 0x45, data: resources[path] };
 			},
 			observe: async () => undefined,
+			post: async (path, body) => {
+				posts.push({ path, body });
+				return { code: 0x44, data: null };
+			},
 		};
 		const conn = { dev: { id: 'd' }, client, resourceByPath: new Map(), deviceType: null, notify: {} };
 		adapter.conns.set('d', conn);
 		await adapter.onConnected(conn);
-		return { adapter, objects, states, conn };
+		return { adapter, objects, states, conn, posts };
 	}
 
 	const P = 'x.com.samsung.da.';
@@ -94,7 +103,7 @@ describe('main – appliances', () => {
 		expect(conn.notify.alarmActive).to.equal(false);
 	});
 
-	it('sets up an oven without anything to write', async () => {
+	it('sets up an oven that cannot be started remotely', async () => {
 		const { adapter, objects, states, conn } = await connect({
 			'oic/d': { rt: ['oic.wk.d', 'oic.d.oven'] },
 			'oic/p': {},
@@ -114,7 +123,111 @@ describe('main – appliances', () => {
 		expect(states['d.diagnostics.remoteControl.value']).to.equal(false);
 		expect(conn.remoteControlOn).to.equal(false);
 		expect(conn.notify.alarmActive).to.equal(false);
-		expect(adapter.writeMap.size).to.equal(0);
+		expect([...adapter.writeMap.keys()]).to.deep.equal(['smartthings-local.0.d.sensors.mode.lamp']);
+		expect(adapter.cookingMap.size).to.equal(0);
+	});
+
+	describe('oven', () => {
+		const ID = 'smartthings-local.0.d.control.cooking.';
+		/** @returns {Record<string, unknown>} resources of an idle oven */
+		const oven = () => ({
+			'oic/d': { rt: ['oic.wk.d', 'oic.d.oven'] },
+			'oic/p': {},
+			'operational/state/vs/0': { [`${P}state`]: 'Ready' },
+			'doors/vs/0': { [`${P}items`]: [{ [`${P}openState`]: 'Close' }] },
+			'mode/vs/0': {
+				[`${P}modes`]: ['NoOperation'],
+				[`${P}supportedModes`]: ['Convection', 'Defrost'],
+				[`${P}defaultMode`]: 'Convection',
+				[`${P}options`]: ['UpperLamp_Off', 'Sound_On'],
+				[`${P}modeSpec`]: JSON.stringify(
+					[
+						['Convection', '250', '160'],
+						['Defrost', '60', '30'],
+					].map(([mode, tempMaxC, tempDefaultC]) => ({
+						mode,
+						control: 'Start&Setting',
+						tempMinC: '30',
+						tempMaxC,
+						tempDefaultC,
+						tempIntervalC: '5',
+						timeMin: '00:01:00',
+						timeMax: '23:59:00',
+						timeDefault: '01:00:00',
+					})),
+				),
+			},
+			'remotectrl/vs/0': { [`${P}remoteControlEnabled`]: 'true' },
+		});
+		const settle = () => new Promise(resolve => setImmediate(resolve));
+
+		it('keeps the settings for the next start and sends them with it', async () => {
+			const { adapter, objects, states, posts } = await connect(oven());
+			expect(states['d.control.cooking.mode']).to.equal('Convection');
+			expect(states['d.control.cooking.temperature']).to.equal(160);
+			expect(states['d.control.cooking.duration']).to.equal(60);
+			expect(objects['d.sensors.operationalState.state'].common.write).to.equal(false);
+
+			adapter.config.allowOvenStart = true;
+			adapter.onStateChange(`${ID}mode`, { val: 'Defrost', ack: false });
+			adapter.onStateChange(`${ID}temperature`, { val: 30, ack: false });
+			adapter.onStateChange(`${ID}duration`, { val: 1, ack: false });
+			await settle();
+			expect(posts).to.deep.equal([]);
+
+			adapter.onStateChange(`${ID}start`, { val: false, ack: false });
+			adapter.onStateChange(`${ID}start`, { val: true, ack: false });
+			adapter.onStateChange(`${ID}start`, { val: true, ack: false }); // pressed twice
+			await settle();
+			expect(posts.map(p => p.path)).to.deep.equal(['device/0']);
+			expect(posts[0].body[1].rep).to.deep.equal({ [`${P}modes`]: ['Defrost'] });
+			expect(posts[0].body[3].rep[`${P}operationTime`]).to.equal('00:01:00');
+			expect(states['smartthings-local.0.d.control.cooking.start']).to.equal(true);
+		});
+
+		it('starts only when it is allowed, possible and not stopped meanwhile', async () => {
+			const resources = oven();
+			const { adapter, conn, posts } = await connect(resources);
+			expect((await adapter.startOven('d')).en).to.include('not allowed');
+			adapter.config.allowOvenStart = true;
+			conn.cooking.temperature = 300;
+			expect((await adapter.startOven('d')).en).to.include('temperature');
+			conn.cooking.temperature = 160;
+			// changed at the appliance without a notification
+			resources['doors/vs/0'] = { [`${P}items`]: [{ [`${P}openState`]: 'Open' }] };
+			expect((await adapter.startOven('d')).en).to.include('door');
+			delete resources['doors/vs/0'];
+			expect((await adapter.startOven('d')).en).to.include('no answer');
+			resources['doors/vs/0'] = oven()['doors/vs/0'];
+			expect(posts).to.deep.equal([]);
+
+			const start = adapter.startOven('d');
+			await adapter.stopOven('d');
+			expect((await start).en).to.include('stopped');
+			expect(posts).to.deep.equal([{ path: 'operational/state/vs/0', body: { [`${P}state`]: 'Ready' } }]);
+			expect(await adapter.startOven('d')).to.equal(null);
+		});
+
+		it('stops with remote control off and switches the lamp', async () => {
+			const resources = oven();
+			resources['remotectrl/vs/0'] = { [`${P}remoteControlEnabled`]: 'false' };
+			const { adapter, posts } = await connect(resources);
+			adapter.onStateChange(`${ID}stop`, { val: true, ack: false });
+			adapter.onStateChange('smartthings-local.0.d.sensors.mode.lamp', { val: true, ack: false });
+			await settle();
+			expect(posts).to.deep.equal([
+				{ path: 'operational/state/vs/0', body: { [`${P}state`]: 'Ready' } },
+				{ path: 'mode/vs/0', body: { [`${P}options`]: ['UpperLamp_On'] } },
+			]);
+		});
+
+		it('reports an oven that confirmed the start but stays idle', async () => {
+			const { adapter, conn } = await connect(oven());
+			const warnings = [];
+			adapter.log.warn = text => void warnings.push(text);
+			await adapter.checkOvenStarted(conn);
+			expect(warnings).to.have.length(1);
+		});
 	});
 });
 

@@ -44,5 +44,7 @@
 	"Protocol": "Protocollo",
 	"Automatic": "Automatico",
 	"TCP/TLS": "TCP/TLS",
-	"UDP/DTLS": "UDP/DTLS"
+	"UDP/DTLS": "UDP/DTLS",
+	"Allow starting ovens": "Consenti l'avvio dei forni",
+	"When on, an oven can be started remotely, also by scripts and voice assistants. Only use this while someone is at home.": "Se attivo, un forno può essere avviato da remoto, anche da script e assistenti vocali. Da usare solo quando qualcuno è in casa."
 }

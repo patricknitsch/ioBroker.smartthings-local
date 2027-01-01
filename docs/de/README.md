@@ -93,6 +93,7 @@ Folgende Einstellungen gelten für alle Geräte:
 | Einstellung                                      | Beschreibung                                                                                                                                                                                                                                      |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Wiederverbindungsintervall (s)**               | Wartezeit in Sekunden vor dem erneuten Verbinden nach einem Verbindungsverlust.                                                                                                                                                                   |
+| **Starten von Backöfen erlauben** | Standardmäßig aus. Wenn aktiv, lässt sich ein Backofen aus der Ferne starten, auch durch Skripte und Sprachassistenten. Nur nutzen, während jemand zu Hause ist. |
 | **OCF-Client-UUID** (erweitert)                  | Identität, die den Geräten im Client-Zertifikat gesendet wird. Nur ändern, wenn es einen konkreten Grund gibt.                                                                                                                                    |
 | **Alle Geräteressourcen protokollieren (Debug)** | Wenn aktiv, werden die rohen OCF-Ressourcen jedes Geräts nach dem Verbinden einmal ins Log geschrieben. Damit lässt sich ein nicht unterstütztes Gerät melden (siehe [Abschnitt 8](#8-unterst%C3%BCtzte-ger%C3%A4te)); danach wieder ausschalten. |
 
@@ -144,8 +145,19 @@ Bei einem Geschirrspüler sind `sensors.operationalState`, `sensors.kidsLock`,
 Das Programm und, wenn das Modell es verlangt, auch die vier Einstellungen werden nur
 gesendet, solange die intelligente Steuerung (Smart Control) am Gerät eingeschaltet ist.
 
-Ein Backofen ist vorerst **nur lesbar**. Er meldet keine Programmphase, deshalb gibt es
-keine Benachrichtigungen über Start und Ende. Seine Kanäle sind `sensors.operationalState`,
+Das **Starten eines Backofens** muss zuerst in den Instanzeinstellungen erlaubt werden
+(„Starten von Backöfen erlauben“). Wähle unter `control.cooking` die Betriebsart (`mode`),
+die Temperatur (`temperature`, °C) und die Dauer (`duration`, Minuten); sie werden nur für
+den nächsten Start gemerkt, gesendet wird noch nichts. Setze dann `control.cooking.start` auf
+`true`. Der Adapter sendet den Start nur, wenn die Fernsteuerung an, die Tür geschlossen und
+der Ofen im Leerlauf ist und die Werte in den Grenzen liegen, die der Ofen für die
+Betriebsart meldet; sonst steht im Log, was fehlt. `control.cooking.stop` stoppt den Ofen
+jederzeit. Auch `sensors.mode.lamp` (Licht) und `sensors.mode.sound` (Ton) sind schaltbar.
+Pausieren und Ändern im laufenden Betrieb werden nicht unterstützt. Das Starten ist mit
+diesem Adapter noch an keinem echten Backofen bestätigt: Bleib beim Ausprobieren am Gerät.
+
+Ein Backofen meldet keine Programmphase, deshalb gibt es
+keine Benachrichtigungen über Start und Ende. Seine Sensor-Kanäle sind `sensors.operationalState`,
 `sensors.temperature` (`desired`, `current`), `sensors.mode` (`mode`, `supportedModes`,
 `lamp`, `sound`), `sensors.door` (`openState`), `sensors.power`, `sensors.kidsLock` und die
 Kanäle unter `diagnostics`.
