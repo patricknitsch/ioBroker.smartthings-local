@@ -105,7 +105,8 @@ The appliances speak OCF resources over CoAP framed per RFC 8323 (CoAP over TCP)
 | `lib/ocfDtlsClient.js`    | OCF-over-UDP/DTLS client (port discovery, handshake, liveness check)                      |
 | `lib/coapUdp.js`          | CoAP over datagrams (codec, acknowledgements, retransmission, Block2, OBSERVE)            |
 | `test/dtlsAppliance.js`   | simulated UDP/DTLS appliance for the unit tests                                           |
-| `lib/cert.js`             | self-signed client certificate (generate once, load)                                      |
+| `lib/handshakeVariants.js` | TLS/DTLS handshake variants tried one after the other when an appliance rejects the default (temporary) |
+| `lib/cert.js`             | self-signed client certificates, RSA and ECDSA (generate once, load)                      |
 | `lib/deviceTypes/`        | per-device-family resource maps and property metadata                                     |
 | `lib/devices.js`          | multi-device config helpers (normalize, assign ids)                                       |
 | `lib/help.js`             | answer to the message `help` for agents (MCP)                                             |

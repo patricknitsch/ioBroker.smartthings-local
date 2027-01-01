@@ -94,6 +94,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) When an appliance rejects the connection, the adapter tries further ways to connect, one per connection attempt, and logs which one works
 - (patricknitsch) When an appliance rejects the connection over UDP/DTLS, the log says which login it expects, e.g. a pre-shared key, which is not supported yet
 - (patricknitsch) Added support for ovens, for now read-only: state, remaining time, temperatures, mode, door and lamp (refers to #46)
 - (patricknitsch) Added support for dishwashers: state, progress, remaining time, consumption and the settings sanitize, speed booster, zone and rinse aid level (refers to #45)
