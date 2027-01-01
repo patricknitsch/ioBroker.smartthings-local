@@ -123,7 +123,8 @@ Namen abgeleitete ID):
 
 | Kanal                                          | Beispiel-States                                               |
 | ---------------------------------------------- | ------------------------------------------------------------- |
-| `<gerät>.sensors.operationalState`             | `state` (schreibbar: Start/Pause/Stopp), `progress`, `progressPercentage`, `remainingTime` |
+| `<gerät>.sensors.operationalState`             | `state` (schreibbar: Start/Pause/Stopp), `progress`, `progressPercentage`, `remainingTime`, `remainingMinutes`, `delayEndMinutes` (Minuten als Zahl) |
+| `<gerät>.control.operation`                    | `start`, `pause`, `stop` (Taster)                             |
 | `<gerät>.control.course`                       | `program` (Programmwahl, schreibbar); je nach Gerät `bubbleSoak`, `preWash`, `intensive`, `extraRinse`, `quickDrive` (Sonderfunktionen, schreibbar) |
 | `<gerät>.config.washer`                        | `waterTemperature`, `spinLevel`, `rinseCycles` (schreibbar)   |
 | `<gerät>.sensors.kidsLock`                     | `kidsLock`                                                    |
@@ -134,7 +135,8 @@ Namen abgeleitete ID):
 | `<gerät>.diagnostics.alarms`                   | `items` – aktive Störungen (sofern vorhanden)                 |
 | `<gerät>.diagnostics.information`              | rohe Informationsdaten                                        |
 
-Bei einem Geschirrspüler sind `sensors.operationalState`, `sensors.kidsLock`,
+Bei einem Geschirrspüler sind `control.operation`, `sensors.operationalState` (mit
+`delayStartMinutes` statt `delayEndMinutes`), `sensors.kidsLock`,
 `sensors.power`, `sensors.energy` und die Kanäle unter `diagnostics` gleich. Dazu kommen:
 
 | Kanal               | Beispiel-States                                                                |
@@ -187,6 +189,10 @@ neu gelesen und neu beobachtet werden.
 ---
 
 ## 7. Werte schreiben
+
+Zum **Starten**, **Pausieren** und **Stoppen** einer Waschmaschine oder eines
+Geschirrspülers schreibst du `true` auf die Taster `start`, `pause` und `stop` unter
+`control.operation`.
 
 Schreibbare States (bei einer Waschmaschine: `sensors.operationalState.state`
 zum **Starten** (`Run`), **Pausieren** (`Pause`) und **Stoppen** (`Ready`),

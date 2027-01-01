@@ -163,5 +163,13 @@
 	"Bottom heat": "Calore inferiore",
 	"Eco fan heat": "Ventilato eco",
 	"Fan grill": "Grill ventilato",
-	"Defrost": "Scongelamento"
+	"Defrost": "Scongelamento",
+	"Operation": "Funzionamento",
+	"Pause": "Pausa",
+	"Ready": "Pronto",
+	"Running": "In funzione",
+	"Paused": "In pausa",
+	"Remaining time in minutes": "Tempo rimanente in minuti",
+	"Delayed end in minutes": "Fine ritardata in minuti",
+	"Delayed start in minutes": "Partenza ritardata in minuti"
 }

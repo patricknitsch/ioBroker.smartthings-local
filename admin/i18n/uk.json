@@ -163,5 +163,13 @@
 	"Bottom heat": "Нижній нагрів",
 	"Eco fan heat": "Еко-конвекція",
 	"Fan grill": "Гриль із конвекцією",
-	"Defrost": "Розморожування"
+	"Defrost": "Розморожування",
+	"Operation": "Керування роботою",
+	"Pause": "Пауза",
+	"Ready": "Готово до роботи",
+	"Running": "Працює",
+	"Paused": "Призупинено",
+	"Remaining time in minutes": "Час, що залишився, у хвилинах",
+	"Delayed end in minutes": "Відкладене завершення у хвилинах",
+	"Delayed start in minutes": "Відкладений старт у хвилинах"
 }

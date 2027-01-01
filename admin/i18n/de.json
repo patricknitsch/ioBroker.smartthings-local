@@ -163,5 +163,13 @@
 	"Bottom heat": "Unterhitze",
 	"Eco fan heat": "Öko-Umluft",
 	"Fan grill": "Umluftgrill",
-	"Defrost": "Auftauen"
+	"Defrost": "Auftauen",
+	"Operation": "Bedienung",
+	"Pause": "Pause",
+	"Ready": "Bereit",
+	"Running": "Läuft",
+	"Paused": "Pausiert",
+	"Remaining time in minutes": "Restzeit in Minuten",
+	"Delayed end in minutes": "Verzögertes Ende in Minuten",
+	"Delayed start in minutes": "Startverzögerung in Minuten"
 }

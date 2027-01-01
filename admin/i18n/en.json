@@ -163,5 +163,13 @@
 	"Bottom heat": "Bottom heat",
 	"Eco fan heat": "Eco fan heat",
 	"Fan grill": "Fan grill",
-	"Defrost": "Defrost"
+	"Defrost": "Defrost",
+	"Operation": "Operation",
+	"Pause": "Pause",
+	"Ready": "Ready",
+	"Running": "Running",
+	"Paused": "Paused",
+	"Remaining time in minutes": "Remaining time in minutes",
+	"Delayed end in minutes": "Delayed end in minutes",
+	"Delayed start in minutes": "Delayed start in minutes"
 }

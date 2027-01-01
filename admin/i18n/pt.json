@@ -163,5 +163,13 @@
 	"Bottom heat": "Calor inferior",
 	"Eco fan heat": "Ar circulante Eco",
 	"Fan grill": "Grelhador ventilado",
-	"Defrost": "Descongelar"
+	"Defrost": "Descongelar",
+	"Operation": "Operação",
+	"Pause": "Pausa",
+	"Ready": "Pronto",
+	"Running": "Em funcionamento",
+	"Paused": "Em pausa",
+	"Remaining time in minutes": "Tempo restante em minutos",
+	"Delayed end in minutes": "Fim diferido em minutos",
+	"Delayed start in minutes": "Início diferido em minutos"
 }

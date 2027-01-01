@@ -163,5 +163,13 @@
 	"Bottom heat": "Chaleur de sole",
 	"Eco fan heat": "Chaleur tournante éco",
 	"Fan grill": "Gril ventilé",
-	"Defrost": "Décongélation"
+	"Defrost": "Décongélation",
+	"Operation": "Utilisation",
+	"Pause": "Pause",
+	"Ready": "Prêt",
+	"Running": "En marche",
+	"Paused": "En pause",
+	"Remaining time in minutes": "Temps restant en minutes",
+	"Delayed end in minutes": "Fin différée en minutes",
+	"Delayed start in minutes": "Départ différé en minutes"
 }
