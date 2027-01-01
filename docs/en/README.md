@@ -139,6 +139,12 @@ For a dishwasher, `sensors.operationalState` (read-only), `sensors.kidsLock`,
 | `control.course`    | `program` (code of the program), `autoDoorRelease`, `sound` (all read-only)    |
 | `sensors.water`     | `cumulativeWater` (ml)                                                         |
 
+An oven is **read-only** for now. It reports no program phase, so there are no
+notifications about the start and the end. Its channels are `sensors.operationalState`,
+`sensors.temperature` (`desired`, `current`), `sensors.mode` (`mode`, `supportedModes`,
+`lamp`, `sound`), `sensors.door` (`openState`), `sensors.power`, `sensors.kidsLock` and the
+`diagnostics` channels.
+
 So a writable state is addressed as `<device>.config.washer.waterTemperature`.
 
 States that the adapter does not have specific metadata for are still created
@@ -208,6 +214,7 @@ The adapter needs a resource map for each appliance family. Currently supported:
 | ----------- | -------------- |
 | Washer      | `oic.d.washer` |
 | Dishwasher  | `oic.d.dishwasher` |
+| Oven | `oic.d.oven` |
 
 If your appliance is not recognized, the adapter still connects and exposes the
 device information, but no functional states. Please send a **device report**, so

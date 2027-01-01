@@ -29,6 +29,7 @@ The adapter needs a resource map for each appliance family. Currently supported:
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | Washer (`oic.d.washer`) | state, progress, remaining time, water temperature, spin level, rinse cycles, kids lock, power |
 | Dishwasher (`oic.d.dishwasher`) | state, progress, remaining time, sanitize, speed booster, zone, rinse aid level, energy, water, kids lock; not yet tested by the maintainer |
+| Oven (`oic.d.oven`) | read-only: state, remaining time, temperatures, mode, door, lamp, kids lock; not yet tested by the maintainer |
 
 Other Samsung appliances that expose the same local OCF interface can be added.
 If your device is not recognized, the adapter still exposes its device
@@ -93,6 +94,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Added support for ovens, for now read-only: state, remaining time, temperatures, mode, door and lamp (refers to #46)
 - (patricknitsch) Added support for dishwashers: state, progress, remaining time, consumption and the settings sanitize, speed booster, zone and rinse aid level (refers to #45)
 - (patricknitsch) Appliances whose type could not always be read are now recognized more reliably (refers to #45)
 

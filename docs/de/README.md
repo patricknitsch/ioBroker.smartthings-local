@@ -141,6 +141,12 @@ Bei einem Geschirrspüler sind `sensors.operationalState` (nur lesbar), `sensors
 | `control.course`    | `program` (Code des Programms), `autoDoorRelease`, `sound` (alle nur lesbar)   |
 | `sensors.water`     | `cumulativeWater` (ml)                                                         |
 
+Ein Backofen ist vorerst **nur lesbar**. Er meldet keine Programmphase, deshalb gibt es
+keine Benachrichtigungen über Start und Ende. Seine Kanäle sind `sensors.operationalState`,
+`sensors.temperature` (`desired`, `current`), `sensors.mode` (`mode`, `supportedModes`,
+`lamp`, `sound`), `sensors.door` (`openState`), `sensors.power`, `sensors.kidsLock` und die
+Kanäle unter `diagnostics`.
+
 States, für die der Adapter keine spezifischen Metadaten hat, werden trotzdem
 schreibgeschützt angelegt: einfache Werte als Rolle `text`, strukturierte Daten
 als Rolle `json`.
@@ -214,6 +220,7 @@ unterstützt:
 | ------------- | -------------- |
 | Waschmaschine | `oic.d.washer` |
 | Geschirrspüler | `oic.d.dishwasher` |
+| Backofen | `oic.d.oven` |
 
 Wird dein Gerät nicht erkannt, verbindet sich der Adapter trotzdem und stellt die
 Geräteinformationen bereit, jedoch keine funktionalen States. Bitte sende einen

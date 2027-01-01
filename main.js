@@ -597,7 +597,7 @@ class SmartthingsLocal extends utils.Adapter {
 	 * @param {boolean} createObjects - Whether to create missing objects.
 	 */
 	async applyResource(conn, res, data, createObjects) {
-		for (const [key, value] of Object.entries(data)) {
+		for (const [key, value] of Object.entries(res.firstItem ? deviceTypes.firstItem(data) : data)) {
 			if (key === 'rt' || key === 'if' || key === 'n') {
 				continue; // OCF meta keys
 			}
@@ -679,7 +679,7 @@ class SmartthingsLocal extends utils.Adapter {
 		}
 		if (res.channel === 'remoteControl') {
 			// Track Smart Control so operational-state writes can be gated on it.
-			conn.remoteControlOn = /** @type {any} */ (data).value === true;
+			conn.remoteControlOn = remoteControlOn(data, data) === true;
 		}
 		this.detectNotifications(conn, res, data);
 	}
