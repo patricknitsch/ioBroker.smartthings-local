@@ -93,7 +93,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.9.0 (2027-01-01)
 
 - (patricknitsch) Ovens can be stopped, and lamp and sound can be switched. Starting with mode, temperature and duration is possible once it is allowed in the settings of the instance (refers to #46)
 - (patricknitsch) A dishwasher no longer reports a fault while a program runs normally (refers to #45)
@@ -132,12 +132,6 @@ here only to describe the supported hardware.
 - (patricknitsch) The automatic tests before every release now include the unit tests on Linux, Windows and macOS
 - (patricknitsch) js-controller 8.0.2 and admin 8.4.0 or newer are required, so that all functions work (system health, "Used in", help for AI agents)
 - (patricknitsch) Update Dependencies
-
-### 0.6.1 (2026-12-18)
-
-- (patricknitsch) The Device Manager card shows the selected program; the power draw is no longer shown there or on the dashboard card
-- (patricknitsch) The selected program is updated when it is changed or started on the appliance, not only after a restart
-- (patricknitsch) The Device Manager shows the number of connected devices next to the house icon in the header
 
 **Older entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
