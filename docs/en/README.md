@@ -136,8 +136,11 @@ For a dishwasher, `sensors.operationalState`, `sensors.kidsLock`,
 | Channel             | Example states                                                                 |
 | ------------------- | ------------------------------------------------------------------------------ |
 | `config.dishwasher` | `sanitize`, `speedBooster`, `selectedZone`, `rinseLevel` (writable)            |
-| `control.course`    | `program` (code of the program), `autoDoorRelease`, `sound` (all read-only)    |
+| `control.course`    | `program` (code of the program; with names and writable on the DW8700B series, e.g. DW60BG750), `autoDoorRelease`, `sound` (read-only) |
 | `sensors.water`     | `cumulativeWater` (ml)                                                         |
+
+The program, and on models that require it also the four settings, are only sent
+while Smart Control is switched on at the appliance.
 
 An oven is **read-only** for now. It reports no program phase, so there are no
 notifications about the start and the end. Its channels are `sensors.operationalState`,

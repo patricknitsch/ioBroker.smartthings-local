@@ -53,6 +53,8 @@ const POLL_INTERVAL_MS = 10000;
  * @property {Map<string, import('./lib/deviceTypes/shared').ResourceDef>} resourceByPath - Observed resources.
  * @property {import('./lib/deviceTypes/shared').DeviceTypeDef | null} deviceType - Resolved device type.
  * @property {boolean} [remoteControlOn] - Last known Smart Control status (undefined = unknown).
+ * @property {string} [model] - Model name of the appliance description (see modelName in lib/deviceTypes/shared.js).
+ * @property {boolean} [settingsNeedSmartControl] - Whether this model takes changed settings only while Smart Control is on.
  * @property {boolean} [powerWritable] - Whether this model acts on power on/off writes (undefined = assume yes).
  * @property {import('./lib/notifications').NotifySnapshot} notify - Snapshot of the notification-relevant fields.
  */
@@ -381,6 +383,17 @@ class SmartthingsLocal extends utils.Adapter {
 	}
 
 	/**
+	 * Whether a state is only sent to the appliance while Smart Control is on.
+	 *
+	 * @param {string} id - Full state id.
+	 * @returns {boolean} True when it needs Smart Control.
+	 */
+	needsSmartControl(id) {
+		const target = this.writeMap.get(id);
+		return target?.path === deviceTypes.OPERATIONAL_PATH || target?.requiresSmartControl === true;
+	}
+
+	/**
 	 * Read every OCF resource of a connected appliance for an issue, without
 	 * private data (see lib/deviceReport.js). Used by the Device Manager.
 	 *
@@ -572,14 +585,16 @@ class SmartthingsLocal extends utils.Adapter {
 	}
 
 	/**
-	 * Read the device's model-setting flags once (not observed) to learn which
-	 * capabilities to expose. Currently only whether power on/off actually works
-	 * on this model; a model that ignores it keeps the power state read-only.
+	 * Read the device's model and model-setting flags once (not observed) to learn
+	 * which capabilities to expose: whether power on/off actually works on this
+	 * model (a model that ignores it keeps the power state read-only) and whether
+	 * it takes changed settings without Smart Control.
 	 *
 	 * @param {Conn} conn - The device connection state.
 	 */
 	async readCapabilities(conn) {
 		conn.powerWritable = true;
+		conn.settingsNeedSmartControl = false;
 		const path = conn.deviceType && conn.deviceType.settingsPath;
 		if (!path || !conn.client) {
 			return;
@@ -587,6 +602,7 @@ class SmartthingsLocal extends utils.Adapter {
 		try {
 			const r = await conn.client.get(path);
 			if (r.code === RESPONSE_2_05 && r.data && typeof r.data === 'object') {
+				conn.settingsNeedSmartControl = deviceTypes.settingsNeedSmartControl(r.data);
 				conn.powerWritable = deviceTypes.powerControllable(r.data);
 				if (!conn.powerWritable) {
 					this.log.info(`[${conn.dev.id}] model ignores power on/off; keeping the power state read-only`);
@@ -594,6 +610,11 @@ class SmartthingsLocal extends utils.Adapter {
 			}
 		} catch (error) {
 			this.log.debug(`[${conn.dev.id}] could not read capabilities /${path}: ${this.errMsg(error)}`);
+		}
+		try {
+			conn.model = deviceTypes.modelName((await conn.client.get('information/vs/0')).data) || conn.model;
+		} catch (error) {
+			this.log.debug(`[${conn.dev.id}] could not read the model: ${this.errMsg(error)}`);
 		}
 	}
 
@@ -627,7 +648,7 @@ class SmartthingsLocal extends utils.Adapter {
 			if (key === 'rt' || key === 'if' || key === 'n') {
 				continue; // OCF meta keys
 			}
-			const meta = res.props ? res.props[key] : undefined;
+			const meta = deviceTypes.metaForModel(res.props ? res.props[key] : undefined, conn.model);
 			if (res.onlyKnownProps && !meta) {
 				continue; // this resource only exposes the properties it declares
 			}
@@ -685,6 +706,10 @@ class SmartthingsLocal extends utils.Adapter {
 						path: res.path,
 						key,
 						writeToken: meta && meta.writeToken,
+						requiresSmartControl:
+							meta?.requiresSmartControl === 'model'
+								? conn.settingsNeedSmartControl
+								: meta?.requiresSmartControl,
 					});
 				} else if (meta && meta.write) {
 					// Declared writable but not on this model (e.g. power ignored):
@@ -1067,8 +1092,7 @@ class SmartthingsLocal extends utils.Adapter {
 			this.log.warn(`Cannot write ${id}: device ${target.deviceId} not connected`);
 			return;
 		}
-		const needsSmartControl = target.path === deviceTypes.OPERATIONAL_PATH || target.requiresSmartControl === true;
-		if (needsSmartControl && conn.remoteControlOn === false) {
+		if (this.needsSmartControl(id) && conn.remoteControlOn === false) {
 			this.log.warn(
 				`[${target.deviceId}] cannot write ${target.key}: enable Smart Control (remote control) on the appliance first`,
 			);

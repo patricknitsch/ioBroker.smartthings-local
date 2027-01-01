@@ -138,8 +138,11 @@ Bei einem Geschirrspüler sind `sensors.operationalState`, `sensors.kidsLock`,
 | Kanal               | Beispiel-States                                                                |
 | ------------------- | ------------------------------------------------------------------------------ |
 | `config.dishwasher` | `sanitize`, `speedBooster`, `selectedZone`, `rinseLevel` (schreibbar)          |
-| `control.course`    | `program` (Code des Programms), `autoDoorRelease`, `sound` (alle nur lesbar)   |
+| `control.course`    | `program` (Code des Programms; bei der Reihe DW8700B, z. B. DW60BG750, mit Namen und schreibbar), `autoDoorRelease`, `sound` (nur lesbar) |
 | `sensors.water`     | `cumulativeWater` (ml)                                                         |
+
+Das Programm und, wenn das Modell es verlangt, auch die vier Einstellungen werden nur
+gesendet, solange die intelligente Steuerung (Smart Control) am Gerät eingeschaltet ist.
 
 Ein Backofen ist vorerst **nur lesbar**. Er meldet keine Programmphase, deshalb gibt es
 keine Benachrichtigungen über Start und Ende. Seine Kanäle sind `sensors.operationalState`,
