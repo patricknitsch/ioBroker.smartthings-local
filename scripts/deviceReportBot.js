@@ -10,7 +10,7 @@
 
 const { readFile } = require('node:fs/promises');
 const { fromDeviceRt } = require('../lib/deviceTypes');
-const { REPORT_FORMAT, REPORT_VERSION, isPrivatePath } = require('../lib/resourceDump');
+const { REPORT_FORMAT, REPORT_VERSION, deviceRtFromRes, isPrivatePath } = require('../lib/resourceDump');
 const { redact } = require('../lib/redact');
 
 /** Marks the comment of the bot, so that it is updated and not repeated. */
@@ -169,7 +169,7 @@ function isEmpty(rep) {
  */
 function analyzeReport(report) {
 	const { resources } = report;
-	const rt = resources['/oic/d']?.rt;
+	const rt = resources['/oic/d']?.rt || deviceRtFromRes(resources['/oic/res']);
 	const deviceTypes = Array.isArray(rt) ? rt.filter(t => typeof t === 'string') : [];
 	const known = deviceTypes.find(t => Object.hasOwn(FAMILY_BY_RT, t));
 	const definition = fromDeviceRt(deviceTypes.filter(t => Object.hasOwn(FAMILY_BY_RT, t)));

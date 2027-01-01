@@ -28,6 +28,7 @@ The adapter needs a resource map for each appliance family. Currently supported:
 | Device type             | Notes                                                                                          |
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | Washer (`oic.d.washer`) | state, progress, remaining time, water temperature, spin level, rinse cycles, kids lock, power |
+| Dishwasher (`oic.d.dishwasher`) | state, progress, remaining time, sanitize, speed booster, zone, rinse aid level, energy, water, kids lock; not yet tested by the maintainer |
 
 Other Samsung appliances that expose the same local OCF interface can be added.
 If your device is not recognized, the adapter still exposes its device
@@ -90,6 +91,11 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) Added support for dishwashers: state, progress, remaining time, consumption and the settings sanitize, speed booster, zone and rinse aid level (refers to #45)
+- (patricknitsch) Appliances whose type could not always be read are now recognized more reliably (refers to #45)
+
 ### 0.8.2 (2026-12-31)
 
 - (patricknitsch) **Changed look:** the dashboard tile looks like the tiles of devices: symbol on a round plate, big value, name and status, tinted while the device is on. It arranges itself for 1×1, 2×½, 2×1, 1×2 and 2×2 instead of being squeezed, and can take the height of its content where the host offers it

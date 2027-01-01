@@ -19,7 +19,7 @@ const { getAdapterHelp } = require('./lib/help');
 const health = require('./lib/health');
 const stateUsages = require('./lib/stateUsages');
 const { createDeviceReport } = require('./lib/deviceReport');
-const { PREFIX, optionValue, parseEditCourseList, remoteControlOn } = require('./lib/resourceDump');
+const { PREFIX, deviceRtFromRes, optionValue, parseEditCourseList, remoteControlOn } = require('./lib/resourceDump');
 const { SmartthingsDeviceManagement } = require('./lib/deviceManagement');
 const { getWasherOptions } = require('./lib/webComponents');
 const notifications = require('./lib/notifications');
@@ -313,15 +313,26 @@ class SmartthingsLocal extends utils.Adapter {
 		}
 		const { dev } = conn;
 		// Read device and platform info.
-		const d = await conn.client.get('oic/d');
+		let d;
+		try {
+			d = await conn.client.get('oic/d');
+		} catch (error) {
+			this.log.debug(`[${dev.id}] /oic/d not read: ${this.errMsg(error)}`);
+		}
 		const p = await conn.client.get('oic/p');
-		const dInfo = /** @type {any} */ (d.data) || {};
+		const dInfo = /** @type {any} */ (d?.data) || {};
 		const pInfo = /** @type {any} */ (p.data) || {};
 
+		if (!dInfo.rt) {
+			// some appliances do not always answer /oic/d; /oic/res names the type too
+			dInfo.rt = deviceRtFromRes((await conn.client.get('oic/res')).data);
+		}
 		conn.deviceType = deviceTypes.fromDeviceRt(dInfo.rt);
 
-		await this.setInfoState(dev, 'deviceName', 'Device name', dInfo.n);
-		await this.setInfoState(dev, 'deviceId', 'Device id', dInfo.di);
+		if (d) {
+			await this.setInfoState(dev, 'deviceName', 'Device name', dInfo.n);
+			await this.setInfoState(dev, 'deviceId', 'Device id', dInfo.di);
+		}
 		await this.setInfoState(dev, 'model', 'Model', pInfo.mnmo);
 		await this.setInfoState(dev, 'manufacturer', 'Manufacturer', pInfo.mnmn);
 		await this.setInfoState(dev, 'firmwareVersion', 'Firmware version', pInfo.mnfv);
@@ -694,16 +705,18 @@ class SmartthingsLocal extends utils.Adapter {
 			if (createObjects) {
 				await this.setObjectNotExistsAsync(stateId, {
 					type: 'state',
-					common: { name: sw.id, type: 'boolean', role: sw.role, read: true, write: true },
+					common: { name: sw.id, type: 'boolean', role: sw.role, read: true, write: !sw.readOnly },
 					native: {},
 				});
-				this.writeMap.set(`${this.namespace}.${stateId}`, {
-					deviceId: conn.dev.id,
-					path: res.path,
-					key: `${deviceTypes.PREFIX}options`,
-					writeToken: sw.token,
-					requiresSmartControl: sw.requiresSmartControl === true,
-				});
+				if (!sw.readOnly) {
+					this.writeMap.set(`${this.namespace}.${stateId}`, {
+						deviceId: conn.dev.id,
+						path: res.path,
+						key: `${deviceTypes.PREFIX}options`,
+						writeToken: sw.token,
+						requiresSmartControl: sw.requiresSmartControl === true,
+					});
+				}
 			}
 			await this.writeValue(stateId, { id: sw.id, role: sw.role, type: 'boolean' }, value);
 		}
@@ -782,7 +795,7 @@ class SmartthingsLocal extends utils.Adapter {
 				next.kidsLock = kidsLock;
 			}
 		} else if (res.channel === 'alarms') {
-			next.alarmActive = notifications.alarmActive(data);
+			next.alarmActive = notifications.alarmActive(data, conn.deviceType?.hintAlarms);
 		} else {
 			return; // resource not relevant to notifications
 		}

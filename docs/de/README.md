@@ -132,6 +132,15 @@ Namen abgeleitete ID):
 | `<gerät>.diagnostics.alarms`                   | `items` – aktive Störungen (sofern vorhanden)                 |
 | `<gerät>.diagnostics.information`              | rohe Informationsdaten                                        |
 
+Bei einem Geschirrspüler sind `sensors.operationalState` (nur lesbar), `sensors.kidsLock`,
+`sensors.power`, `sensors.energy` und die Kanäle unter `diagnostics` gleich. Dazu kommen:
+
+| Kanal               | Beispiel-States                                                                |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `config.dishwasher` | `sanitize`, `speedBooster`, `selectedZone`, `rinseLevel` (schreibbar)          |
+| `control.course`    | `program` (Code des Programms), `autoDoorRelease`, `sound` (alle nur lesbar)   |
+| `sensors.water`     | `cumulativeWater` (ml)                                                         |
+
 States, für die der Adapter keine spezifischen Metadaten hat, werden trotzdem
 schreibgeschützt angelegt: einfache Werte als Rolle `text`, strukturierte Daten
 als Rolle `json`.
@@ -204,6 +213,7 @@ unterstützt:
 | Gerätetyp     | OCF-Typ        |
 | ------------- | -------------- |
 | Waschmaschine | `oic.d.washer` |
+| Geschirrspüler | `oic.d.dishwasher` |
 
 Wird dein Gerät nicht erkannt, verbindet sich der Adapter trotzdem und stellt die
 Geräteinformationen bereit, jedoch keine funktionalen States. Bitte sende einen
@@ -407,7 +417,7 @@ Gemeldet werden:
 |---|---|---|
 | **Programm gestartet** | der Fortschritt verlässt den Leerlauf (mit Angabe der Laufzeit) | Info |
 | **Programm fertig** | der Fortschritt des Geräts erreicht „Finish" | Info |
-| **Fehler oder Störung** | das Gerät meldet einen Alarm (`/alarms/vs/0`) | Alarm |
+| **Fehler oder Störung** | das Gerät meldet einen Alarm (`/alarms/vs/0`), ausgenommen Hinweise eines Geschirrspülers (Salz oder Klarspüler leer, Tür offen) | Alarm |
 | **Gerät offline/online** | die Verbindung zum Gerät bricht ab oder kommt zurück | Info |
 | **Kindersicherung** | der Wert der Kindersicherung ändert sich | Info |
 
