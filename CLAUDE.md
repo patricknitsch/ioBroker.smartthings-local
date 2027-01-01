@@ -79,9 +79,9 @@ The appliances speak OCF resources over CoAP framed per RFC 8323 (CoAP over TCP)
 
 ## Device support
 
-- Each appliance family needs a resource map in `lib/deviceTypes.js`: which `/<name>/vs/0` resources to read and observe, the ioBroker channel they live under, and per-property metadata (role, type, writable, companion `supported*` list for writable enums).
+- Each appliance family needs a resource map in its own module `lib/deviceTypes/<type>.js`: which `/<name>/vs/0` resources to read and observe, the ioBroker channel they live under, and per-property metadata (role, type, writable, companion `supported*` list for writable enums).
 - A property not described in the map is still created read-only (strings → role `text`, arrays/objects → role `json`).
-- `fromDeviceRt(rt)` maps the `rt` of `/oic/d` to a device type. A new family: add its map and a `BY_RT` entry, plus a unit test.
+- `fromDeviceRt(rt)` maps the `rt` of `/oic/d` to a device type. A new family: add its module to `DEVICES` in `lib/deviceTypes/index.js`, plus a unit test.
 - Property keys are the raw CBOR keys (`x.com.samsung.da.*`); the `PREFIX` is stripped for the state leaf.
 
 ## Translations
@@ -106,7 +106,7 @@ The appliances speak OCF resources over CoAP framed per RFC 8323 (CoAP over TCP)
 | `lib/coapUdp.js`          | CoAP over datagrams (codec, acknowledgements, retransmission, Block2, OBSERVE)            |
 | `test/dtlsAppliance.js`   | simulated UDP/DTLS appliance for the unit tests                                           |
 | `lib/cert.js`             | self-signed client certificate (generate once, load)                                      |
-| `lib/deviceTypes.js`      | per-device-family resource maps and property metadata                                     |
+| `lib/deviceTypes/`        | per-device-family resource maps and property metadata                                     |
 | `lib/devices.js`          | multi-device config helpers (normalize, assign ids)                                       |
 | `lib/help.js`             | answer to the message `help` for agents (MCP)                                             |
 | `lib/health.js`           | answer to the message `getHealth` (admin system health): conditions only the adapter knows |

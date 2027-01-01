@@ -130,6 +130,21 @@ For a washer, for example, the channels below `<device>` are:
 | `diagnostics.alarms`                  | `items` – active faults (when present)                      |
 | `diagnostics.information`             | raw information data                                        |
 
+For a dishwasher, `sensors.operationalState` (read-only), `sensors.kidsLock`,
+`sensors.power`, `sensors.energy` and the `diagnostics` channels are the same. In addition:
+
+| Channel             | Example states                                                                 |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `config.dishwasher` | `sanitize`, `speedBooster`, `selectedZone`, `rinseLevel` (writable)            |
+| `control.course`    | `program` (code of the program), `autoDoorRelease`, `sound` (all read-only)    |
+| `sensors.water`     | `cumulativeWater` (ml)                                                         |
+
+An oven is **read-only** for now. It reports no program phase, so there are no
+notifications about the start and the end. Its channels are `sensors.operationalState`,
+`sensors.temperature` (`desired`, `current`), `sensors.mode` (`mode`, `supportedModes`,
+`lamp`, `sound`), `sensors.door` (`openState`), `sensors.power`, `sensors.kidsLock` and the
+`diagnostics` channels.
+
 So a writable state is addressed as `<device>.config.washer.waterTemperature`.
 
 States that the adapter does not have specific metadata for are still created
@@ -198,6 +213,8 @@ The adapter needs a resource map for each appliance family. Currently supported:
 | Device type | OCF type       |
 | ----------- | -------------- |
 | Washer      | `oic.d.washer` |
+| Dishwasher  | `oic.d.dishwasher` |
+| Oven | `oic.d.oven` |
 
 If your appliance is not recognized, the adapter still connects and exposes the
 device information, but no functional states. Please send a **device report**, so
@@ -388,7 +405,7 @@ Reported events:
 |---|---|---|
 | **Program started** | the progress leaves idle (includes the runtime) | info |
 | **Program finished** | the device progress reaches "Finish" | info |
-| **Error or fault** | the device reports an alarm (`/alarms/vs/0`) | alert |
+| **Error or fault** | the device reports an alarm (`/alarms/vs/0`), except the hints of a dishwasher (salt or rinse aid empty, door open) | alert |
 | **Device offline/online** | the connection to the device drops or comes back | info |
 | **Child lock** | the child-lock value changes | info |
 

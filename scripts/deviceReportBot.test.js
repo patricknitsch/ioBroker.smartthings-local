@@ -85,6 +85,11 @@ describe('deviceReportBot: analyzeReport', () => {
 		expect(a).to.include({ family: 'washer', supported: true });
 		expect(a.unmapped).to.deep.equal(['/mode/vs/0']);
 	});
+	it('takes the device type from /oic/res when /oic/d did not answer', () => {
+		const links = [{ href: '/oic/p', rt: ['oic.wk.p'] }, { href: '/oic/d', rt: ['oic.wk.d', 'oic.d.dishwasher'] }];
+		const a = analyzeReport(makeReport({ '/oic/d': undefined, '/oic/res': [{ di: 'UUID-1', links }] }));
+		expect(a).to.include({ family: 'dishwasher', supported: true });
+	});
 	it('does not count empty resources as unused', () => {
 		const a = analyzeReport(makeReport({ '/mode/vs/0': {}, '/x/vs/0': [], '/y/vs/0': null }));
 		expect(a.empty).to.deep.equal(['/mode/vs/0', '/x/vs/0', '/y/vs/0']);
