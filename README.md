@@ -94,6 +94,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) A dishwasher no longer reports a fault while a program runs normally (refers to #45)
 - (patricknitsch) Dishwashers of the DW8700B series (e.g. DW60BG750): the program is shown by name and can be selected; program and settings are only sent while remote control is switched on at the appliance (refers to #45)
 - (patricknitsch) Dishwashers can be started, paused and stopped while remote control is switched on at the appliance (refers to #45)
 - (patricknitsch) The log says clearly when an appliance, e.g. a TV, does not accept the certificate of the adapter and is therefore not supported
