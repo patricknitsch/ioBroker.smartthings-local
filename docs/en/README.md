@@ -130,7 +130,7 @@ For a washer, for example, the channels below `<device>` are:
 | `diagnostics.alarms`                  | `items` – active faults (when present)                      |
 | `diagnostics.information`             | raw information data                                        |
 
-For a dishwasher, `sensors.operationalState` (read-only), `sensors.kidsLock`,
+For a dishwasher, `sensors.operationalState`, `sensors.kidsLock`,
 `sensors.power`, `sensors.energy` and the `diagnostics` channels are the same. In addition:
 
 | Channel             | Example states                                                                 |

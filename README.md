@@ -28,7 +28,7 @@ The adapter needs a resource map for each appliance family. Currently supported:
 | Device type             | Notes                                                                                          |
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | Washer (`oic.d.washer`) | state, progress, remaining time, water temperature, spin level, rinse cycles, kids lock, power |
-| Dishwasher (`oic.d.dishwasher`) | state, progress, remaining time, sanitize, speed booster, zone, rinse aid level, energy, water, kids lock; not yet tested by the maintainer |
+| Dishwasher (`oic.d.dishwasher`) | state (start, pause, stop), progress, remaining time, sanitize, speed booster, zone, rinse aid level, energy, water, kids lock; not yet tested by the maintainer |
 | Oven (`oic.d.oven`) | read-only: state, remaining time, temperatures, mode, door, lamp, kids lock; not yet tested by the maintainer |
 
 Other Samsung appliances that expose the same local OCF interface can be added.
@@ -94,6 +94,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Dishwashers can be started, paused and stopped while remote control is switched on at the appliance (refers to #45)
 - (patricknitsch) The log says clearly when an appliance is not supported because it does not accept the certificate of the adapter (e.g. a TV) or requires a pre-shared key
 - (patricknitsch) When an appliance rejects the connection, the adapter tries further ways to connect, one per connection attempt, and logs which one works
 - (patricknitsch) When an appliance rejects the connection over UDP/DTLS, the log says which login it expects, e.g. a pre-shared key, which is not supported yet
