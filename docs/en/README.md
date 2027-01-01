@@ -279,8 +279,7 @@ which is stripped for the ioBroker state id.
 ## 10. The client certificate
 
 On first start the adapter generates a self-signed client certificate and stores
-it in the instance data directory (`client.key` / `client.pem`, and a
-variant with an ECDSA key in `client-ecdsa.key` / `client-ecdsa.pem`). The appliance
+it in the instance data directory (`client.key` / `client.pem`). The appliance
 accepts this certificate and grants local access; the identity is the OCF UUID
 from the settings. The certificate is reused on later starts.
 

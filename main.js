@@ -13,7 +13,13 @@ const utils = require('@iobroker/adapter-core');
 const { OcfClient } = require('./lib/ocfClient');
 const { RESPONSE_2_05, RESPONSE_2_04, codeToString } = require('./lib/ocfTcpClient');
 const cert = require('./lib/cert');
-const { HANDSHAKE_VARIANTS, isHandshakeRejected, unsupportedReason } = require('./lib/handshakeVariants');
+const {
+	MAX_REJECTIONS,
+	REJECTED_WAIT_SECONDS,
+	isHandshakeRejected,
+	isIssuerRejected,
+	reconnectSeconds,
+} = require('./lib/handshake');
 const deviceTypes = require('./lib/deviceTypes');
 const { normalizeDevices, assignIds } = require('./lib/devices');
 const { getAdapterHelp } = require('./lib/help');
@@ -41,8 +47,7 @@ const POLL_INTERVAL_MS = 10000;
  * @property {Device} dev - Device configuration (with its object id).
  * @property {InstanceType<typeof OcfClient> | null} client - Active client or null.
  * @property {'tcp' | 'udp'} [protocol] - Protocol of the last connection (kept for the reconnect).
- * @property {number} variant - Index of the handshake variant in use.
- * @property {boolean} [unsupported] - The appliance cannot be used with this adapter (logged once).
+ * @property {number} rejections - Handshakes the appliance rejected in a row.
  * @property {ioBroker.Timeout | undefined} reconnectTimer - Pending reconnect.
  * @property {ioBroker.Interval | undefined} pollTimer - Periodic re-read of `poll` resources.
  * @property {Map<string, import('./lib/deviceTypes/shared').ResourceDef>} resourceByPath - Observed resources.
@@ -67,10 +72,6 @@ class SmartthingsLocal extends utils.Adapter {
 		this.clientCert = null;
 		/** @type {Buffer | null} */
 		this.clientKey = null;
-		/** @type {Buffer | null} client certificate with an ECDSA key, for some handshake variants */
-		this.clientCertEcdsa = null;
-		/** @type {Buffer | null} */
-		this.clientKeyEcdsa = null;
 
 		/** @type {Map<string, Conn>} device id -> connection state */
 		this.conns = new Map();
@@ -200,9 +201,6 @@ class SmartthingsLocal extends utils.Adapter {
 			const c = cert.loadOrCreate(dataDir, uuid);
 			this.clientCert = c.cert;
 			this.clientKey = c.key;
-			const ecdsa = cert.loadOrCreate(dataDir, uuid, true);
-			this.clientCertEcdsa = ecdsa.cert;
-			this.clientKeyEcdsa = ecdsa.key;
 			if (c.created) {
 				this.log.info(`Generated self-signed client certificate for OCF UUID ${uuid}`);
 			}
@@ -226,7 +224,7 @@ class SmartthingsLocal extends utils.Adapter {
 			const conn = {
 				dev,
 				client: null,
-				variant: 0,
+				rejections: 0,
 				reconnectTimer: undefined,
 				pollTimer: undefined,
 				resourceByPath: new Map(),
@@ -252,17 +250,14 @@ class SmartthingsLocal extends utils.Adapter {
 			return;
 		}
 		const { dev } = conn;
-		const variant = HANDSHAKE_VARIANTS[conn.variant];
-		const variantText = `handshake variant ${conn.variant + 1}/${HANDSHAKE_VARIANTS.length}: ${variant.name}`;
 		this.log.info(`[${dev.id}] connecting to ${dev.host}:${dev.port} ...`);
 
 		const client = new OcfClient({
 			host: dev.host,
 			port: dev.port,
 			protocol: conn.protocol || dev.protocol,
-			cert: /** @type {Buffer} */ (variant.ecdsa ? this.clientCertEcdsa : this.clientCert),
-			key: /** @type {Buffer} */ (variant.ecdsa ? this.clientKeyEcdsa : this.clientKey),
-			variant,
+			cert: /** @type {Buffer} */ (this.clientCert),
+			key: /** @type {Buffer} */ (this.clientKey),
 			// Use the adapter's managed timers so pending request/observe
 			// timeouts are cleared automatically when the adapter unloads.
 			setTimeout: (cb, ms) => this.setTimeout(cb, ms),
@@ -271,9 +266,7 @@ class SmartthingsLocal extends utils.Adapter {
 		conn.client = client;
 
 		client.on('ready', () => {
-			if (conn.variant && !conn.protocol) {
-				this.log.info(`[${dev.id}] connected with ${variantText}. Please report this line on GitHub.`);
-			}
+			conn.rejections = 0;
 			conn.protocol = client.protocol === 'udp' ? 'udp' : 'tcp';
 			this.log.debug(`[${dev.id}] connection over ${conn.protocol}, port ${client.port}`);
 			this.onConnected(conn).catch(error => {
@@ -283,17 +276,22 @@ class SmartthingsLocal extends utils.Adapter {
 		});
 		client.on('notify', (path, data) => this.onNotify(conn, path, data));
 		client.on('error', error => {
-			this.log.warn(`[${dev.id}] connection error (${variantText}): ${this.errMsg(error)}`);
-			const reason = unsupportedReason(this.errMsg(error));
-			if (reason && !conn.unsupported) {
-				conn.unsupported = true;
-				this.log.warn(
-					`[${dev.id}] ${reason} and is not supported. Please disable or remove it in the instance settings.`,
-				);
+			const message = this.errMsg(error);
+			this.log.warn(`[${dev.id}] connection error: ${message}`);
+			const before = conn.rejections;
+			if (isIssuerRejected(message)) {
+				conn.rejections = MAX_REJECTIONS; // will not change, no need to try again soon
+			} else {
+				conn.rejections = isHandshakeRejected(message) ? before + 1 : 0;
 			}
-			// Once connected, the variant is known to work and is kept.
-			if (!conn.protocol && isHandshakeRejected(this.errMsg(error))) {
-				conn.variant = (conn.variant + 1) % HANDSHAKE_VARIANTS.length;
+			if (before < MAX_REJECTIONS && conn.rejections >= MAX_REJECTIONS) {
+				this.log.warn(
+					`[${dev.id}] ${
+						isIssuerRejected(message)
+							? 'The appliance does not accept self-signed certificates and is not supported. Please disable or remove it in the instance settings.'
+							: 'The appliance rejects every connection, it may be blocked. Please disconnect other integrations from it (e.g. Home Assistant), unplug it for 30 seconds and restart the instance.'
+					} The adapter now tries to connect only every ${REJECTED_WAIT_SECONDS / 60} minutes.`,
+				);
 			}
 			this.scheduleReconnect(conn);
 		});
@@ -323,7 +321,7 @@ class SmartthingsLocal extends utils.Adapter {
 		if (this.closing || conn.reconnectTimer) {
 			return;
 		}
-		const seconds = this.config.reconnectInterval || 15;
+		const seconds = reconnectSeconds(conn.rejections, this.config.reconnectInterval || 15);
 		conn.reconnectTimer = this.setTimeout(() => {
 			conn.reconnectTimer = undefined;
 			this.connectDevice(conn);
