@@ -26,6 +26,7 @@ const { getAdapterHelp } = require('./lib/help');
 const health = require('./lib/health');
 const stateUsages = require('./lib/stateUsages');
 const { createDeviceReport } = require('./lib/deviceReport');
+const ovenCooking = require('./lib/ovenCooking');
 const { PREFIX, deviceRtFromRes, optionValue, parseEditCourseList, remoteControlOn } = require('./lib/resourceDump');
 const { SmartthingsDeviceManagement } = require('./lib/deviceManagement');
 const { getWasherOptions } = require('./lib/webComponents');
@@ -37,6 +38,9 @@ const DEFAULT_UUID = 'ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9';
 
 /** How often resources marked `poll` are re-read (ms). */
 const POLL_INTERVAL_MS = 10000;
+
+/** Time after which an oven must have left the idle state once it was started (ms). */
+const START_CHECK_MS = 5000;
 
 /**
  * @typedef {import('./lib/devices').DeviceConfig & { id: string }} Device
@@ -56,6 +60,10 @@ const POLL_INTERVAL_MS = 10000;
  * @property {string} [model] - Model name of the appliance description (see modelName in lib/deviceTypes/shared.js).
  * @property {boolean} [settingsNeedSmartControl] - Whether this model takes changed settings only while Smart Control is on.
  * @property {boolean} [powerWritable] - Whether this model acts on power on/off writes (undefined = assume yes).
+ * @property {Record<string, import('./lib/ovenCooking').ModeSpec>} [cookingModes] - Modes this oven can be started in.
+ * @property {import('./lib/ovenCooking').CookingSettings} [cooking] - Chosen settings for the next start of the oven.
+ * @property {object | null} [cookingStart] - The start of the oven in progress; a stop clears it.
+ * @property {ioBroker.Timeout | undefined} [startCheckTimer] - Pending check whether the oven has started.
  * @property {import('./lib/notifications').NotifySnapshot} notify - Snapshot of the notification-relevant fields.
  */
 
@@ -83,6 +91,12 @@ class SmartthingsLocal extends utils.Adapter {
 		 * @type {Map<string, {deviceId: string, path: string, key: string, writeToken?: string, requiresSmartControl?: boolean}>}
 		 */
 		this.writeMap = new Map();
+		/**
+		 * stateId (with namespace) -> what a command state of an oven does (see ensureCooking).
+		 *
+		 * @type {Map<string, {deviceId: string, leaf: 'mode' | 'temperature' | 'duration' | 'start' | 'stop'}>}
+		 */
+		this.cookingMap = new Map();
 		/** @type {Set<string>} ids of currently connected devices */
 		this.connectedDevices = new Set();
 		/** @type {Map<string, boolean>} deviceId -> last connection state reported as a notification */
@@ -728,6 +742,9 @@ class SmartthingsLocal extends utils.Adapter {
 		if (res.optionSensors) {
 			await this.applyOptionSensors(conn, res, data[`${deviceTypes.PREFIX}options`], createObjects);
 		}
+		if (res.cooking && createObjects) {
+			await this.ensureCooking(conn, data);
+		}
 		if (res.channel === 'remoteControl') {
 			// Track Smart Control so operational-state writes can be gated on it.
 			conn.remoteControlOn = remoteControlOn(data, data) === true;
@@ -760,6 +777,10 @@ class SmartthingsLocal extends utils.Adapter {
 					native: {},
 				});
 				if (!sw.readOnly) {
+					if ((await this.getObjectAsync(stateId))?.common.write === false) {
+						// created read-only by an older version
+						await this.extendObjectAsync(stateId, { common: { write: true, role: sw.role } });
+					}
 					this.writeMap.set(`${this.namespace}.${stateId}`, {
 						deviceId: conn.dev.id,
 						path: res.path,
@@ -770,6 +791,225 @@ class SmartthingsLocal extends utils.Adapter {
 				}
 			}
 			await this.writeValue(stateId, { id: sw.id, role: sw.role, type: 'boolean' }, value);
+		}
+	}
+
+	/**
+	 * Create the states to start and stop an oven. Mode, temperature and duration
+	 * are only kept for the next start; nothing is sent when they change.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 * @param {Record<string, any>} data - The `/mode/vs/0` representation.
+	 */
+	async ensureCooking(conn, data) {
+		const modes = ovenCooking.startableModes(data);
+		const names = Object.keys(modes);
+		if (!names.length || conn.cookingModes) {
+			return; // a partial update, or already set up
+		}
+		conn.cookingModes = modes;
+		const specs = Object.values(modes);
+		const reported = data[`${PREFIX}defaultMode`];
+		const first = names.includes(reported) ? reported : names[0];
+		const channel = `${conn.dev.id}.control.cooking`;
+		await this.ensureFolder(`${conn.dev.id}.control`, deviceTypes.GROUPS.control);
+		await this.ensureChannel(channel, 'cooking');
+		/** @type {Record<'mode' | 'temperature' | 'duration', ioBroker.StateCommon>} */
+		const settings = {
+			mode: {
+				name: 'mode',
+				type: 'string',
+				role: 'text',
+				read: true,
+				write: true,
+				states: Object.fromEntries(names.map(name => [name, ovenCooking.MODE_NAMES[name] || name])),
+			},
+			temperature: {
+				name: 'temperature',
+				type: 'number',
+				role: 'level.temperature',
+				unit: '°C',
+				min: Math.min(...specs.map(s => s.tempMin)),
+				max: Math.max(...specs.map(s => s.tempMax)),
+				read: true,
+				write: true,
+			},
+			duration: {
+				name: 'duration',
+				type: 'number',
+				role: 'level.timer',
+				unit: 'min',
+				min: Math.min(...specs.map(s => s.timeMin)),
+				max: Math.max(...specs.map(s => s.timeMax)),
+				read: true,
+				write: true,
+			},
+		};
+		const defaults = { mode: first, temperature: modes[first].tempDefault, duration: modes[first].timeDefault };
+		/** @type {import('./lib/ovenCooking').CookingSettings} */
+		const chosen = { ...defaults };
+		for (const leaf of /** @type {const} */ (['mode', 'temperature', 'duration'])) {
+			const id = `${channel}.${leaf}`;
+			await this.setObjectNotExistsAsync(id, { type: 'state', common: settings[leaf], native: {} });
+			chosen[leaf] = (await this.getStateAsync(id))?.val ?? defaults[leaf];
+			await this.setState(id, { val: /** @type {ioBroker.StateValue} */ (chosen[leaf]), ack: true });
+			this.cookingMap.set(`${this.namespace}.${id}`, { deviceId: conn.dev.id, leaf });
+		}
+		conn.cooking = chosen;
+		for (const leaf of /** @type {const} */ (['start', 'stop'])) {
+			const id = `${channel}.${leaf}`;
+			await this.setObjectNotExistsAsync(id, {
+				type: 'state',
+				common: { name: leaf, type: 'boolean', role: `button.${leaf}`, read: false, write: true },
+				native: {},
+			});
+			this.cookingMap.set(`${this.namespace}.${id}`, { deviceId: conn.dev.id, leaf });
+		}
+	}
+
+	/**
+	 * Process a command state of an oven.
+	 *
+	 * @param {string} id - Full state id.
+	 * @param {{deviceId: string, leaf: 'mode' | 'temperature' | 'duration' | 'start' | 'stop'}} target - What it does.
+	 * @param {ioBroker.StateValue} val - The written value.
+	 */
+	async onCookingCommand(id, { deviceId, leaf }, val) {
+		const conn = this.conns.get(deviceId);
+		if (!conn) {
+			return;
+		}
+		if (leaf !== 'start' && leaf !== 'stop') {
+			if (conn.cooking) {
+				conn.cooking[leaf] = val; // checked when the oven is started
+				await this.setState(id, { val, ack: true });
+			}
+			return;
+		}
+		if (!val) {
+			return;
+		}
+		const problem = leaf === 'start' ? await this.startOven(deviceId) : await this.stopOven(deviceId);
+		if (problem) {
+			this.log.warn(`[${deviceId}] oven ${leaf} failed: ${problem.en}`);
+		} else {
+			await this.setState(id, { val: true, ack: true });
+		}
+	}
+
+	/**
+	 * Start an oven with the chosen settings, if the user allowed it and the oven
+	 * is ready. Its state is read right before, not taken from the last update.
+	 *
+	 * @param {string} deviceId - The device id.
+	 * @returns {Promise<{ en: string, de: string } | null>} Why it was not started, null when the start was sent.
+	 */
+	async startOven(deviceId) {
+		if (!this.config.allowOvenStart) {
+			return {
+				en: 'starting an oven is not allowed in the settings of the instance',
+				de: 'Das Starten von Backöfen ist in den Einstellungen der Instanz nicht erlaubt.',
+			};
+		}
+		const conn = this.conns.get(deviceId);
+		const client = conn?.client;
+		if (!conn || !client || !conn.cooking || !conn.cookingModes) {
+			return { en: 'the oven is not connected', de: 'Der Backofen ist nicht verbunden.' };
+		}
+		if (conn.cookingStart) {
+			return { en: 'a start is already in progress', de: 'Der Start läuft bereits.' };
+		}
+		const settings = { ...conn.cooking };
+		const invalid = ovenCooking.checkSettings(conn.cookingModes, settings);
+		if (invalid) {
+			return invalid;
+		}
+		const start = {};
+		conn.cookingStart = start;
+		try {
+			/** @type {any} */
+			const reps = {};
+			for (const [name, path] of Object.entries(ovenCooking.CHECK_PATHS)) {
+				const r = await client.get(path);
+				reps[name] = r.code === RESPONSE_2_05 ? r.data : null;
+			}
+			const notReady = ovenCooking.checkReady(reps);
+			if (notReady) {
+				return notReady;
+			}
+			if (conn.cookingStart !== start) {
+				return { en: 'stopped before the start', de: 'Vor dem Start gestoppt.' };
+			}
+			const r = await client.post(ovenCooking.START_PATH, ovenCooking.startBody(settings));
+			if (r.code !== RESPONSE_2_04 && r.code !== RESPONSE_2_05) {
+				const code = codeToString(r.code);
+				return { en: `rejected by the oven (${code})`, de: `Der Backofen hat den Start abgelehnt (${code}).` };
+			}
+		} catch (error) {
+			const message = this.errMsg(error);
+			return {
+				en: `no answer, please check the oven (${message})`,
+				de: `Keine Antwort, bitte sieh am Backofen nach (${message}).`,
+			};
+		} finally {
+			if (conn.cookingStart === start) {
+				conn.cookingStart = null;
+			}
+		}
+		this.log.info(
+			`[${deviceId}] oven start sent: ${settings.mode}, ${settings.temperature} °C, ${settings.duration} min`,
+		);
+		// Ovens also confirm a start that they then ignore.
+		this.clearTimeout(conn.startCheckTimer);
+		conn.startCheckTimer = this.setTimeout(() => {
+			this.checkOvenStarted(conn).catch(error =>
+				this.log.debug(`[${deviceId}] could not check the start: ${this.errMsg(error)}`),
+			);
+		}, START_CHECK_MS);
+		return null;
+	}
+
+	/**
+	 * Report when an oven is still idle after it confirmed a start.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 */
+	async checkOvenStarted(conn) {
+		const r = await conn.client?.get(deviceTypes.OPERATIONAL_PATH);
+		const state = /** @type {any} */ (r?.data)?.[`${PREFIX}state`];
+		if (state === 'Ready') {
+			this.log.warn(`[${conn.dev.id}] the oven confirmed the start but is still idle`);
+		} else {
+			this.log.info(`[${conn.dev.id}] state of the oven after the start: ${state}`);
+		}
+	}
+
+	/**
+	 * Stop an oven. Always sent, also while remote control is off.
+	 *
+	 * @param {string} deviceId - The device id.
+	 * @returns {Promise<{ en: string, de: string } | null>} Why it failed, null when the oven confirmed it.
+	 */
+	async stopOven(deviceId) {
+		const conn = this.conns.get(deviceId);
+		if (!conn?.client) {
+			return { en: 'the oven is not connected', de: 'Der Backofen ist nicht verbunden.' };
+		}
+		conn.cookingStart = null; // a start that is still being checked is not sent any more
+		this.clearTimeout(conn.startCheckTimer);
+		try {
+			const r = await conn.client.post(deviceTypes.OPERATIONAL_PATH, { [`${PREFIX}state`]: 'Ready' });
+			if (r.code === RESPONSE_2_04 || r.code === RESPONSE_2_05) {
+				return null;
+			}
+			const code = codeToString(r.code);
+			return { en: `rejected by the oven (${code})`, de: `Der Backofen hat das Stoppen abgelehnt (${code}).` };
+		} catch (error) {
+			const message = this.errMsg(error);
+			return {
+				en: `no answer, please check the oven (${message})`,
+				de: `Keine Antwort, bitte sieh am Backofen nach (${message}).`,
+			};
 		}
 	}
 
@@ -1083,6 +1323,13 @@ class SmartthingsLocal extends utils.Adapter {
 		if (!state || state.ack) {
 			return; // only react to user commands (ack=false)
 		}
+		const cooking = this.cookingMap.get(id);
+		if (cooking) {
+			this.onCookingCommand(id, cooking, state.val).catch(error =>
+				this.log.warn(`[${cooking.deviceId}] ${cooking.leaf} failed: ${this.errMsg(error)}`),
+			);
+			return;
+		}
 		const target = this.writeMap.get(id);
 		if (!target) {
 			return;
@@ -1131,6 +1378,7 @@ class SmartthingsLocal extends utils.Adapter {
 					this.clearInterval(conn.pollTimer);
 					conn.pollTimer = undefined;
 				}
+				this.clearTimeout(conn.startCheckTimer);
 				if (conn.client) {
 					conn.client.close();
 					conn.client = null;

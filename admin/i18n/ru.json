@@ -44,5 +44,7 @@
 	"Protocol": "Протокол",
 	"Automatic": "Автоматически",
 	"TCP/TLS": "TCP/TLS",
-	"UDP/DTLS": "UDP/DTLS"
+	"UDP/DTLS": "UDP/DTLS",
+	"Allow starting ovens": "Разрешить запуск духовых шкафов",
+	"When on, an oven can be started remotely, also by scripts and voice assistants. Only use this while someone is at home.": "Если включено, духовой шкаф можно запускать удалённо, в том числе скриптами и голосовыми помощниками. Используйте только тогда, когда кто-то есть дома."
 }

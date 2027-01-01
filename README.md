@@ -29,7 +29,7 @@ The adapter needs a resource map for each appliance family. Currently supported:
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | Washer (`oic.d.washer`) | state, progress, remaining time, water temperature, spin level, rinse cycles, kids lock, power |
 | Dishwasher (`oic.d.dishwasher`) | state (start, pause, stop), program (names and selection on the DW8700B series), progress, remaining time, sanitize, speed booster, zone, rinse aid level, energy, water, kids lock; not yet tested by the maintainer |
-| Oven (`oic.d.oven`) | read-only: state, remaining time, temperatures, mode, door, lamp, kids lock; not yet tested by the maintainer |
+| Oven (`oic.d.oven`) | start (must be allowed in the settings), stop, mode, temperature, duration, lamp, sound; state, remaining time, door, kids lock (read-only); not yet tested by the maintainer |
 
 Other Samsung appliances that expose the same local OCF interface can be added.
 If your device is not recognized, the adapter still exposes its device
@@ -59,6 +59,7 @@ checks it and answers in the issue.
 | Port                       | OCF port of the device, default `49154`. With UDP/DTLS the adapter also asks the appliance for its port.           |
 | Protocol                   | `Automatic` tries TCP/TLS first and then UDP/DTLS. Choose one of them to use only that.                            |
 | Reconnect interval         | Seconds to wait before reconnecting after a connection loss.                                                       |
+| Allow starting ovens       | Off by default. When on, an oven can be started remotely, also by scripts and voice assistants.                    |
 | OCF client UUID (advanced) | Identity sent to the device in the client certificate. Leave at the default unless you have a reason to change it. |
 
 On first start the adapter generates a self-signed client certificate and stores
@@ -94,6 +95,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Ovens can be stopped, and lamp and sound can be switched. Starting with mode, temperature and duration is possible once it is allowed in the settings of the instance (refers to #46)
 - (patricknitsch) A dishwasher no longer reports a fault while a program runs normally (refers to #45)
 - (patricknitsch) Dishwashers of the DW8700B series (e.g. DW60BG750): the program is shown by name and can be selected; program and settings are only sent while remote control is switched on at the appliance (refers to #45)
 - (patricknitsch) Dishwashers can be started, paused and stopped while remote control is switched on at the appliance (refers to #45)

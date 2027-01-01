@@ -91,6 +91,7 @@ The following settings apply to all devices:
 | Setting                              | Description                                                                                                                                                                                           |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Reconnect interval (s)**           | Seconds to wait before reconnecting after a connection loss.                                                                                                                                          |
+| **Allow starting ovens** | Off by default. When on, an oven can be started remotely, also by scripts and voice assistants. Only use this while someone is at home. |
 | **OCF client UUID** (advanced)       | Identity that is sent to the devices in the client certificate. Leave this at the default unless you have a specific reason to change it.                                                             |
 | **Log all device resources (debug)** | When on, the raw OCF resources of each device are written to the log once after connecting. Use this to report an unsupported device (see [section 8](#8-supported-devices)), then turn it off again. |
 
@@ -142,8 +143,18 @@ For a dishwasher, `sensors.operationalState`, `sensors.kidsLock`,
 The program, and on models that require it also the four settings, are only sent
 while Smart Control is switched on at the appliance.
 
-An oven is **read-only** for now. It reports no program phase, so there are no
-notifications about the start and the end. Its channels are `sensors.operationalState`,
+**Starting an oven** must first be allowed in the instance settings ("Allow starting
+ovens"). Choose `mode`, `temperature` (°C) and `duration` (minutes) under
+`control.cooking`; they are only kept for the next start, nothing is sent yet. Then set
+`control.cooking.start` to `true`. The adapter sends the start only when remote control is
+on, the door is closed, the oven is idle and the values are within the limits the oven
+reports for the mode; otherwise the log says what is missing. `control.cooking.stop` stops
+the oven at any time. `sensors.mode.lamp` and `sensors.mode.sound` can be switched as well.
+Pausing and changing a running program are not supported. Starting has not been confirmed
+on a real oven with this adapter yet: stay at the oven when you try it.
+
+An oven reports no program phase, so there are no
+notifications about the start and the end. Its sensor channels are `sensors.operationalState`,
 `sensors.temperature` (`desired`, `current`), `sensors.mode` (`mode`, `supportedModes`,
 `lamp`, `sound`), `sensors.door` (`openState`), `sensors.power`, `sensors.kidsLock` and the
 `diagnostics` channels.
