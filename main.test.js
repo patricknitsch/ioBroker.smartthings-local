@@ -43,6 +43,58 @@ function loadAdapter() {
 	}
 }
 
+describe('main – appliances', () => {
+	/**
+	 * Connects an appliance with the given resources; a missing path times out.
+	 *
+	 * @param {Record<string, unknown>} resources representation by path
+	 * @returns {Promise<{ adapter: any, objects: Record<string, any>, states: Record<string, unknown>, conn: any }>}
+	 */
+	async function connect(resources) {
+		const adapter = /** @type {any} */ (loadAdapter()({}));
+		const objects = {};
+		const states = {};
+		adapter.setObjectNotExistsAsync = async (id, obj) => void (objects[id] = objects[id] || obj);
+		adapter.extendObjectAsync = async (id, obj) => void Object.assign(objects[id].common, obj.common);
+		adapter.setState = async (id, state) => void (states[id] = state?.val === undefined ? state : state.val);
+		adapter.setStateChangedAsync = adapter.setState;
+		adapter.setInterval = () => undefined;
+		const client = {
+			get: async path => {
+				if (!(path in resources)) {
+					throw new Error(`timeout on GET /${path}`);
+				}
+				return { code: 0x45, data: resources[path] };
+			},
+			observe: async () => undefined,
+		};
+		const conn = { dev: { id: 'd' }, client, resourceByPath: new Map(), deviceType: null, notify: {} };
+		adapter.conns.set('d', conn);
+		await adapter.onConnected(conn);
+		return { adapter, objects, states, conn };
+	}
+
+	const P = 'x.com.samsung.da.';
+
+	it('sets up a dishwasher that does not answer /oic/d', async () => {
+		const { adapter, objects, states, conn } = await connect({
+			'oic/res': [{ links: [{ href: '/oic/d', rt: ['oic.wk.d', 'oic.d.dishwasher'] }] }],
+			'oic/p': {},
+			'dishwasher/vs/0': { [`${P}rinseLevel`]: '4', [`${P}supportedRinseLevel`]: ['0', '4'] },
+			'course/vs/0': { [`${P}options`]: ['Course_8A', 'Sound_On'] },
+			'alarms/vs/0': { [`${P}items`]: [{ [`${P}code`]: 'SaltA_Empty' }] },
+		});
+		expect(conn.deviceType.id).to.equal('dishwasher');
+		expect(states['d.config.dishwasher.rinseLevel']).to.equal('4');
+		expect(objects['d.config.dishwasher.rinseLevel'].common.states).to.deep.equal({ 0: '0', 4: '4' });
+		expect(states['d.control.course.program']).to.equal('8A');
+		expect(states['d.control.course.sound']).to.equal(true);
+		expect(objects['d.control.course.sound'].common.write).to.equal(false);
+		expect([...adapter.writeMap.keys()]).to.deep.equal(['smartthings-local.0.d.config.dishwasher.rinseLevel']);
+		expect(conn.notify.alarmActive).to.equal(false);
+	});
+});
+
 describe('main – messages', () => {
 	let adapter;
 	let answers;
