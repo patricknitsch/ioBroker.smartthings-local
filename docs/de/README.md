@@ -291,7 +291,8 @@ Die vom Gerät gemeldeten Eigenschaftsschlüssel verwenden das Präfix
 ## 10. Das Client-Zertifikat
 
 Beim ersten Start erzeugt der Adapter ein selbstsigniertes Client-Zertifikat und
-legt es im Instanz-Datenverzeichnis ab (`client.key` / `client.pem`). Das Gerät
+legt es im Instanz-Datenverzeichnis ab (`client.key` / `client.pem`, dazu
+eine Variante mit ECDSA-Schlüssel in `client-ecdsa.key` / `client-ecdsa.pem`). Das Gerät
 akzeptiert dieses Zertifikat und gewährt lokalen Zugriff; die Identität ist die
 OCF-UUID aus den Einstellungen. Bei späteren Starts wird das Zertifikat
 wiederverwendet.

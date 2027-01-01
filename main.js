@@ -13,6 +13,7 @@ const utils = require('@iobroker/adapter-core');
 const { OcfClient } = require('./lib/ocfClient');
 const { RESPONSE_2_05, RESPONSE_2_04, codeToString } = require('./lib/ocfTcpClient');
 const cert = require('./lib/cert');
+const { HANDSHAKE_VARIANTS, isHandshakeRejected } = require('./lib/handshakeVariants');
 const deviceTypes = require('./lib/deviceTypes');
 const { normalizeDevices, assignIds } = require('./lib/devices');
 const { getAdapterHelp } = require('./lib/help');
@@ -40,6 +41,7 @@ const POLL_INTERVAL_MS = 10000;
  * @property {Device} dev - Device configuration (with its object id).
  * @property {InstanceType<typeof OcfClient> | null} client - Active client or null.
  * @property {'tcp' | 'udp'} [protocol] - Protocol of the last connection (kept for the reconnect).
+ * @property {number} variant - Index of the handshake variant in use.
  * @property {ioBroker.Timeout | undefined} reconnectTimer - Pending reconnect.
  * @property {ioBroker.Interval | undefined} pollTimer - Periodic re-read of `poll` resources.
  * @property {Map<string, import('./lib/deviceTypes/shared').ResourceDef>} resourceByPath - Observed resources.
@@ -64,6 +66,10 @@ class SmartthingsLocal extends utils.Adapter {
 		this.clientCert = null;
 		/** @type {Buffer | null} */
 		this.clientKey = null;
+		/** @type {Buffer | null} client certificate with an ECDSA key, for some handshake variants */
+		this.clientCertEcdsa = null;
+		/** @type {Buffer | null} */
+		this.clientKeyEcdsa = null;
 
 		/** @type {Map<string, Conn>} device id -> connection state */
 		this.conns = new Map();
@@ -193,6 +199,9 @@ class SmartthingsLocal extends utils.Adapter {
 			const c = cert.loadOrCreate(dataDir, uuid);
 			this.clientCert = c.cert;
 			this.clientKey = c.key;
+			const ecdsa = cert.loadOrCreate(dataDir, uuid, true);
+			this.clientCertEcdsa = ecdsa.cert;
+			this.clientKeyEcdsa = ecdsa.key;
 			if (c.created) {
 				this.log.info(`Generated self-signed client certificate for OCF UUID ${uuid}`);
 			}
@@ -216,6 +225,7 @@ class SmartthingsLocal extends utils.Adapter {
 			const conn = {
 				dev,
 				client: null,
+				variant: 0,
 				reconnectTimer: undefined,
 				pollTimer: undefined,
 				resourceByPath: new Map(),
@@ -241,14 +251,17 @@ class SmartthingsLocal extends utils.Adapter {
 			return;
 		}
 		const { dev } = conn;
+		const variant = HANDSHAKE_VARIANTS[conn.variant];
+		const variantText = `handshake variant ${conn.variant + 1}/${HANDSHAKE_VARIANTS.length}: ${variant.name}`;
 		this.log.info(`[${dev.id}] connecting to ${dev.host}:${dev.port} ...`);
 
 		const client = new OcfClient({
 			host: dev.host,
 			port: dev.port,
 			protocol: conn.protocol || dev.protocol,
-			cert: /** @type {Buffer} */ (this.clientCert),
-			key: /** @type {Buffer} */ (this.clientKey),
+			cert: /** @type {Buffer} */ (variant.ecdsa ? this.clientCertEcdsa : this.clientCert),
+			key: /** @type {Buffer} */ (variant.ecdsa ? this.clientKeyEcdsa : this.clientKey),
+			variant,
 			// Use the adapter's managed timers so pending request/observe
 			// timeouts are cleared automatically when the adapter unloads.
 			setTimeout: (cb, ms) => this.setTimeout(cb, ms),
@@ -257,6 +270,9 @@ class SmartthingsLocal extends utils.Adapter {
 		conn.client = client;
 
 		client.on('ready', () => {
+			if (conn.variant && !conn.protocol) {
+				this.log.info(`[${dev.id}] connected with ${variantText}. Please report this line on GitHub.`);
+			}
 			conn.protocol = client.protocol === 'udp' ? 'udp' : 'tcp';
 			this.log.debug(`[${dev.id}] connection over ${conn.protocol}, port ${client.port}`);
 			this.onConnected(conn).catch(error => {
@@ -266,7 +282,11 @@ class SmartthingsLocal extends utils.Adapter {
 		});
 		client.on('notify', (path, data) => this.onNotify(conn, path, data));
 		client.on('error', error => {
-			this.log.warn(`[${dev.id}] connection error: ${this.errMsg(error)}`);
+			this.log.warn(`[${dev.id}] connection error (${variantText}): ${this.errMsg(error)}`);
+			// Once connected, the variant is known to work and is kept.
+			if (!conn.protocol && isHandshakeRejected(this.errMsg(error))) {
+				conn.variant = (conn.variant + 1) % HANDSHAKE_VARIANTS.length;
+			}
 			this.scheduleReconnect(conn);
 		});
 		client.on('close', () => {

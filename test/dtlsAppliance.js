@@ -85,8 +85,9 @@ async function bind(port = 0) {
  *
  * @param {Record<string, unknown>} resources - Representations by path.
  * @param {{ key: string, cert: string }} pem - Key and certificate.
+ * @param {boolean} [ecdsa] - The key is an ECDSA key; the client needs one too.
  */
-async function startAppliance(resources, pem) {
+async function startAppliance(resources, pem, ecdsa) {
 	const socket = await bind();
 	const plain = await bind();
 	const { port } = socket.address();
@@ -124,7 +125,7 @@ async function startAppliance(resources, pem) {
 	const server = new DtlsServer({
 		transport,
 		...pem,
-		signatureHash: { hash: HashAlgorithm.sha256_4, signature: SignatureAlgorithm.rsa_1 },
+		signatureHash: { hash: HashAlgorithm.sha256_4, signature: ecdsa ? SignatureAlgorithm.ecdsa_3 : SignatureAlgorithm.rsa_1 },
 		certificateRequest: true,
 	});
 	const responder = createResponder(resources, datagram => {
