@@ -132,7 +132,7 @@ Namen abgeleitete ID):
 | `<gerät>.diagnostics.alarms`                   | `items` – aktive Störungen (sofern vorhanden)                 |
 | `<gerät>.diagnostics.information`              | rohe Informationsdaten                                        |
 
-Bei einem Geschirrspüler sind `sensors.operationalState` (nur lesbar), `sensors.kidsLock`,
+Bei einem Geschirrspüler sind `sensors.operationalState`, `sensors.kidsLock`,
 `sensors.power`, `sensors.energy` und die Kanäle unter `diagnostics` gleich. Dazu kommen:
 
 | Kanal               | Beispiel-States                                                                |
