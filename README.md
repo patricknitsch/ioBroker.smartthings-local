@@ -94,6 +94,7 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) The log says clearly when an appliance is not supported because it does not accept the certificate of the adapter (e.g. a TV) or requires a pre-shared key
 - (patricknitsch) When an appliance rejects the connection, the adapter tries further ways to connect, one per connection attempt, and logs which one works
 - (patricknitsch) When an appliance rejects the connection over UDP/DTLS, the log says which login it expects, e.g. a pre-shared key, which is not supported yet
 - (patricknitsch) Added support for ovens, for now read-only: state, remaining time, temperatures, mode, door and lamp (refers to #46)
