@@ -93,6 +93,29 @@ describe('main – appliances', () => {
 		expect([...adapter.writeMap.keys()]).to.deep.equal(['smartthings-local.0.d.config.dishwasher.rinseLevel']);
 		expect(conn.notify.alarmActive).to.equal(false);
 	});
+
+	it('sets up an oven without anything to write', async () => {
+		const { adapter, objects, states, conn } = await connect({
+			'oic/d': { rt: ['oic.wk.d', 'oic.d.oven'] },
+			'oic/p': {},
+			'temperatures/vs/0': { [`${P}items`]: [{ [`${P}id`]: '0', [`${P}desired`]: '180', [`${P}current`]: '95' }] },
+			'doors/vs/0': { [`${P}items`]: [{ [`${P}openState`]: 'Close' }] },
+			'mode/vs/0': { [`${P}modes`]: ['Convection'], [`${P}options`]: ['UpperLamp_Off'], [`${P}modeSpec`]: '[]' },
+			'alarms/vs/0': { [`${P}items`]: [{ [`${P}code`]: 'OV_E_OFF' }] },
+			'remotectrl/vs/0': { [`${P}remoteControlEnabled`]: 'false' },
+		});
+		expect(conn.deviceType.id).to.equal('oven');
+		expect(states['d.sensors.temperature.desired']).to.equal(180);
+		expect(states['d.sensors.temperature.current']).to.equal(95);
+		expect(states['d.sensors.door.openState']).to.equal('Close');
+		expect(states['d.sensors.mode.mode']).to.equal('Convection');
+		expect(states['d.sensors.mode.lamp']).to.equal(false);
+		expect(objects).to.not.have.property('d.sensors.mode.modeSpec');
+		expect(states['d.diagnostics.remoteControl.value']).to.equal(false);
+		expect(conn.remoteControlOn).to.equal(false);
+		expect(conn.notify.alarmActive).to.equal(false);
+		expect(adapter.writeMap.size).to.equal(0);
+	});
 });
 
 describe('main – messages', () => {
