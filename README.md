@@ -90,6 +90,10 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) When an appliance rejects the connection over UDP/DTLS, the log says which login it expects, e.g. a pre-shared key, which is not supported yet
+
 ### 0.8.2 (2026-12-31)
 
 - (patricknitsch) **Changed look:** the dashboard tile looks like the tiles of devices: symbol on a round plate, big value, name and status, tinted while the device is on. It arranges itself for 1×1, 2×½, 2×1, 1×2 and 2×2 instead of being squeezed, and can take the height of its content where the host offers it
