@@ -109,6 +109,7 @@ The appliances speak OCF resources over CoAP framed per RFC 8323 (CoAP over TCP)
 | `lib/handshake.js`        | what a rejected TLS/DTLS handshake means, wait time before the next attempt               |
 | `lib/cert.js`             | self-signed client certificate (generate once, load)                                      |
 | `lib/deviceTypes/`        | per-device-family resource maps and property metadata                                     |
+| `lib/objectMeta.js`       | names of channels and states (keys of `admin/i18n`), correction of objects of older versions |
 | `lib/devices.js`          | multi-device config helpers (normalize, assign ids)                                       |
 | `lib/help.js`             | answer to the message `help` for agents (MCP)                                             |
 | `lib/health.js`           | answer to the message `getHealth` (admin system health): conditions only the adapter knows |

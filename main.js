@@ -9,6 +9,7 @@
  * resource maps.
  */
 
+const path = require('node:path');
 const utils = require('@iobroker/adapter-core');
 const { OcfClient } = require('./lib/ocfClient');
 const { RESPONSE_2_05, RESPONSE_2_04, codeToString } = require('./lib/ocfTcpClient');
@@ -26,6 +27,7 @@ const { getAdapterHelp } = require('./lib/help');
 const health = require('./lib/health');
 const stateUsages = require('./lib/stateUsages');
 const { createDeviceReport } = require('./lib/deviceReport');
+const { CHANNEL_NAMES, stateName, commonChanges } = require('./lib/objectMeta');
 const ovenCooking = require('./lib/ovenCooking');
 const { PREFIX, deviceRtFromRes, optionValue, parseEditCourseList, remoteControlOn } = require('./lib/resourceDump');
 const { SmartthingsDeviceManagement } = require('./lib/deviceManagement');
@@ -201,6 +203,8 @@ class SmartthingsLocal extends utils.Adapter {
 		await this.setState('info.connection', false, true);
 		await this.setState('info.connectedDevices', 0, true);
 
+		await utils.I18n.init(path.join(__dirname, 'admin'), this); // names of the objects
+
 		const uuid = (this.config.uuid || '').trim() || DEFAULT_UUID;
 		const devices = assignIds(normalizeDevices(/** @type {any} */ (this.config)));
 		if (!devices.length) {
@@ -372,12 +376,12 @@ class SmartthingsLocal extends utils.Adapter {
 		conn.deviceType = deviceTypes.fromDeviceRt(dInfo.rt);
 
 		if (d) {
-			await this.setInfoState(dev, 'deviceName', 'Device name', dInfo.n);
+			await this.setInfoState(dev, 'deviceName', 'Device name', dInfo.n, 'info.name');
 			await this.setInfoState(dev, 'deviceId', 'Device id', dInfo.di);
 		}
-		await this.setInfoState(dev, 'model', 'Model', pInfo.mnmo);
+		await this.setInfoState(dev, 'model', 'Model', pInfo.mnmo, 'info.model');
 		await this.setInfoState(dev, 'manufacturer', 'Manufacturer', pInfo.mnmn);
-		await this.setInfoState(dev, 'firmwareVersion', 'Firmware version', pInfo.mnfv);
+		await this.setInfoState(dev, 'firmwareVersion', 'Firmware version', pInfo.mnfv, 'info.firmware');
 
 		if (!conn.deviceType) {
 			this.log.warn(
@@ -676,14 +680,14 @@ class SmartthingsLocal extends utils.Adapter {
 				/** @type {ioBroker.StateCommon} */
 				const common = meta
 					? {
-							name: meta.id,
+							name: stateName(res.channel, leaf, utils.I18n.getTranslatedObject),
 							type: /** @type {ioBroker.CommonType} */ (meta.type === 'mixed' ? 'mixed' : meta.type),
 							role: meta.role,
 							read: true,
 							write: writable,
 						}
 					: {
-							name: leaf,
+							name: stateName(res.channel, leaf, utils.I18n.getTranslatedObject),
 							type: 'string',
 							role: isObject ? 'json' : 'text',
 							read: true,
@@ -692,6 +696,12 @@ class SmartthingsLocal extends utils.Adapter {
 				if (meta && meta.unit) {
 					common.unit = meta.unit;
 				}
+				if (meta && meta.min !== undefined) {
+					common.min = meta.min;
+				}
+				if (meta && meta.max !== undefined) {
+					common.max = meta.max;
+				}
 				const allowed =
 					meta && meta.supported && Array.isArray(data[meta.supported])
 						? data[meta.supported]
@@ -699,7 +709,7 @@ class SmartthingsLocal extends utils.Adapter {
 							? meta.states
 							: undefined;
 				if (meta && meta.stateLabels) {
-					common.states = { ...meta.stateLabels };
+					common.states = this.translateLabels(meta.stateLabels);
 				} else if (writable && allowed) {
 					/** @type {Record<string, string>} */
 					const states = {};
@@ -708,7 +718,7 @@ class SmartthingsLocal extends utils.Adapter {
 					}
 					common.states = states;
 				}
-				await this.setObjectNotExistsAsync(stateId, { type: 'state', common, native: {} });
+				await this.ensureState(stateId, common, leaf);
 				if (writable) {
 					// Reconcile an object created read-only by an older version, so the
 					// state is actually writable (and offers the allowed values).
@@ -771,16 +781,18 @@ class SmartthingsLocal extends utils.Adapter {
 			}
 			const stateId = `${conn.dev.id}.${res.group}.${res.channel}.${sw.id}`;
 			if (createObjects) {
-				await this.setObjectNotExistsAsync(stateId, {
-					type: 'state',
-					common: { name: sw.id, type: 'boolean', role: sw.role, read: true, write: !sw.readOnly },
-					native: {},
-				});
+				await this.ensureState(
+					stateId,
+					{
+						name: stateName(res.channel, sw.id, utils.I18n.getTranslatedObject),
+						type: 'boolean',
+						role: sw.role,
+						read: true,
+						write: !sw.readOnly,
+					},
+					sw.id,
+				);
 				if (!sw.readOnly) {
-					if ((await this.getObjectAsync(stateId))?.common.write === false) {
-						// created read-only by an older version
-						await this.extendObjectAsync(stateId, { common: { write: true, role: sw.role } });
-					}
 					this.writeMap.set(`${this.namespace}.${stateId}`, {
 						deviceId: conn.dev.id,
 						path: res.path,
@@ -817,15 +829,17 @@ class SmartthingsLocal extends utils.Adapter {
 		/** @type {Record<'mode' | 'temperature' | 'duration', ioBroker.StateCommon>} */
 		const settings = {
 			mode: {
-				name: 'mode',
+				name: stateName('cooking', 'mode', utils.I18n.getTranslatedObject),
 				type: 'string',
 				role: 'text',
 				read: true,
 				write: true,
-				states: Object.fromEntries(names.map(name => [name, ovenCooking.MODE_NAMES[name] || name])),
+				states: this.translateLabels(
+					Object.fromEntries(names.map(name => [name, ovenCooking.MODE_NAMES[name] || name])),
+				),
 			},
 			temperature: {
-				name: 'temperature',
+				name: stateName('cooking', 'temperature', utils.I18n.getTranslatedObject),
 				type: 'number',
 				role: 'level.temperature',
 				unit: '°C',
@@ -835,7 +849,7 @@ class SmartthingsLocal extends utils.Adapter {
 				write: true,
 			},
 			duration: {
-				name: 'duration',
+				name: stateName('cooking', 'duration', utils.I18n.getTranslatedObject),
 				type: 'number',
 				role: 'level.timer',
 				unit: 'min',
@@ -850,7 +864,7 @@ class SmartthingsLocal extends utils.Adapter {
 		const chosen = { ...defaults };
 		for (const leaf of /** @type {const} */ (['mode', 'temperature', 'duration'])) {
 			const id = `${channel}.${leaf}`;
-			await this.setObjectNotExistsAsync(id, { type: 'state', common: settings[leaf], native: {} });
+			await this.ensureState(id, settings[leaf], leaf);
 			chosen[leaf] = (await this.getStateAsync(id))?.val ?? defaults[leaf];
 			await this.setState(id, { val: /** @type {ioBroker.StateValue} */ (chosen[leaf]), ack: true });
 			this.cookingMap.set(`${this.namespace}.${id}`, { deviceId: conn.dev.id, leaf });
@@ -858,11 +872,17 @@ class SmartthingsLocal extends utils.Adapter {
 		conn.cooking = chosen;
 		for (const leaf of /** @type {const} */ (['start', 'stop'])) {
 			const id = `${channel}.${leaf}`;
-			await this.setObjectNotExistsAsync(id, {
-				type: 'state',
-				common: { name: leaf, type: 'boolean', role: `button.${leaf}`, read: false, write: true },
-				native: {},
-			});
+			await this.ensureState(
+				id,
+				{
+					name: stateName('cooking', leaf, utils.I18n.getTranslatedObject),
+					type: 'boolean',
+					role: `button.${leaf}`,
+					read: false,
+					write: true,
+				},
+				leaf,
+			);
 			this.cookingMap.set(`${this.namespace}.${id}`, { deviceId: conn.dev.id, leaf });
 		}
 	}
@@ -1041,7 +1061,7 @@ class SmartthingsLocal extends utils.Adapter {
 				await this.ensureChannel(`${conn.dev.id}.${group}.${channel}`, channel);
 				/** @type {ioBroker.StateCommon} */
 				const common = {
-					name: sensor.id,
+					name: stateName(channel, sensor.id, utils.I18n.getTranslatedObject),
 					type: sensor.type,
 					role: sensor.role,
 					read: true,
@@ -1050,7 +1070,7 @@ class SmartthingsLocal extends utils.Adapter {
 				if (sensor.unit) {
 					common.unit = sensor.unit;
 				}
-				await this.setObjectNotExistsAsync(stateId, { type: 'state', common, native: {} });
+				await this.ensureState(stateId, common, sensor.id);
 			}
 			await this.writeValue(stateId, { id: sensor.id, role: sensor.role, type: sensor.type }, value);
 		}
@@ -1173,18 +1193,30 @@ class SmartthingsLocal extends utils.Adapter {
 			native: { host: dev.host, port: dev.port },
 		});
 		await this.ensureChannel(`${dev.id}.info`, 'Information');
-		await this.setObjectNotExistsAsync(`${dev.id}.info.connection`, {
-			type: 'state',
-			common: {
-				name: 'Device connected',
+		await this.ensureState(
+			`${dev.id}.info.connection`,
+			{
+				name: utils.I18n.getTranslatedObject('Device connected'),
 				type: 'boolean',
-				role: 'indicator.connected',
+				role: 'indicator',
 				read: true,
 				write: false,
 				def: false,
 			},
-			native: {},
-		});
+			'Device connected',
+		);
+		await this.ensureState(
+			`${dev.id}.info.unreach`,
+			{
+				name: utils.I18n.getTranslatedObject('Device unreachable'),
+				type: 'boolean',
+				role: 'indicator.maintenance.unreach',
+				read: true,
+				write: false,
+				def: true,
+			},
+			'unreach',
+		);
 		await this.cleanupLegacyChannels(dev);
 	}
 
@@ -1217,17 +1249,58 @@ class SmartthingsLocal extends utils.Adapter {
 	}
 
 	/**
+	 * Translate the labels of the values of a state (`common.states` takes only
+	 * plain texts) to the language of the system.
+	 *
+	 * @param {Record<string, string>} labels - English label of each value.
+	 * @returns {Record<string, string>} Translated label of each value.
+	 */
+	translateLabels(labels) {
+		return Object.fromEntries(Object.entries(labels).map(([value, label]) => [value, utils.I18n.translate(label)]));
+	}
+
+	/**
+	 * Correct an existing object that an older version created with another
+	 * default name, role or write access. Changes of the user are kept.
+	 *
+	 * @param {string} id - Object id.
+	 * @param {Record<string, any>} common - The wanted `common`.
+	 * @param {ioBroker.StringOrTranslated} oldName - Default name of older versions.
+	 */
+	async correctObject(id, common, oldName) {
+		const existing = await this.getObjectAsync(id);
+		const changes = existing && commonChanges(existing.common, common, oldName);
+		if (changes) {
+			await this.extendObjectAsync(id, { common: changes });
+		}
+	}
+
+	/**
+	 * Ensure a state object exists and is up to date.
+	 *
+	 * @param {string} id - State id.
+	 * @param {ioBroker.StateCommon} common - The `common` of the state.
+	 * @param {string} oldName - Default name of older versions.
+	 */
+	async ensureState(id, common, oldName) {
+		await this.setObjectNotExistsAsync(id, { type: 'state', common, native: {} });
+		await this.correctObject(id, common, oldName);
+	}
+
+	/**
 	 * Ensure a channel object exists.
 	 *
 	 * @param {string} id - Channel id.
-	 * @param {string} name - Channel name.
+	 * @param {string} channel - Name of the channel in CHANNEL_NAMES, or the name itself.
 	 */
-	async ensureChannel(id, name) {
+	async ensureChannel(id, channel) {
+		const common = { name: utils.I18n.getTranslatedObject(CHANNEL_NAMES[channel] || channel) };
 		await this.setObjectNotExistsAsync(id, {
 			type: 'channel',
-			common: { name },
+			common,
 			native: {},
 		});
+		await this.correctObject(id, common, channel);
 	}
 
 	/**
@@ -1237,11 +1310,13 @@ class SmartthingsLocal extends utils.Adapter {
 	 * @param {ioBroker.StringOrTranslated} name - Folder name.
 	 */
 	async ensureFolder(id, name) {
+		const common = { name: utils.I18n.getTranslatedObject(typeof name === 'string' ? name : name.en) };
 		await this.setObjectNotExistsAsync(id, {
 			type: 'folder',
-			common: { name },
+			common,
 			native: {},
 		});
+		await this.correctObject(id, common, name);
 	}
 
 	/**
@@ -1251,13 +1326,17 @@ class SmartthingsLocal extends utils.Adapter {
 	 * @param {string} id - Leaf id under "<device>.info".
 	 * @param {string} name - State name.
 	 * @param {unknown} value - Value to set.
+	 * @param {string} [role] - State role.
 	 */
-	async setInfoState(dev, id, name, value) {
-		await this.setObjectNotExistsAsync(`${dev.id}.info.${id}`, {
-			type: 'state',
-			common: { name, type: 'string', role: 'text', read: true, write: false },
-			native: {},
-		});
+	async setInfoState(dev, id, name, value, role = 'text') {
+		const common = {
+			name: utils.I18n.getTranslatedObject(name),
+			type: /** @type {const} */ ('string'),
+			role,
+			read: true,
+			write: false,
+		};
+		await this.ensureState(`${dev.id}.info.${id}`, common, name);
 		await this.setState(`${dev.id}.info.${id}`, {
 			val: value === undefined || value === null ? null : String(value),
 			ack: true,
@@ -1277,6 +1356,7 @@ class SmartthingsLocal extends utils.Adapter {
 			this.connectedDevices.delete(deviceId);
 		}
 		await this.setState(`${deviceId}.info.connection`, connected, true);
+		await this.setState(`${deviceId}.info.unreach`, !connected, true);
 		await this.setState('info.connection', this.connectedDevices.size > 0, true);
 		await this.setStateChangedAsync('info.connectedDevices', this.connectedDevices.size, true);
 
@@ -1384,6 +1464,7 @@ class SmartthingsLocal extends utils.Adapter {
 					conn.client = null;
 				}
 				this.setState(`${conn.dev.id}.info.connection`, false, true);
+				this.setState(`${conn.dev.id}.info.unreach`, true, true);
 			}
 			this.connectedDevices.clear();
 			this.setState('info.connection', false, true);

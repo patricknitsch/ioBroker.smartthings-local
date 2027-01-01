@@ -93,6 +93,12 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (patricknitsch) Names of channels, states, programs and oven modes are shown in the language of the system; names changed by the user are kept
+- (patricknitsch) New state `info.unreach` for each appliance, true while it is not reachable
+- (patricknitsch) Corrected the roles of several states (e.g. energy consumption, progress, serial number); the Smart Control status is no longer shown as writable
+
 ### 0.9.0 (2027-01-01)
 
 - (patricknitsch) Ovens can be stopped, and lamp and sound can be switched. Starting with mode, temperature and duration is possible once it is allowed in the settings of the instance (refers to #46)
