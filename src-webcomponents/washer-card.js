@@ -317,11 +317,11 @@ class WasherCard extends IobWebComponent {
 
 	/**
 	 * @param {Record<string, unknown>} settings settings of the host
-	 * @returns {string[]} the device, for its name
+	 * @returns {string[]} the device for its name, power and the program for what they offer
 	 */
 	getObjectIds(settings) {
 		const base = String(settings.washer || '') || this.#autoBase;
-		return base ? [base, `${base}.sensors.power.power`] : [];
+		return base ? [base, `${base}.sensors.power.power`, `${base}.control.course.program`] : [];
 	}
 
 	/** @returns {boolean} the appliance acts on power on/off (read-only otherwise) */
@@ -996,7 +996,12 @@ class WasherCard extends IobWebComponent {
 		if (code === null || code === undefined || code === '') {
 			return '';
 		}
-		return /** @type {Record<string, string>} */ (WASHER_COURSES_TABLE_02)[String(code)] || String(code);
+		const own = /** @type {any} */ (this.objects[`${this.#base}.control.course.program`]?.common?.states);
+		return (
+			own?.[String(code)] ||
+			/** @type {Record<string, string>} */ (WASHER_COURSES_TABLE_02)[String(code)] ||
+			String(code)
+		);
 	}
 
 	/**

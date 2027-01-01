@@ -28,7 +28,7 @@ The adapter needs a resource map for each appliance family. Currently supported:
 | Device type             | Notes                                                                                          |
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | Washer (`oic.d.washer`) | state, progress, remaining time, water temperature, spin level, rinse cycles, kids lock, power |
-| Dishwasher (`oic.d.dishwasher`) | state (start, pause, stop), progress, remaining time, sanitize, speed booster, zone, rinse aid level, energy, water, kids lock; not yet tested by the maintainer |
+| Dishwasher (`oic.d.dishwasher`) | state (start, pause, stop), program (names and selection on the DW8700B series), progress, remaining time, sanitize, speed booster, zone, rinse aid level, energy, water, kids lock; not yet tested by the maintainer |
 | Oven (`oic.d.oven`) | read-only: state, remaining time, temperatures, mode, door, lamp, kids lock; not yet tested by the maintainer |
 
 Other Samsung appliances that expose the same local OCF interface can be added.
@@ -94,6 +94,8 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) A dishwasher no longer reports a fault while a program runs normally (refers to #45)
+- (patricknitsch) Dishwashers of the DW8700B series (e.g. DW60BG750): the program is shown by name and can be selected; program and settings are only sent while remote control is switched on at the appliance (refers to #45)
 - (patricknitsch) Dishwashers can be started, paused and stopped while remote control is switched on at the appliance (refers to #45)
 - (patricknitsch) The log says clearly when an appliance, e.g. a TV, does not accept the certificate of the adapter and is therefore not supported
 - (patricknitsch) When an appliance rejects several connections in a row, the adapter waits 10 minutes between the attempts and logs what can be done
