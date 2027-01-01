@@ -93,7 +93,7 @@ here only to describe the supported hardware.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.9.1 (2027-01-01)
 
 - (patricknitsch) Washers and dishwashers: new buttons to start, pause and stop below `control.operation`; the previous state still works
 - (patricknitsch) Remaining time and delay are also available as a number in minutes, and the operating state has a list of its values
@@ -133,13 +133,6 @@ here only to describe the supported hardware.
 - (patricknitsch) The Device Manager can create a device report with all data of an appliance, to request support for it on GitHub; private data is removed
 - (patricknitsch) The debug option "Log all device resources" reads many more resources and no longer writes private data to the log
 - (patricknitsch) New form for device reports on GitHub; the reports are checked automatically
-
-### 0.7.0 (2026-12-28)
-
-- (patricknitsch) The development tools were updated (TypeScript 7), no change for users
-- (patricknitsch) The automatic tests before every release now include the unit tests on Linux, Windows and macOS
-- (patricknitsch) js-controller 8.0.2 and admin 8.4.0 or newer are required, so that all functions work (system health, "Used in", help for AI agents)
-- (patricknitsch) Update Dependencies
 
 **Older entries can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).**
 
