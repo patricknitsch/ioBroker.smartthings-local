@@ -95,6 +95,8 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
+- (patricknitsch) Washers and dishwashers: new buttons to start, pause and stop below `control.operation`; the previous state still works
+- (patricknitsch) Remaining time and delay are also available as a number in minutes, and the operating state has a list of its values
 - (patricknitsch) Names of channels, states, programs and oven modes are shown in the language of the system; names changed by the user are kept
 - (patricknitsch) New state `info.unreach` for each appliance, true while it is not reachable
 - (patricknitsch) Corrected the roles of several states (e.g. energy consumption, progress, serial number); the Smart Control status is no longer shown as writable

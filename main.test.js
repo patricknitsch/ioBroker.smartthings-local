@@ -146,6 +146,46 @@ describe('main – appliances', () => {
 		expect(states['d.info.unreach']).to.equal(false);
 	});
 
+	it('offers start, pause and stop as buttons and the times in minutes', async () => {
+		const settle = () => new Promise(resolve => setTimeout(resolve, 20));
+		const resources = {
+			'oic/d': { rt: ['oic.wk.d', 'oic.d.washer'] },
+			'oic/p': {},
+			'operational/state/vs/0': {
+				[`${P}state`]: 'Ready',
+				[`${P}remainingTime`]: '02:44:00',
+				[`${P}delayEndTime`]: 'unknown',
+			},
+			'remotectrl/0': { value: true },
+		};
+		const { adapter, objects, states, conn, posts } = await connect(resources);
+		expect(states['d.sensors.operationalState.remainingTime']).to.equal('02:44:00');
+		expect(states['d.sensors.operationalState.remainingMinutes']).to.equal(164);
+		expect(states['d.sensors.operationalState.delayEndMinutes']).to.equal(null);
+		expect(objects['d.sensors.operationalState.state'].common.states).to.deep.equal({
+			Ready: 'Bereit',
+			Run: 'Läuft',
+			Pause: 'Pausiert',
+		});
+		expect(objects['d.control.operation'].type).to.equal('channel');
+		expect(objects['d.control.operation.start'].common).to.include({ role: 'button.start', read: false, write: true });
+
+		const press = (leaf, val = true) =>
+			adapter.onStateChange(`smartthings-local.0.d.control.operation.${leaf}`, { val, ack: false });
+		press('start', false);
+		press('start');
+		press('pause');
+		press('stop');
+		await settle();
+		expect(posts.map(p => p.body[`${P}state`])).to.deep.equal(['Run', 'Pause', 'Ready']);
+		expect(states['smartthings-local.0.d.control.operation.start']).to.equal(true);
+
+		conn.remoteControlOn = false; // Smart Control off: nothing is sent
+		press('start');
+		await settle();
+		expect(posts).to.have.length(3);
+	});
+
 	it('sets up an oven that cannot be started remotely', async () => {
 		const { adapter, objects, states, conn } = await connect({
 			'oic/d': { rt: ['oic.wk.d', 'oic.d.oven'] },

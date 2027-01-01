@@ -163,5 +163,13 @@
 	"Bottom heat": "Onderwarmte",
 	"Eco fan heat": "Eco hete lucht",
 	"Fan grill": "Heteluchtgrill",
-	"Defrost": "Ontdooien"
+	"Defrost": "Ontdooien",
+	"Operation": "Bediening",
+	"Pause": "Pauze",
+	"Ready": "Gereed",
+	"Running": "Actief",
+	"Paused": "Gepauzeerd",
+	"Remaining time in minutes": "Resterende tijd in minuten",
+	"Delayed end in minutes": "Uitgesteld einde in minuten",
+	"Delayed start in minutes": "Uitgestelde start in minuten"
 }

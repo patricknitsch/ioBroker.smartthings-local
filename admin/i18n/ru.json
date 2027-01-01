@@ -163,5 +163,13 @@
 	"Bottom heat": "Нижний нагрев",
 	"Eco fan heat": "Эко-конвекция",
 	"Fan grill": "Гриль с конвекцией",
-	"Defrost": "Размораживание"
+	"Defrost": "Размораживание",
+	"Operation": "Управление работой",
+	"Pause": "Пауза",
+	"Ready": "Готово к работе",
+	"Running": "Работает",
+	"Paused": "Приостановлено",
+	"Remaining time in minutes": "Оставшееся время в минутах",
+	"Delayed end in minutes": "Отложенное окончание в минутах",
+	"Delayed start in minutes": "Отложенный старт в минутах"
 }

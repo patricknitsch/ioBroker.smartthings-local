@@ -163,5 +163,13 @@
 	"Bottom heat": "Dolna grzałka",
 	"Eco fan heat": "Termoobieg Eco",
 	"Fan grill": "Grill z termoobiegiem",
-	"Defrost": "Rozmrażanie"
+	"Defrost": "Rozmrażanie",
+	"Operation": "Obsługa",
+	"Pause": "Pauza",
+	"Ready": "Gotowe",
+	"Running": "Pracuje",
+	"Paused": "Wstrzymane",
+	"Remaining time in minutes": "Pozostały czas w minutach",
+	"Delayed end in minutes": "Opóźnione zakończenie w minutach",
+	"Delayed start in minutes": "Opóźniony start w minutach"
 }

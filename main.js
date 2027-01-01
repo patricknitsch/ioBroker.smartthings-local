@@ -90,7 +90,7 @@ class SmartthingsLocal extends utils.Adapter {
 		/**
 		 * stateId (with namespace) -> write target for writable states.
 		 *
-		 * @type {Map<string, {deviceId: string, path: string, key: string, writeToken?: string, requiresSmartControl?: boolean}>}
+		 * @type {Map<string, {deviceId: string, path: string, key: string, writeToken?: string, value?: string, requiresSmartControl?: boolean}>}
 		 */
 		this.writeMap = new Map();
 		/**
@@ -745,6 +745,12 @@ class SmartthingsLocal extends utils.Adapter {
 			}
 
 			await this.writeValue(stateId, meta, deviceTypes.readPropValue(meta, value));
+			if (meta?.minutes) {
+				await this.applyMinutes(conn, res, meta.minutes, value, createObjects);
+			}
+			if (meta?.buttons && createObjects) {
+				await this.ensureButtons(conn, res, key, meta.buttons);
+			}
 		}
 		if (res.optionSwitches) {
 			await this.applyOptionSwitches(conn, res, data[`${deviceTypes.PREFIX}options`], createObjects);
@@ -760,6 +766,64 @@ class SmartthingsLocal extends utils.Adapter {
 			conn.remoteControlOn = remoteControlOn(data, data) === true;
 		}
 		this.detectNotifications(conn, res, data);
+	}
+
+	/**
+	 * Create/update the number state that holds a time of the appliance
+	 * ("HH:MM:SS") in minutes, next to the state with the text.
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 * @param {import('./lib/deviceTypes/shared').ResourceDef} res - Resource definition.
+	 * @param {string} leaf - Id of the number state.
+	 * @param {unknown} value - The time the appliance reports.
+	 * @param {boolean} createObjects - Whether to create missing objects.
+	 */
+	async applyMinutes(conn, res, leaf, value, createObjects) {
+		const stateId = `${conn.dev.id}.${res.group}.${res.channel}.${leaf}`;
+		if (createObjects) {
+			await this.ensureState(
+				stateId,
+				{
+					name: stateName(res.channel, leaf, utils.I18n.getTranslatedObject),
+					type: 'number',
+					role: 'value.timer',
+					unit: 'min',
+					read: true,
+					write: false,
+				},
+				leaf,
+			);
+		}
+		await this.writeValue(stateId, { id: leaf, role: 'value.timer', type: 'number' }, ovenCooking.toMinutes(value));
+	}
+
+	/**
+	 * Create the buttons that send a fixed value to a property (start, pause, stop).
+	 *
+	 * @param {Conn} conn - The device connection state.
+	 * @param {import('./lib/deviceTypes/shared').ResourceDef} res - Resource definition.
+	 * @param {string} key - The device property key.
+	 * @param {Record<string, string>} buttons - Value each button sends.
+	 */
+	async ensureButtons(conn, res, key, buttons) {
+		const channel = `${conn.dev.id}.control.operation`;
+		await this.ensureFolder(`${conn.dev.id}.control`, deviceTypes.GROUPS.control);
+		await this.ensureChannel(channel, 'operation');
+		for (const [leaf, value] of Object.entries(buttons)) {
+			const stateId = `${channel}.${leaf}`;
+			await this.ensureState(
+				stateId,
+				{
+					name: stateName('operation', leaf, utils.I18n.getTranslatedObject),
+					type: 'boolean',
+					role: `button.${leaf}`,
+					read: false,
+					write: true,
+				},
+				leaf,
+			);
+			this.writeMap.set(`${this.namespace}.${stateId}`, { deviceId: conn.dev.id, path: res.path, key, value });
+		}
 	}
 
 	/**
@@ -1414,6 +1478,9 @@ class SmartthingsLocal extends utils.Adapter {
 		if (!target) {
 			return;
 		}
+		if (target.value !== undefined && !state.val) {
+			return; // a button only acts when it is pressed
+		}
 		const conn = this.conns.get(target.deviceId);
 		if (!conn || !conn.client) {
 			this.log.warn(`Cannot write ${id}: device ${target.deviceId} not connected`);
@@ -1425,16 +1492,17 @@ class SmartthingsLocal extends utils.Adapter {
 			);
 			return;
 		}
-		const payload = deviceTypes.buildWriteBody(target.key, state.val, target.writeToken);
+		const value = target.value ?? state.val; // a button sends its own value
+		const payload = deviceTypes.buildWriteBody(target.key, value, target.writeToken);
 		conn.client
 			.post(target.path, payload)
 			.then(r => {
 				if (r.code === RESPONSE_2_04 || r.code === RESPONSE_2_05) {
-					this.log.debug(`[${target.deviceId}] wrote ${target.key}=${state.val} -> ${codeToString(r.code)}`);
+					this.log.debug(`[${target.deviceId}] wrote ${target.key}=${value} -> ${codeToString(r.code)}`);
 					this.setState(id, { val: state.val, ack: true });
 				} else {
 					this.log.warn(
-						`[${target.deviceId}] write ${target.key}=${state.val} rejected: ${codeToString(r.code)}`,
+						`[${target.deviceId}] write ${target.key}=${value} rejected: ${codeToString(r.code)}`,
 					);
 				}
 			})

@@ -121,7 +121,8 @@ For a washer, for example, the channels below `<device>` are:
 
 | Channel                               | Example states                                              |
 | ------------------------------------- | ----------------------------------------------------------- |
-| `sensors.operationalState`            | `state` (writable: start/pause/stop), `progress`, `progressPercentage`, `remainingTime` |
+| `sensors.operationalState`            | `state` (writable: start/pause/stop), `progress`, `progressPercentage`, `remainingTime`, `remainingMinutes`, `delayEndMinutes` (minutes as a number) |
+| `control.operation`                   | `start`, `pause`, `stop` (buttons)                          |
 | `control.course`                      | `program` (program selection, writable); on some appliances `bubbleSoak`, `preWash`, `intensive`, `extraRinse`, `quickDrive` (special functions, writable) |
 | `config.washer`                       | `waterTemperature`, `spinLevel`, `rinseCycles` (writable)   |
 | `sensors.kidsLock`                    | `kidsLock`                                                  |
@@ -132,7 +133,8 @@ For a washer, for example, the channels below `<device>` are:
 | `diagnostics.alarms`                  | `items` – active faults (when present)                      |
 | `diagnostics.information`             | raw information data                                        |
 
-For a dishwasher, `sensors.operationalState`, `sensors.kidsLock`,
+For a dishwasher, `control.operation`, `sensors.operationalState` (with
+`delayStartMinutes` instead of `delayEndMinutes`), `sensors.kidsLock`,
 `sensors.power`, `sensors.energy` and the `diagnostics` channels are the same. In addition:
 
 | Channel             | Example states                                                                 |
@@ -184,6 +186,9 @@ and connects again, re-reading and re-observing all resources.
 ---
 
 ## 7. Writing values
+
+To **start**, **pause** and **stop** a washer or dishwasher, write `true` to the
+buttons `start`, `pause` and `stop` below `control.operation`.
 
 Writable states (for a washer: `sensors.operationalState.state` to **start**
 (`Run`), **pause** (`Pause`) and **stop** (`Ready`), `control.course.program` to

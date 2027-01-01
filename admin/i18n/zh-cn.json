@@ -163,5 +163,13 @@
 	"Bottom heat": "下加热",
 	"Eco fan heat": "节能热风",
 	"Fan grill": "热风烧烤",
-	"Defrost": "解冻"
+	"Defrost": "解冻",
+	"Operation": "操作",
+	"Pause": "暂停",
+	"Ready": "就绪",
+	"Running": "运行中",
+	"Paused": "已暂停",
+	"Remaining time in minutes": "剩余时间（分钟）",
+	"Delayed end in minutes": "延迟结束（分钟）",
+	"Delayed start in minutes": "延迟启动（分钟）"
 }
