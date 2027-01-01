@@ -69,8 +69,8 @@ grants local access.
 
 Parts of this adapter were developed with the help of AI tools (Claude). All code
 was reviewed and tested by the maintainer against real hardware before release,
-except for the connection over UDP/DTLS: it is new and has only been tested with
-simulated appliances so far.
+except for the connection over UDP/DTLS: it is new, tested with simulated
+appliances and confirmed by the device report of one user's washer so far.
 
 ## Disclaimer
 
@@ -94,9 +94,8 @@ here only to describe the supported hardware.
 -->
 ### **WORK IN PROGRESS**
 
-- (patricknitsch) The log says clearly when an appliance is not supported because it does not accept the certificate of the adapter (e.g. a TV) or requires a pre-shared key
-- (patricknitsch) When an appliance rejects the connection, the adapter tries further ways to connect, one per connection attempt, and logs which one works
-- (patricknitsch) When an appliance rejects the connection over UDP/DTLS, the log says which login it expects, e.g. a pre-shared key, which is not supported yet
+- (patricknitsch) The log says clearly when an appliance, e.g. a TV, does not accept the certificate of the adapter and is therefore not supported
+- (patricknitsch) When an appliance rejects several connections in a row, the adapter waits 10 minutes between the attempts and logs what can be done
 - (patricknitsch) Added support for ovens, for now read-only: state, remaining time, temperatures, mode, door and lamp (refers to #46)
 - (patricknitsch) Added support for dishwashers: state, progress, remaining time, consumption and the settings sanitize, speed booster, zone and rinse aid level (refers to #45)
 - (patricknitsch) Appliances whose type could not always be read are now recognized more reliably (refers to #45)
