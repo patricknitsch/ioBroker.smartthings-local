@@ -13,7 +13,7 @@ const utils = require('@iobroker/adapter-core');
 const { OcfClient } = require('./lib/ocfClient');
 const { RESPONSE_2_05, RESPONSE_2_04, codeToString } = require('./lib/ocfTcpClient');
 const cert = require('./lib/cert');
-const { HANDSHAKE_VARIANTS, isHandshakeRejected, isIssuerRejected } = require('./lib/handshakeVariants');
+const { HANDSHAKE_VARIANTS, isHandshakeRejected, unsupportedReason } = require('./lib/handshakeVariants');
 const deviceTypes = require('./lib/deviceTypes');
 const { normalizeDevices, assignIds } = require('./lib/devices');
 const { getAdapterHelp } = require('./lib/help');
@@ -42,7 +42,7 @@ const POLL_INTERVAL_MS = 10000;
  * @property {InstanceType<typeof OcfClient> | null} client - Active client or null.
  * @property {'tcp' | 'udp'} [protocol] - Protocol of the last connection (kept for the reconnect).
  * @property {number} variant - Index of the handshake variant in use.
- * @property {boolean} [issuerRejected] - The appliance does not accept our certificate (logged once).
+ * @property {boolean} [unsupported] - The appliance cannot be used with this adapter (logged once).
  * @property {ioBroker.Timeout | undefined} reconnectTimer - Pending reconnect.
  * @property {ioBroker.Interval | undefined} pollTimer - Periodic re-read of `poll` resources.
  * @property {Map<string, import('./lib/deviceTypes/shared').ResourceDef>} resourceByPath - Observed resources.
@@ -284,10 +284,11 @@ class SmartthingsLocal extends utils.Adapter {
 		client.on('notify', (path, data) => this.onNotify(conn, path, data));
 		client.on('error', error => {
 			this.log.warn(`[${dev.id}] connection error (${variantText}): ${this.errMsg(error)}`);
-			if (!conn.issuerRejected && isIssuerRejected(this.errMsg(error))) {
-				conn.issuerRejected = true;
+			const reason = unsupportedReason(this.errMsg(error));
+			if (reason && !conn.unsupported) {
+				conn.unsupported = true;
 				this.log.warn(
-					`[${dev.id}] The appliance does not accept self-signed certificates and is not supported. Please disable or remove it in the instance settings.`,
+					`[${dev.id}] ${reason} and is not supported. Please disable or remove it in the instance settings.`,
 				);
 			}
 			// Once connected, the variant is known to work and is kept.
