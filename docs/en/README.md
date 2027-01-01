@@ -108,7 +108,8 @@ Each device gets its own object tree below a node named after the device
 no name is given). Under that node:
 
 - `info` – device information (`deviceName`, `deviceId`, `model`, `manufacturer`,
-  `firmwareVersion`) and the per-device `info.connection` indicator,
+  `firmwareVersion`), the per-device `info.connection` indicator and
+  `info.unreach` (true while the device is not reachable),
 - one channel per functional resource of the appliance.
 
 At instance level, `info.connection` is on while at least one device is

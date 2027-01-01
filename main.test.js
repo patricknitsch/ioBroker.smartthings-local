@@ -6,6 +6,8 @@ const { expect } = require('chai');
 const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const path = require('node:path');
+// the real translations; only this file, as the package itself needs a js-controller
+const I18n = require(path.join(path.dirname(require.resolve('@iobroker/adapter-core')), 'i18n.js'));
 
 /**
  * Loads main.js with a minimal stand-in for @iobroker/adapter-core, so the messages can be tested
@@ -28,7 +30,7 @@ function loadAdapter() {
 		id: corePath,
 		filename: corePath,
 		loaded: true,
-		exports: { Adapter },
+		exports: { Adapter, I18n },
 	});
 	delete require.cache[mainPath];
 	try {
@@ -48,11 +50,12 @@ describe('main – appliances', () => {
 	 * Connects an appliance with the given resources; a missing path times out.
 	 *
 	 * @param {Record<string, unknown>} resources representation by path
+	 * @param {Record<string, any>} [objects] objects that already exist
 	 * @returns {Promise<{ adapter: any, objects: Record<string, any>, states: Record<string, unknown>, conn: any, posts: any[] }>}
 	 */
-	async function connect(resources) {
+	async function connect(resources, objects = {}) {
+		await I18n.init(path.join(__dirname, 'admin'), 'de');
 		const adapter = /** @type {any} */ (loadAdapter()({}));
-		const objects = {};
 		const states = {};
 		adapter.setObjectNotExistsAsync = async (id, obj) => void (objects[id] = objects[id] || obj);
 		adapter.extendObjectAsync = async (id, obj) => void Object.assign(objects[id].common, obj.common);
@@ -101,6 +104,46 @@ describe('main – appliances', () => {
 		expect(objects['d.control.course.sound'].common.write).to.equal(false);
 		expect([...adapter.writeMap.keys()]).to.deep.equal(['smartthings-local.0.d.config.dishwasher.rinseLevel']);
 		expect(conn.notify.alarmActive).to.equal(false);
+	});
+
+	it('corrects objects of an older version and keeps what the user changed', async () => {
+		const state = (name, role, write, more) => ({ type: 'state', common: { name, role, read: true, write, ...more } });
+		const { objects, states } = await connect(
+			{
+				'oic/d': { rt: ['oic.wk.d', 'oic.d.washer'], n: 'Washer' },
+				'oic/p': {},
+				'operational/state/vs/0': { [`${P}progressPercentage`]: '1' },
+				'energy/consumption/vs/0': { [`${P}cumulativePower`]: '686600' },
+				'washer/vs/0': { [`${P}spinLevel`]: '1400', [`${P}supportedSpinLevel`]: ['800', '1400'] },
+				'course/vs/0': { [`${P}options`]: ['Course_22'] },
+				'remotectrl/0': { value: false },
+			},
+			{
+				'd.sensors': { type: 'folder', common: { name: { en: 'Sensors', de: 'Sensoren' } } },
+				'd.sensors.energy': { type: 'channel', common: { name: 'energy' } },
+				'd.sensors.energy.cumulativePower': state('cumulativePower', 'value.power.consumption', false),
+				'd.sensors.operationalState.progressPercentage': state('progressPercentage', 'value', false),
+				'd.config.washer.spinLevel': state('Meine Drehzahl', 'level.speed', true),
+				'd.diagnostics.remoteControl.value': state('value', 'indicator', true),
+				'd.info.deviceName': state('Device name', 'text', false),
+			},
+		);
+		const common = id => objects[id].common;
+		expect(common('d.sensors').name.fr).to.equal('Capteurs');
+		expect(common('d.sensors.energy').name.de).to.equal('Energie');
+		expect(common('d.sensors.energy.cumulativePower').role).to.equal('value.energy.consumed');
+		expect(common('d.sensors.energy.cumulativePower').name.de).to.equal('Gesamter Energieverbrauch');
+		expect(common('d.sensors.operationalState.progressPercentage')).to.include({
+			role: 'value.progress',
+			min: 0,
+			max: 100,
+		});
+		expect(common('d.config.washer.spinLevel')).to.include({ name: 'Meine Drehzahl', role: 'level.speed' });
+		expect(common('d.diagnostics.remoteControl.value').write).to.equal(false);
+		expect(common('d.info.deviceName').role).to.equal('info.name');
+		expect(common('d.control.course.program').states['22']).to.equal('Wolle');
+		expect(states['d.control.course.program']).to.equal('22');
+		expect(states['d.info.unreach']).to.equal(false);
 	});
 
 	it('sets up an oven that cannot be started remotely', async () => {

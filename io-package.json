@@ -407,7 +407,19 @@
       "_id": "info",
       "type": "channel",
       "common": {
-        "name": "Information"
+        "name": {
+          "en": "Information",
+          "de": "Information",
+          "ru": "Информация",
+          "pt": "Informação",
+          "nl": "Informatie",
+          "fr": "Informations",
+          "it": "Informazioni",
+          "es": "Información",
+          "pl": "Informacje",
+          "uk": "Інформація",
+          "zh-cn": "信息"
+        }
       },
       "native": {}
     },
@@ -416,7 +428,19 @@
       "type": "state",
       "common": {
         "role": "indicator.connected",
-        "name": "Device or service connected",
+        "name": {
+          "en": "Device or service connected",
+          "de": "Gerät oder Dienst verbunden",
+          "ru": "Устройство или служба подключены",
+          "pt": "Dispositivo ou serviço conectado",
+          "nl": "Apparaat of dienst verbonden",
+          "fr": "Appareil ou service connecté",
+          "it": "Dispositivo o servizio connesso",
+          "es": "Dispositivo o servicio conectado",
+          "pl": "Urządzenie lub usługa połączone",
+          "uk": "Пристрій або службу підключено",
+          "zh-cn": "设备或服务已连接"
+        },
         "type": "boolean",
         "read": true,
         "write": false,
@@ -429,7 +453,19 @@
       "type": "state",
       "common": {
         "role": "value",
-        "name": "Number of connected devices",
+        "name": {
+          "en": "Number of connected devices",
+          "de": "Anzahl verbundener Geräte",
+          "ru": "Количество подключённых устройств",
+          "pt": "Número de dispositivos conectados",
+          "nl": "Aantal verbonden apparaten",
+          "fr": "Nombre d'appareils connectés",
+          "it": "Numero di dispositivi connessi",
+          "es": "Número de dispositivos conectados",
+          "pl": "Liczba połączonych urządzeń",
+          "uk": "Кількість підключених пристроїв",
+          "zh-cn": "已连接设备数量"
+        },
         "type": "number",
         "read": true,
         "write": false,

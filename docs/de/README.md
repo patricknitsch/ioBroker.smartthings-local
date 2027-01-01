@@ -109,7 +109,8 @@ Jedes konfigurierte Gerät erhält ein eigenes Objekt unter der Instanz, dessen
 ID aus dem **Namen** abgeleitet wird (oder aus dem Host, falls kein Name gesetzt
 ist). Darunter legt der Adapter einen Kanal `info` mit Geräteinformationen an
 (`deviceName`, `deviceId`, `model`, `manufacturer`, `firmwareVersion`) sowie den
-Verbindungsindikator `<gerät>.info.connection`.
+Verbindungsindikator `<gerät>.info.connection` und `<gerät>.info.unreach`
+(wahr, solange das Gerät nicht erreichbar ist).
 
 Zusätzlich gibt es auf Instanz-Ebene einen Gesamt-Indikator `info.connection`,
 der an ist, solange mindestens ein Gerät verbunden ist.
